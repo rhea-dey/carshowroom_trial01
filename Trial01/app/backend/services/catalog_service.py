@@ -1,7 +1,4 @@
-from __future__ import annotations
-
 from app.backend.repositories.mysql_repository import MySqlRepository
-
 
 class CatalogService:
     def __init__(self, repository: MySqlRepository):

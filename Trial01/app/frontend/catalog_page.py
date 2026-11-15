@@ -7,64 +7,22 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageTk
 
 from app.backend.backend_service import backendservice
 
-
 ACCENT = "#35b4ef"
 PANEL = "#fff2b8"
 BORDER = "#111111"
 
-
 class CatalogPage(tk.Frame):
     """Scrollable catalog and car customization detail view."""
 
-    def __init__(self, parent: tk.Misc, on_logout: Callable[[], None] | None = None):
+    def __init__(self, parent: tk.Misc):
         super().__init__(parent, bg="white")
-        self.on_logout = on_logout
-        self.catalog: list[dict[str, Any]] = backendservice.fetch_catalog()["cars"]
-        self.visible_cars = self.catalog[:]
         self.current_car: dict[str, Any] | None = None
         self.selections: list[dict[str, Any]] = []
         self.image_references: list[ImageTk.PhotoImage] = []
-        self._build_header()
+
+        self.catalog: list[dict[str, Any]] = backendservice.fetch_catalog()["cars"]
+        self.visible_cars = self.catalog[:]
         self.show_catalog()
-
-    def _build_header(self) -> None:
-        header = tk.Frame(self, bg=ACCENT, height=58)
-        header.pack(fill="x")
-        header.pack_propagate(False)
-        tk.Label(
-            header,
-            text="RheaLaysa",
-            bg=ACCENT,
-            fg="white",
-            font=("Georgia", 20, "italic"),
-        ).pack(side="left", padx=18)
-        self.selection_button = tk.Button(
-            header,
-            text="Compare selection (0/3)",
-            font=("Arial", 14, "bold"),
-            bg="#66d9e8",
-            relief="flat",
-            padx=14,
-            pady=6,
-            command=self.show_comparison,
-            state="disabled",
-        )
-        self.selection_button.pack(side="right", padx=8, pady=7)
-        tk.Button(
-            header,
-            text="Help",
-            font=("Arial", 14),
-            bg="#66d9e8",
-            relief="flat",
-            padx=18,
-            command=self._show_help,
-        ).pack(side="right", padx=8, pady=7)
-
-    def _show_help(self) -> None:
-        messagebox.showinfo(
-            "Help",
-            "Search for a car, then select a card to view its specifications and customize it.",
-        )
 
     def show_catalog(self) -> None:
         self.current_car = None
@@ -75,29 +33,16 @@ class CatalogPage(tk.Frame):
         view = tk.Frame(self, bg="white")
         view.view_area = True
         view.pack(fill="both", expand=True)
-
         search_frame = tk.Frame(view, bg="white")
         search_frame.pack(fill="x", padx=90, pady=(28, 16))
         self.search_var = tk.StringVar()
-        search_entry = tk.Entry(
-            search_frame,
-            textvariable=self.search_var,
-            font=("Arial", 16),
-            relief="solid",
-            bd=2,
-        )
+        search_entry = tk.Entry(search_frame, textvariable=self.search_var, font=("Arial", 16), relief="solid", bd=2, )
         search_entry.pack(side="left", fill="x", expand=True, ipady=8)
-        tk.Button(
-            search_frame,
-            text="Search",
-            font=("Arial", 13),
-            bg=ACCENT,
-            relief="flat",
-            padx=18,
-            command=self._filter_catalog,
-        ).pack(side="left", padx=(8, 0), ipady=7)
         search_entry.bind("<KeyRelease>", lambda _event: self._filter_catalog())
-
+        tk.Button( search_frame, text="Search", font=("Arial", 13), bg=ACCENT, relief="flat", padx=18, command=self._filter_catalog, ).pack(side="left", padx=(8, 0), ipady=7)
+        self.selection_button = tk.Button( search_frame, text="Compare selection (0/3)", font=("Arial", 13, "bold"), bg="#66d9e8", relief="flat", padx=14, pady=6, command=self.show_comparison, state="disabled",)
+        self.selection_button.pack(side="left", padx=(8, 0))
+        self._update_selection_button()
         canvas_frame = tk.Frame(view, bg="white")
         canvas_frame.pack(fill="both", expand=True, padx=55, pady=(0, 18))
         canvas = tk.Canvas(canvas_frame, bg="white", highlightthickness=0)
@@ -338,7 +283,10 @@ class CatalogPage(tk.Frame):
         }
 
     def _update_selection_button(self) -> None:
-        self.selection_button.configure(
+        button = getattr(self, "selection_button", None)
+        if button is None or not button.winfo_exists():
+            return
+        button.configure(
             text=f"Compare selection ({len(self.selections)}/3)",
             state="normal" if self.selections else "disabled",
         )
@@ -696,9 +644,3 @@ class CatalogPage(tk.Frame):
     @staticmethod
     def _car_text(car: dict[str, Any]) -> str:
         return " ".join(str(value) for value in car.values())
-
-
-def open_catalog(root: tk.Tk) -> CatalogPage:
-    page = CatalogPage(root)
-    page.pack(fill="both", expand=True)
-    return page
