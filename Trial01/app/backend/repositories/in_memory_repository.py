@@ -3,8 +3,21 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.backend.repositories.setup_repo.setup_repo import load_image_data
+from app.backend.repositories.setup_repo.setup_repo import (
+    CUSTOM_IMAGE_FILES,
+    IMAGE_FILES,
+    _load_image_rows,
+)
 
+def _image_data_by_car(image_files: dict[str, str]) -> dict[str, bytes]:
+    return {
+        car_id: image_data
+        for car_id, _filename, _mime_type, image_data in _load_image_rows(image_files)
+    }
+
+def load_image_data() -> tuple[dict[str, bytes], dict[str, bytes]]:
+    """Load image data for the in-memory repository without exposing file paths."""
+    return _image_data_by_car(IMAGE_FILES), _image_data_by_car(CUSTOM_IMAGE_FILES)
 
 def _format_rupees(amount: int | float) -> str:
     text = str(int(amount))

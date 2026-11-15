@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import json
 import sys
 from datetime import datetime, timezone
@@ -15,7 +13,6 @@ if str(project_root) not in sys.path:
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
 from app.backend.repositories.setup_repo.setup_repo import setup_repository
-
 
 class MySqlRepository:
     """MySQL-backed repository for showroom data."""

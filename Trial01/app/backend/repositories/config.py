@@ -1,8 +1,5 @@
-"""Repository configuration and environment settings."""
-
 import os
 from pathlib import Path
-
 
 def _load_environment_file(path: Path) -> None:
     if not path.is_file():
@@ -32,8 +29,6 @@ def _load_environment_file(path: Path) -> None:
 
 _load_environment_file(Path(__file__).resolve().parents[3] / ".env")
 
-APP_NAME = "CarShowRoom API"
-APP_VERSION = "1.0.0"
 DB_HOST = os.getenv("CARSHOWROOM_DB_HOST", "127.0.0.1")
 DB_PORT = int(os.getenv("CARSHOWROOM_DB_PORT", "3306"))
 DB_USER = os.getenv("CARSHOWROOM_DB_USER", "root")

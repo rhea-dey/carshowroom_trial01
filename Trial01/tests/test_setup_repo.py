@@ -84,11 +84,23 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
         if "CREATE TABLE " in query
     ]
     assert set(created_tables) == set(setup_repo.TABLE_DEFINITIONS) - {"cars"}
-    assert len(database_cursor.executemany_calls) == 3
+    customer_info_definition = setup_repo.TABLE_DEFINITIONS["customer_info"]
+    assert all(
+        column in customer_info_definition
+        for column in ("id", "first_name", "last_name", "email_id", "phone_number")
+    )
+    assert "id INT AUTO_INCREMENT PRIMARY KEY" in customer_info_definition
+    assert len(database_cursor.executemany_calls) == 7
     assert "users" in database_cursor.executemany_calls[0][0]
+    customer_info_insert, customer_info_rows = database_cursor.executemany_calls[1]
+    assert "INSERT INTO customer_info" in customer_info_insert
+    assert customer_info_rows == setup_repo.CUSTOMER_INFO
+    assert "carts" in database_cursor.executemany_calls[2][0]
+    assert "cart_items" in database_cursor.executemany_calls[3][0]
+    assert "orders" in database_cursor.executemany_calls[4][0]
     _assert_image_rows(
         database_cursor,
-        1,
+        5,
         "car_images",
         {
             "panther-gls-130.png",
@@ -101,7 +113,7 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
     )
     _assert_image_rows(
         database_cursor,
-        2,
+        6,
         "car_custom_images",
         {
             "panther-gls-130-custom.png",
@@ -127,9 +139,10 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
     assert "CREATE DATABASE" in server_cursor.executed[1][0]
     assert len(database_cursor.executemany_calls[0][1]) == 6
     assert len(database_cursor.executemany_calls[1][1]) == 2
+    assert database_cursor.executemany_calls[2][1] == setup_repo.CUSTOMER_INFO
     _assert_image_rows(
         database_cursor,
-        2,
+        6,
         "car_images",
         {
             "panther-gls-130.png",
@@ -142,7 +155,7 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
     )
     _assert_image_rows(
         database_cursor,
-        3,
+        7,
         "car_custom_images",
         {
             "panther-gls-130-custom.png",

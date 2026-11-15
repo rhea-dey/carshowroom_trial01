@@ -1,30 +1,9 @@
-"""Initialize missing MySQL repository databases and tables."""
-
 import mimetypes
 from pathlib import Path
 
 import mysql.connector
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
-
-
-IMAGE_FILES = {
-    "CR-101": "images/panther-gls-130.png",
-    "CR-102": "images/rockrover-rl.png",
-    "CR-103": "images/falcon-x.png",
-    "CR-104": "images/quid-z-300.png",
-    "CR-105": "images/rlv-minora.png",
-    "CR-106": "images/fenty-500.png",
-}
-
-CUSTOM_IMAGE_FILES = {
-    "CR-101": "images/customization/panther-gls-130-custom.png",
-    "CR-102": "images/customization/rockrover-rl-custom.png",
-    "CR-103": "images/customization/falcon-x-custom.png",
-    "CR-104": "images/customization/custom-z-custom.png",
-    "CR-105": "images/customization/rlv-minora-custom.png",
-    "CR-106": "images/customization/fenty-500-custom.png",
-}
 
 TABLE_DEFINITIONS = {
     "cars": """
@@ -49,6 +28,15 @@ TABLE_DEFINITIONS = {
             username VARCHAR(100) PRIMARY KEY,
             password VARCHAR(255) NOT NULL,
             name VARCHAR(255) NOT NULL
+        )
+    """,
+    "customer_info": """
+        CREATE TABLE customer_info (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            first_name VARCHAR(100) NOT NULL,
+            last_name VARCHAR(100) NOT NULL,
+            email_id VARCHAR(255) NOT NULL,
+            phone_number VARCHAR(20) NOT NULL
         )
     """,
     "carts": """
@@ -113,6 +101,49 @@ CARS = [
     ("CR-106", "Fenty 500", 9500000, "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp", "Silver", "Family Sedan Car", "35L-40L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space", "8-10 km/l", "200 km/hr"),
 ]
 
+USERS = [
+    ("salesrep1", "password123", "Rhea Dey"),
+    ("salesrep2", "password456", "Sumit Dey"),
+]
+
+CUSTOMER_INFO = [
+    ("Alex", "Morgan", "alex.morgan@example.com", "+1-202-555-0101"),
+]
+
+CARTS = [
+    ("cart-001", "CUST-1001"),
+]
+
+CART_ITEMS = [
+    (
+        "cart-001",
+        "CR-101",
+        '{"engine": "2.0L Turbo", "color": "Midnight Blue"}',
+        24999.0,
+    ),
+]
+
+ORDERS = [
+    ("booking-001", "CUST-1001", "CR-101", "confirmed", "2026-08-16T00:00:00Z"),
+]
+
+IMAGE_FILES = {
+    "CR-101": "images/panther-gls-130.png",
+    "CR-102": "images/rockrover-rl.png",
+    "CR-103": "images/falcon-x.png",
+    "CR-104": "images/quid-z-300.png",
+    "CR-105": "images/rlv-minora.png",
+    "CR-106": "images/fenty-500.png",
+}
+
+CUSTOM_IMAGE_FILES = {
+    "CR-101": "images/customization/panther-gls-130-custom.png",
+    "CR-102": "images/customization/rockrover-rl-custom.png",
+    "CR-103": "images/customization/falcon-x-custom.png",
+    "CR-104": "images/customization/custom-z-custom.png",
+    "CR-105": "images/customization/rlv-minora-custom.png",
+    "CR-106": "images/customization/fenty-500-custom.png",
+}
 
 def _create_missing_tables(cursor, existing_tables: set[str]) -> set[str]:
     missing_tables = {
@@ -125,7 +156,6 @@ def _create_missing_tables(cursor, existing_tables: set[str]) -> set[str]:
             cursor.execute(definition)
     return missing_tables
 
-
 def _seed_cars(cursor) -> None:
     cursor.executemany(
         """
@@ -137,47 +167,45 @@ def _seed_cars(cursor) -> None:
         CARS,
     )
 
-
 def _seed_users(cursor) -> None:
     cursor.executemany(
         "INSERT INTO users (username, password, name) VALUES (%s, %s, %s)",
-        [
-            ("salesrep1", "password123", "Rhea Dey"),
-            ("salesrep2", "password456", "Sumit Dey"),
-        ],
+        USERS,
     )
 
+def _seed_customer_info(cursor) -> None:
+    cursor.executemany(
+        """
+        INSERT INTO customer_info
+            (first_name, last_name, email_id, phone_number)
+        VALUES (%s, %s, %s, %s)
+        """,
+        CUSTOMER_INFO,
+    )
 
 def _seed_cart(cursor) -> None:
-    cursor.execute(
+    cursor.executemany(
         "INSERT IGNORE INTO carts (cart_id, customer_id) VALUES (%s, %s)",
-        ("cart-001", "CUST-1001"),
+        CARTS,
     )
-    cursor.execute(
+    cursor.executemany(
         """
         INSERT IGNORE INTO cart_items
             (cart_id, car_id, customizations, price)
         VALUES (%s, %s, %s, %s)
         """,
-        (
-            "cart-001",
-            "CR-101",
-            '{"engine": "2.0L Turbo", "color": "Midnight Blue"}',
-            24999.0,
-        ),
+        CART_ITEMS,
     )
 
-
 def _seed_order(cursor) -> None:
-    cursor.execute(
+    cursor.executemany(
         """
         INSERT IGNORE INTO orders
             (booking_id, customer_id, car_id, status, confirmation_date)
         VALUES (%s, %s, %s, %s, %s)
         """,
-        ("booking-001", "CUST-1001", "CR-101", "confirmed", "2026-08-16T00:00:00Z"),
+        ORDERS,
     )
-
 
 def _load_image_rows(image_files: dict[str, str]) -> list[tuple[str, str, str, bytes]]:
     image_directory = Path(__file__).resolve().parent
@@ -196,19 +224,6 @@ def _load_image_rows(image_files: dict[str, str]) -> list[tuple[str, str, str, b
         )
     return image_rows
 
-
-def _image_data_by_car(image_files: dict[str, str]) -> dict[str, bytes]:
-    return {
-        car_id: image_data
-        for car_id, _filename, _mime_type, image_data in _load_image_rows(image_files)
-    }
-
-
-def load_image_data() -> tuple[dict[str, bytes], dict[str, bytes]]:
-    """Load image data for the in-memory repository without exposing file paths."""
-    return _image_data_by_car(IMAGE_FILES), _image_data_by_car(CUSTOM_IMAGE_FILES)
-
-
 def _seed_images(cursor, table_name: str, image_files: dict[str, str]) -> None:
     image_rows = _load_image_rows(image_files)
 
@@ -219,7 +234,6 @@ def _seed_images(cursor, table_name: str, image_files: dict[str, str]) -> None:
         """,
         image_rows,
     )
-
 
 def setup_repository() -> bool:
     """Create missing database objects and seed defaults for newly created tables."""
@@ -259,6 +273,8 @@ def setup_repository() -> bool:
                 _seed_cars(cursor)
             if "users" in missing_tables:
                 _seed_users(cursor)
+            if "customer_info" in missing_tables:
+                _seed_customer_info(cursor)
             if {"carts", "cart_items"} & missing_tables:
                 _seed_cart(cursor)
             if "orders" in missing_tables:

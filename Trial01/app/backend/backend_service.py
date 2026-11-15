@@ -10,7 +10,6 @@ from app.backend.services.auth_service import AuthService
 from app.backend.services.booking_service import BookingService
 from app.backend.services.catalog_service import CatalogService
 
-
 class CarShowroomBackend:
     """Pure Python backend service for Tkinter or other local frontends.
 
