@@ -41,11 +41,21 @@ def test_cart_and_booking_functions():
     assert cart["customerId"] == "CUST-1001"
     assert cart["items"][0]["customizations"]["color"] == "Midnight Blue"
 
-    booking_payload = backendservice.trigger_booking("CUST-1001", "CR-101")
+    customizations = {
+        "carColour": "Midnight Blue",
+        "seatColour": "Tan",
+        "tyreSize": "17 Inch",
+    }
+    booking_payload = backendservice.trigger_booking(
+        "CUST-1001",
+        "CR-101",
+        customizations,
+    )
     assert "bookingId" in booking_payload
     order = backendservice.fetch_order(booking_payload["bookingId"])
     assert order["carId"] == "CR-101"
     assert order["status"] == "pending"
+    assert order["customizations"] == customizations
 
 
 def test_lookup_functions():

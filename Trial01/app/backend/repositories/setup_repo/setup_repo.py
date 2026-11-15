@@ -67,6 +67,7 @@ TABLE_DEFINITIONS = {
             car_id VARCHAR(20) NOT NULL,
             status VARCHAR(50) NOT NULL,
             confirmation_date VARCHAR(40) NOT NULL,
+            customizations TEXT NOT NULL,
             FOREIGN KEY (car_id) REFERENCES cars (car_id)
         )
     """,
@@ -126,7 +127,7 @@ CART_ITEMS = [
 ]
 
 ORDERS = [
-    ("booking-001", "CUST-1001", "CR-101", "confirmed", "2026-08-16T00:00:00Z"),
+    ("booking-001", "CUST-1001", "CR-101", "confirmed", "2026-08-16T00:00:00Z", "{}"),
 ]
 
 IMAGE_FILES = {
@@ -203,8 +204,8 @@ def _seed_order(cursor) -> None:
     cursor.executemany(
         """
         INSERT IGNORE INTO orders
-            (booking_id, customer_id, car_id, status, confirmation_date)
-        VALUES (%s, %s, %s, %s, %s)
+            (booking_id, customer_id, car_id, status, confirmation_date, customizations)
+        VALUES (%s, %s, %s, %s, %s, %s)
         """,
         ORDERS,
     )
@@ -263,7 +264,6 @@ def setup_repository() -> bool:
     finally:
         connection.close()
 
-    customer_info_index_created = False
     connection = mysql.connector.connect(**{**server_config, "database": DB_NAME})
     try:
         cursor = connection.cursor()
@@ -271,19 +271,6 @@ def setup_repository() -> bool:
             cursor.execute("SHOW TABLES")
             existing_tables = {row[0] for row in cursor.fetchall()}
             missing_tables = _create_missing_tables(cursor, existing_tables)
-
-            if "customer_info" in existing_tables:
-                cursor.execute("SHOW INDEX FROM customer_info")
-                index_names = {row[2] for row in cursor.fetchall()}
-                if "uq_customer_info_record" not in index_names:
-                    cursor.execute(
-                        """
-                        ALTER TABLE customer_info
-                        ADD UNIQUE KEY uq_customer_info_record
-                            (first_name, last_name, email_id, phone_number)
-                        """
-                    )
-                    customer_info_index_created = True
 
             if "cars" in missing_tables:
                 _seed_cars(cursor)
@@ -306,11 +293,7 @@ def setup_repository() -> bool:
     finally:
         connection.close()
 
-    return (
-        database_created
-        or bool(missing_tables)
-        or customer_info_index_created
-    )
+    return database_created or bool(missing_tables)
 
 
 if __name__ == "__main__":

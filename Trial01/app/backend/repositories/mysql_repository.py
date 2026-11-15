@@ -325,7 +325,12 @@ class MySqlRepository:
             cursor.close()
             connection.close()
 
-    def add_booking(self, customer_id: str, car_id: str) -> str:
+    def add_booking(
+        self,
+        customer_id: str,
+        car_id: str,
+        customizations: dict[str, str] | None = None,
+    ) -> str:
         connection = self._connect()
         cursor = connection.cursor()
         try:
@@ -340,10 +345,24 @@ class MySqlRepository:
             cursor.execute(
                 """
                 INSERT INTO orders
-                    (booking_id, customer_id, car_id, status, confirmation_date)
-                VALUES (%s, %s, %s, %s, %s)
+                    (
+                        booking_id,
+                        customer_id,
+                        car_id,
+                        status,
+                        confirmation_date,
+                        customizations
+                    )
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
-                (booking_id, customer_id, car_id, "pending", confirmation_date),
+                (
+                    booking_id,
+                    customer_id,
+                    car_id,
+                    "pending",
+                    confirmation_date,
+                    json.dumps(customizations or {}),
+                ),
             )
             connection.commit()
             return booking_id
@@ -357,7 +376,13 @@ class MySqlRepository:
         try:
             cursor.execute(
                 """
-                SELECT booking_id, customer_id, car_id, status, confirmation_date
+                SELECT
+                    booking_id,
+                    customer_id,
+                    car_id,
+                    status,
+                    confirmation_date,
+                    customizations
                 FROM orders
                 WHERE booking_id = %s
                 """,
@@ -372,6 +397,11 @@ class MySqlRepository:
                 "customerId": order["customer_id"],
                 "status": order["status"],
                 "confirmationDate": order["confirmation_date"],
+                "customizations": (
+                    json.loads(order["customizations"])
+                    if order["customizations"]
+                    else {}
+                ),
             }
         finally:
             cursor.close()

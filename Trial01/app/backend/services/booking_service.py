@@ -16,10 +16,15 @@ class BookingService:
             raise ValueError("Car not found")
         return self.repository.add_cart_item(customer_id, pi_info)
 
-    def trigger_booking(self, customer_id: str, car_id: str) -> str:
+    def trigger_booking(
+        self,
+        customer_id: str,
+        car_id: str,
+        customizations: dict[str, str] | None = None,
+    ) -> str:
         if self.repository.get_car_detail(car_id) is None:
             raise ValueError("Car not found")
-        return self.repository.add_booking(customer_id, car_id)
+        return self.repository.add_booking(customer_id, car_id, customizations)
 
     def get_cart(self, cart_id: str) -> dict[str, object]:
         cart = self.repository.get_cart(cart_id)

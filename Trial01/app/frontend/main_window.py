@@ -21,6 +21,7 @@ class MainWindow:
         self.customer_info_dialog: CustomerInfoDialog | None = None
         self.current_customer_info: dict[str, str | int] | None = None
         self.customer_info_button: tk.Button | None = None
+        self.pending_booking_selection: dict[str, Any] | None = None
         self._load_window()
         self._build_header()
         self._build_catalog()
@@ -146,9 +147,39 @@ class MainWindow:
         self._show_comparison()
 
     def _book_selection(self, selection: dict[str, Any]) -> None:
+        if self.current_customer_info is None:
+            self.pending_booking_selection = selection
+            self._show_customer_info()
+            return
+        self._create_booking(selection)
+
+    def _create_booking(self, selection: dict[str, Any]) -> None:
         car = selection["car"]
+        if self.current_customer_info is None:
+            messagebox.showerror(
+                "Booking failed",
+                "Add customer information before booking.",
+                parent=self.window,
+            )
+            return
+        customer_info_id = self.current_customer_info["id"]
+        if not isinstance(customer_info_id, int):
+            messagebox.showerror(
+                "Booking failed",
+                "Customer information is missing a valid record ID.",
+                parent=self.window,
+            )
+            return
         try:
-            result = backendservice.trigger_booking("CUST-1001", str(car["carId"]))
+            result = backendservice.trigger_booking(
+                str(customer_info_id),
+                str(car["carId"]),
+                {
+                    "carColour": str(selection["carColour"]),
+                    "seatColour": str(selection["seatColour"]),
+                    "tyreSize": str(selection["tyreSize"]),
+                },
+            )
         except ValueError as error:
             messagebox.showerror("Booking failed", str(error), parent=self.window)
             return
@@ -187,7 +218,11 @@ class MainWindow:
             self.window,
             self._save_customer_info,
             initial_values=self.current_customer_info,
+            on_cancel=self._cancel_pending_booking,
         )
+
+    def _cancel_pending_booking(self) -> None:
+        self.pending_booking_selection = None
 
     def _save_customer_info(
         self,
@@ -233,5 +268,11 @@ class MainWindow:
                 "Customer Info",
                 "This customer record already exists. The existing record will be used for this session.",
                 parent=self.customer_info_dialog or self.window,
+            )
+        pending_selection = self.pending_booking_selection
+        self.pending_booking_selection = None
+        if pending_selection is not None:
+            self.window.after_idle(
+                lambda: self._create_booking(pending_selection)
             )
         return True

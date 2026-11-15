@@ -2,10 +2,9 @@ from app.backend.repositories.setup_repo import setup_repo
 
 
 class FakeCursor:
-    def __init__(self, database_exists=False, tables=(), indexes=()):
+    def __init__(self, database_exists=False, tables=()):
         self.database_exists = database_exists
         self.tables = tables
-        self.indexes = indexes
         self.executed = []
         self.executemany_calls = []
         self.closed = False
@@ -20,11 +19,6 @@ class FakeCursor:
         return ("existing",) if self.database_exists else None
 
     def fetchall(self):
-        if self.executed and self.executed[-1][0] == "SHOW INDEX FROM customer_info":
-            return [
-                ("customer_info", 0, index_name, 1)
-                for index_name in self.indexes
-            ]
         return [(table,) for table in self.tables]
 
     def close(self):
@@ -68,16 +62,12 @@ def test_setup_skips_when_database_and_tables_exist(monkeypatch):
     server_connection = FakeConnection(FakeCursor(database_exists=True))
     database_cursor = FakeCursor(
         tables=required_tables,
-        indexes={"uq_customer_info_record"},
     )
     database_connection = FakeConnection(database_cursor)
     _mock_connections(monkeypatch, server_connection, database_connection)
 
     assert setup_repo.setup_repository() is False
-    assert database_cursor.executed == [
-        ("SHOW TABLES", None),
-        ("SHOW INDEX FROM customer_info", None),
-    ]
+    assert database_cursor.executed == [("SHOW TABLES", None)]
     assert not database_cursor.executemany_calls
     assert server_connection.closed
     assert database_connection.closed
@@ -103,6 +93,7 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
     )
     assert "id INT AUTO_INCREMENT PRIMARY KEY" in customer_info_definition
     assert "UNIQUE KEY uq_customer_info_record" in customer_info_definition
+    assert "customizations TEXT NOT NULL" in setup_repo.TABLE_DEFINITIONS["orders"]
     assert len(database_cursor.executemany_calls) == 7
     assert "users" in database_cursor.executemany_calls[0][0]
     customer_info_insert, customer_info_rows = database_cursor.executemany_calls[1]
@@ -110,7 +101,10 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
     assert customer_info_rows == setup_repo.CUSTOMER_INFO
     assert "carts" in database_cursor.executemany_calls[2][0]
     assert "cart_items" in database_cursor.executemany_calls[3][0]
-    assert "orders" in database_cursor.executemany_calls[4][0]
+    order_insert, order_rows = database_cursor.executemany_calls[4]
+    assert "orders" in order_insert
+    assert "customizations" in order_insert
+    assert order_rows == setup_repo.ORDERS
     _assert_image_rows(
         database_cursor,
         5,
@@ -184,18 +178,13 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
     assert database_connection.commits == 1
 
 
-def test_setup_adds_customer_info_unique_index_to_existing_table(monkeypatch):
+def test_setup_does_not_migrate_existing_tables(monkeypatch):
     required_tables = set(setup_repo.TABLE_DEFINITIONS)
     server_connection = FakeConnection(FakeCursor(database_exists=True))
     database_cursor = FakeCursor(tables=required_tables)
     database_connection = FakeConnection(database_cursor)
     _mock_connections(monkeypatch, server_connection, database_connection)
 
-    assert setup_repo.setup_repository() is True
-    assert ("SHOW INDEX FROM customer_info", None) in database_cursor.executed
-    assert any(
-        "ALTER TABLE customer_info" in query
-        and "UNIQUE KEY uq_customer_info_record" in query
-        for query, _params in database_cursor.executed
-    )
+    assert setup_repo.setup_repository() is False
+    assert database_cursor.executed == [("SHOW TABLES", None)]
     assert database_connection.commits == 1

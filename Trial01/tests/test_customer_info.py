@@ -335,6 +335,7 @@ def test_duplicate_customer_info_is_reused_for_current_session(monkeypatch):
     main.customer_info_dialog = None
     main.window = object()
     main.current_customer_info = None
+    main.pending_booking_selection = None
     main.customer_info_button = type(
         "Button",
         (),
@@ -385,6 +386,7 @@ def test_existing_customer_is_updated_and_button_name_changes(monkeypatch):
     main = main_window.MainWindow.__new__(main_window.MainWindow)
     main.customer_info_dialog = None
     main.window = object()
+    main.pending_booking_selection = None
     main.current_customer_info = {
         "id": 12,
         "first_name": "Alex",
@@ -428,6 +430,7 @@ def test_customer_info_dialog_opens_with_current_values(monkeypatch):
     main = main_window.MainWindow.__new__(main_window.MainWindow)
     main.customer_info_dialog = None
     main.window = object()
+    main.pending_booking_selection = None
     main.current_customer_info = {
         "id": 12,
         "first_name": "Alex",
@@ -438,7 +441,7 @@ def test_customer_info_dialog_opens_with_current_values(monkeypatch):
     captured = {}
 
     class DialogStub:
-        def __init__(self, parent, on_save, initial_values=None):
+        def __init__(self, parent, on_save, initial_values=None, on_cancel=None):
             captured["initial_values"] = initial_values
 
     monkeypatch.setattr(main_window, "CustomerInfoDialog", DialogStub)
@@ -446,6 +449,107 @@ def test_customer_info_dialog_opens_with_current_values(monkeypatch):
     main._show_customer_info()
 
     assert captured["initial_values"] == main.current_customer_info
+
+
+def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
+    callbacks = []
+    booking_calls = []
+    shown_pages = []
+    main = main_window.MainWindow.__new__(main_window.MainWindow)
+    main.customer_info_dialog = None
+    main.current_customer_info = None
+    main.pending_booking_selection = None
+    main.customer_info_button = None
+    main.catalog_frame = object()
+
+    class Window:
+        def after_idle(self, callback):
+            callbacks.append(callback)
+
+    main.window = Window()
+    selection = {
+        "car": {"carId": "CR-101"},
+        "carColour": "Midnight Blue",
+        "seatColour": "Tan",
+        "tyreSize": "17 Inch",
+    }
+    captured_dialog = {}
+
+    class DialogStub:
+        def __init__(self, parent, on_save, initial_values=None, on_cancel=None):
+            captured_dialog["on_save"] = on_save
+            captured_dialog["on_cancel"] = on_cancel
+
+    monkeypatch.setattr(main_window, "CustomerInfoDialog", DialogStub)
+    monkeypatch.setattr(
+        main_window.backendservice,
+        "add_customer_info",
+        lambda *_values: (
+            {
+                "id": 42,
+                "first_name": "Alex",
+                "last_name": "Morgan",
+                "email_id": "alex@example.com",
+                "phone_number": "555-0101",
+            },
+            False,
+        ),
+    )
+    monkeypatch.setattr(
+        main_window.backendservice,
+        "trigger_booking",
+        lambda customer_id, car_id, customizations: (
+            booking_calls.append((customer_id, car_id, customizations))
+            or {"bookingId": "booking-42"}
+        ),
+    )
+    monkeypatch.setattr(
+        main,
+        "_display_page",
+        lambda page: shown_pages.append(page),
+    )
+    monkeypatch.setattr(
+        main_window,
+        "BookingPage",
+        lambda *args, **kwargs: "booking page",
+    )
+
+    main._book_selection(selection)
+
+    assert main.pending_booking_selection is selection
+    assert not booking_calls
+    assert captured_dialog["on_save"](
+        "Alex",
+        "Morgan",
+        "alex@example.com",
+        "555-0101",
+    )
+    assert len(callbacks) == 1
+
+    callbacks.pop()()
+
+    assert booking_calls == [
+        (
+            "42",
+            "CR-101",
+            {
+                "carColour": "Midnight Blue",
+                "seatColour": "Tan",
+                "tyreSize": "17 Inch",
+            },
+        )
+    ]
+    assert shown_pages == ["booking page"]
+    assert main.pending_booking_selection is None
+
+
+def test_canceling_customer_info_clears_pending_booking():
+    main = main_window.MainWindow.__new__(main_window.MainWindow)
+    main.pending_booking_selection = {"car": {"carId": "CR-101"}}
+
+    main._cancel_pending_booking()
+
+    assert main.pending_booking_selection is None
 
 
 class FakeEntry:

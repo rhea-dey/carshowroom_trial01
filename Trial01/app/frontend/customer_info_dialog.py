@@ -10,13 +10,15 @@ class CustomerInfoDialog(tk.Toplevel):
         parent: tk.Misc,
         on_save: Callable[[str, str, str, str], bool],
         initial_values: dict[str, str | int] | None = None,
+        on_cancel: Callable[[], None] | None = None,
     ):
         super().__init__(parent)
         self.on_save = on_save
+        self.on_cancel = on_cancel
         self.title("Customer Info")
         self.resizable(False, False)
         self.transient(parent)
-        self.protocol("WM_DELETE_WINDOW", self.destroy)
+        self.protocol("WM_DELETE_WINDOW", self._cancel)
 
         form = tk.Frame(self, padx=22, pady=18)
         form.pack(fill="both", expand=True)
@@ -48,7 +50,7 @@ class CustomerInfoDialog(tk.Toplevel):
             side="left",
             padx=(0, 8),
         )
-        tk.Button(buttons, text="Cancel", width=10, command=self.destroy).pack(
+        tk.Button(buttons, text="Cancel", width=10, command=self._cancel).pack(
             side="left"
         )
 
@@ -62,6 +64,11 @@ class CustomerInfoDialog(tk.Toplevel):
         self.geometry(f"+{x}+{y}")
         self.grab_set()
         self.entries["first_name"].focus_set()
+
+    def _cancel(self) -> None:
+        if self.on_cancel is not None:
+            self.on_cancel()
+        self.destroy()
 
     def _submit(self) -> None:
         values = tuple(

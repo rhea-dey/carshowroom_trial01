@@ -114,6 +114,7 @@ class InMemoryRepository:
                 "customerId": "CUST-1001",
                 "status": "confirmed",
                 "confirmationDate": "2026-08-16T00:00:00Z",
+                "customizations": {},
             }
         }
     )
@@ -206,7 +207,12 @@ class InMemoryRepository:
     def get_cart(self, cart_id: str) -> dict[str, Any] | None:
         return self.carts.get(cart_id)
 
-    def add_booking(self, customer_id: str, car_id: str) -> str:
+    def add_booking(
+        self,
+        customer_id: str,
+        car_id: str,
+        customizations: dict[str, str] | None = None,
+    ) -> str:
         booking_id = f"booking-{len(self.orders) + 1:03d}"
         self.orders[booking_id] = {
             "bookingId": booking_id,
@@ -214,6 +220,7 @@ class InMemoryRepository:
             "customerId": customer_id,
             "status": "pending",
             "confirmationDate": "2026-08-16T00:00:00Z",
+            "customizations": dict(customizations or {}),
         }
         return booking_id
 

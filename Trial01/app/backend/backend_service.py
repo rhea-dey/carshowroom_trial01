@@ -66,8 +66,17 @@ class CarShowroomBackend:
         cart_id = self.booking_service.add_to_cart(customer_id, pi_info)
         return {"cartId": cart_id}
 
-    def trigger_booking(self, customer_id: str, car_id: str) -> dict[str, str]:
-        booking_id = self.booking_service.trigger_booking(customer_id, car_id)
+    def trigger_booking(
+        self,
+        customer_id: str,
+        car_id: str,
+        customizations: dict[str, str] | None = None,
+    ) -> dict[str, str]:
+        booking_id = self.booking_service.trigger_booking(
+            customer_id,
+            car_id,
+            customizations,
+        )
         return {"bookingId": booking_id}
 
     def fetch_custom_info(self, pi_info: object | None = None) -> dict[str, dict[str, object]]:
