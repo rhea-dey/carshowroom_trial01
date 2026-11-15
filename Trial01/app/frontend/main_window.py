@@ -1,10 +1,15 @@
 import tkinter as tk
-from tkinter import messagebox
-
 from pathlib import Path
+from tkinter import messagebox
+from typing import Any
+
 from PIL import Image, ImageOps, ImageTk
 
+from app.backend.backend_service import backendservice
+from app.frontend.booking_page import BookingPage
+from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.catalog_page import CatalogPage
+from app.frontend.comparison_page import ComparisonPage
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent.parent / "images" / "background.jpg"
 
@@ -25,7 +30,7 @@ class MainWindow:
         height = screen_height - 100
         x = (screen_width - width) // 2
         y = (screen_height - height) // 2 - 40
-        self.window.geometry(f"{width}x{height}+{x}+{y}")        
+        self.window.geometry(f"{width}x{height}+{x}+{y}")
         self.window.resizable(False, False)
 
         self.window.title("RheaLasya Cars")
@@ -44,14 +49,109 @@ class MainWindow:
         header = tk.Frame(self.window, bg="#35b4ef", height=58)
         header.pack(fill="x")
         header.pack_propagate(False)
-        tk.Label(header, text="RheaLaysa", bg="#35b4ef", fg="white", font=("Georgia", 20, "italic"), ).pack(side="left", padx=18)
-        tk.Button(header, text="Help", font=("Arial", 14), bg="#66d9e8", relief="flat",padx=18,command=self._show_help,).pack(side="right", padx=8, pady=7)
+        tk.Label(
+            header,
+            text="RheaLaysa",
+            bg="#35b4ef",
+            fg="white",
+            font=("Georgia", 20, "italic"),
+        ).pack(side="left", padx=18)
+        tk.Button(
+            header,
+            text="Help",
+            font=("Arial", 14),
+            bg="#66d9e8",
+            relief="flat",
+            padx=18,
+            command=self._show_help,
+        ).pack(side="right", padx=8, pady=7)
 
     def _build_catalog(self) -> None:
         self.catalog_frame = tk.Frame(self.window, bg="white")
         self.catalog_frame.pack(fill="both", expand=True)
-        self.catalog = CatalogPage(self.catalog_frame)
-        self.catalog.pack(fill="both", expand=True)
+        self.cars = backendservice.fetch_catalog()["cars"]
+        self.selections: list[dict[str, Any]] = []
+        self.current_page: tk.Frame | None = None
+        self._show_catalog()
+
+    def _show_catalog(self) -> None:
+        self._display_page(
+            CatalogPage(
+                self.catalog_frame,
+                self.cars,
+                self.selections,
+                on_car_selected=self._show_car_details,
+                on_compare=self._show_comparison,
+            )
+        )
+
+    def _show_car_details(self, car: dict[str, Any]) -> None:
+        self._display_page(
+            CarDetailsPage(
+                self.catalog_frame,
+                car,
+                on_back=self._show_catalog,
+                on_add_selection=self._add_selection,
+                on_book=self._book_selection,
+            )
+        )
+
+    def _show_comparison(self) -> None:
+        self._display_page(
+            ComparisonPage(
+                self.catalog_frame,
+                self.selections,
+                on_back=self._show_catalog,
+                on_book=self._book_selection,
+                on_remove=self._remove_selection,
+            )
+        )
+
+    def _add_selection(self, selection: dict[str, Any]) -> None:
+        car_id = selection["car"].get("carId")
+        if any(item["car"].get("carId") == car_id for item in self.selections):
+            messagebox.showinfo(
+                "Already selected",
+                "This car is already in your comparison selection.",
+                parent=self.window,
+            )
+            return
+        if len(self.selections) >= 3:
+            messagebox.showinfo(
+                "Selection full",
+                "You can compare up to 3 cars. Remove one before adding another.",
+                parent=self.window,
+            )
+            return
+        self.selections.append(selection)
+        self._show_comparison()
+
+    def _remove_selection(self, selection: dict[str, Any]) -> None:
+        self.selections.remove(selection)
+        self._show_comparison()
+
+    def _book_selection(self, selection: dict[str, Any]) -> None:
+        car = selection["car"]
+        try:
+            result = backendservice.trigger_booking("CUST-1001", str(car["carId"]))
+        except ValueError as error:
+            messagebox.showerror("Booking failed", str(error), parent=self.window)
+            return
+        self._display_page(
+            BookingPage(
+                self.catalog_frame,
+                selection,
+                result["bookingId"],
+                on_back_to_comparison=self._show_comparison,
+                on_back_to_catalog=self._show_catalog,
+            )
+        )
+
+    def _display_page(self, page: tk.Frame) -> None:
+        if self.current_page is not None:
+            self.current_page.destroy()
+        self.current_page = page
+        page.pack(fill="both", expand=True)
 
     def _show_help(self) -> None:
         messagebox.showinfo(
