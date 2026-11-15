@@ -6,6 +6,7 @@ from typing import Any
 from uuid import uuid4
 
 import mysql.connector
+from mysql.connector import errorcode
 
 project_root = Path(__file__).resolve().parents[3]
 if str(project_root) not in sys.path:
@@ -43,6 +44,161 @@ class MySqlRepository:
         finally:
             cursor.close()
             connection.close()
+
+    def add_customer_info(
+        self,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
+        connection = self._connect()
+        cursor = connection.cursor()
+        values = (first_name, last_name, email_id, phone_number)
+        try:
+            existing_record = self._find_customer_info(cursor, values)
+            if existing_record is not None:
+                return existing_record, True
+
+            try:
+                cursor.execute(
+                    """
+                    INSERT INTO customer_info
+                        (first_name, last_name, email_id, phone_number)
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    values,
+                )
+                connection.commit()
+            except mysql.connector.IntegrityError as error:
+                if error.errno != errorcode.ER_DUP_ENTRY:
+                    raise
+                connection.rollback()
+                existing_record = self._find_customer_info(cursor, values)
+                if existing_record is None:
+                    raise
+                return existing_record, True
+
+            customer_info_id = cursor.lastrowid
+            if customer_info_id is None:
+                raise RuntimeError("Customer info was saved without an ID.")
+            return {
+                "id": int(customer_info_id),
+                "first_name": first_name,
+                "last_name": last_name,
+                "email_id": email_id,
+                "phone_number": phone_number,
+            }, False
+        finally:
+            cursor.close()
+            connection.close()
+
+    def update_customer_info(
+        self,
+        customer_info_id: int,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
+        connection = self._connect()
+        cursor = connection.cursor()
+        values = (first_name, last_name, email_id, phone_number)
+        try:
+            cursor.execute(
+                """
+                SELECT id, first_name, last_name, email_id, phone_number
+                FROM customer_info
+                WHERE id = %s
+                """,
+                (customer_info_id,),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                raise LookupError("Customer record no longer exists.")
+            current_record = {
+                "id": int(row[0]),
+                "first_name": row[1],
+                "last_name": row[2],
+                "email_id": row[3],
+                "phone_number": row[4],
+            }
+            current_values = (
+                current_record["first_name"],
+                current_record["last_name"],
+                current_record["email_id"],
+                current_record["phone_number"],
+            )
+            if current_values == values:
+                return current_record, False
+
+            existing_record = self._find_customer_info(cursor, values)
+            if (
+                existing_record is not None
+                and existing_record["id"] != customer_info_id
+            ):
+                return existing_record, True
+
+            try:
+                cursor.execute(
+                    """
+                    UPDATE customer_info
+                    SET first_name = %s,
+                        last_name = %s,
+                        email_id = %s,
+                        phone_number = %s
+                    WHERE id = %s
+                    """,
+                    (*values, customer_info_id),
+                )
+                connection.commit()
+            except mysql.connector.IntegrityError as error:
+                if error.errno != errorcode.ER_DUP_ENTRY:
+                    raise
+                connection.rollback()
+                existing_record = self._find_customer_info(cursor, values)
+                if existing_record is None or existing_record["id"] == customer_info_id:
+                    raise
+                return existing_record, True
+
+            return {
+                "id": customer_info_id,
+                "first_name": first_name,
+                "last_name": last_name,
+                "email_id": email_id,
+                "phone_number": phone_number,
+            }, False
+        finally:
+            cursor.close()
+            connection.close()
+
+    @staticmethod
+    def _find_customer_info(
+        cursor,
+        values: tuple[str, str, str, str],
+    ) -> dict[str, str | int] | None:
+        cursor.execute(
+            """
+            SELECT id, first_name, last_name, email_id, phone_number
+            FROM customer_info
+            WHERE first_name = %s
+              AND last_name = %s
+              AND email_id = %s
+              AND phone_number = %s
+            LIMIT 1
+            """,
+            values,
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        return {
+            "id": int(row[0]),
+            "first_name": row[1],
+            "last_name": row[2],
+            "email_id": row[3],
+            "phone_number": row[4],
+        }
 
     def get_catalog(self) -> list[dict[str, Any]]:
         connection = self._connect()

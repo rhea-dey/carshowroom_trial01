@@ -3,6 +3,7 @@ from pathlib import Path
 from tkinter import messagebox
 from typing import Any
 
+import mysql.connector
 from PIL import Image, ImageOps, ImageTk
 
 from app.backend.backend_service import backendservice
@@ -10,12 +11,16 @@ from app.frontend.booking_page import BookingPage
 from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.catalog_page import CatalogPage
 from app.frontend.comparison_page import ComparisonPage
+from app.frontend.customer_info_dialog import CustomerInfoDialog
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent.parent / "images" / "background.jpg"
 
 class MainWindow:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
+        self.customer_info_dialog: CustomerInfoDialog | None = None
+        self.current_customer_info: dict[str, str | int] | None = None
+        self.customer_info_button: tk.Button | None = None
         self._load_window()
         self._build_header()
         self._build_catalog()
@@ -65,6 +70,16 @@ class MainWindow:
             padx=18,
             command=self._show_help,
         ).pack(side="right", padx=8, pady=7)
+        self.customer_info_button = tk.Button(
+            header,
+            text="Customer Info",
+            font=("Arial", 14),
+            bg="#66d9e8",
+            relief="flat",
+            padx=18,
+            command=self._show_customer_info,
+        )
+        self.customer_info_button.pack(side="right", padx=8, pady=7)
 
     def _build_catalog(self) -> None:
         self.catalog_frame = tk.Frame(self.window, bg="white")
@@ -159,3 +174,64 @@ class MainWindow:
             "Search for a car, then select a card to view its specifications and customize it.",
             parent=self.window,
         )
+
+    def _show_customer_info(self) -> None:
+        if (
+            self.customer_info_dialog is not None
+            and self.customer_info_dialog.winfo_exists()
+        ):
+            self.customer_info_dialog.lift()
+            self.customer_info_dialog.focus_force()
+            return
+        self.customer_info_dialog = CustomerInfoDialog(
+            self.window,
+            self._save_customer_info,
+            initial_values=self.current_customer_info,
+        )
+
+    def _save_customer_info(
+        self,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> bool:
+        try:
+            if self.current_customer_info is None:
+                customer_info, already_exists = backendservice.add_customer_info(
+                    first_name,
+                    last_name,
+                    email_id,
+                    phone_number,
+                )
+            else:
+                customer_info_id = self.current_customer_info["id"]
+                if not isinstance(customer_info_id, int):
+                    raise RuntimeError("Customer info is missing a valid record ID.")
+                customer_info, already_exists = backendservice.update_customer_info(
+                    customer_info_id,
+                    first_name,
+                    last_name,
+                    email_id,
+                    phone_number,
+                )
+        except (mysql.connector.Error, LookupError, RuntimeError) as error:
+            messagebox.showerror(
+                "Customer Info",
+                f"Could not save customer information:\n{error}",
+                parent=self.customer_info_dialog or self.window,
+            )
+            return False
+
+        self.current_customer_info = customer_info
+        if self.customer_info_button is not None:
+            self.customer_info_button.configure(
+                text=f"Customer: {customer_info['first_name']}"
+            )
+        if already_exists:
+            messagebox.showinfo(
+                "Customer Info",
+                "This customer record already exists. The existing record will be used for this session.",
+                parent=self.customer_info_dialog or self.window,
+            )
+        return True

@@ -86,6 +86,8 @@ class InMemoryRepository:
         }
     )
 
+    customer_info: list[dict[str, str | int]] = field(default_factory=list)
+
     cars: dict[str, dict[str, Any]] = field(default_factory=_default_cars)
 
     carts: dict[str, dict[str, Any]] = field(
@@ -115,6 +117,63 @@ class InMemoryRepository:
             }
         }
     )
+
+    def add_customer_info(
+        self,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
+        for record in self.customer_info:
+            if (
+                record["first_name"] == first_name
+                and record["last_name"] == last_name
+                and record["email_id"] == email_id
+                and record["phone_number"] == phone_number
+            ):
+                return record.copy(), True
+
+        customer_info_id = len(self.customer_info) + 1
+        record: dict[str, str | int] = {
+            "id": customer_info_id,
+            "first_name": first_name,
+            "last_name": last_name,
+            "email_id": email_id,
+            "phone_number": phone_number,
+        }
+        self.customer_info.append(record)
+        return record.copy(), False
+
+    def update_customer_info(
+        self,
+        customer_info_id: int,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
+        current_record = next(
+            (record for record in self.customer_info if record["id"] == customer_info_id),
+            None,
+        )
+        if current_record is None:
+            raise LookupError("Customer record no longer exists.")
+
+        values = {
+            "first_name": first_name,
+            "last_name": last_name,
+            "email_id": email_id,
+            "phone_number": phone_number,
+        }
+        for record in self.customer_info:
+            if record["id"] != customer_info_id and all(
+                record[field] == value for field, value in values.items()
+            ):
+                return record.copy(), True
+
+        current_record.update(values)
+        return current_record.copy(), False
 
     def validate_login(self, username: str, password: str) -> str | None:
         user = self.users.get(username)
