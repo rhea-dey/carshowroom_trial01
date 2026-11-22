@@ -7,10 +7,10 @@ import mysql.connector
 from PIL import Image, ImageOps, ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.booking_page import BookingPage
-from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.catalog_page import CatalogPage
+from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.comparison_page import ComparisonPage
+from app.frontend.booking_page import BookingPage
 from app.frontend.customer_info_dialog import CustomerInfoDialog
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent.parent / "images" / "background.jpg"
@@ -22,9 +22,14 @@ class MainWindow:
         self.current_customer_info: dict[str, str | int] | None = None
         self.customer_info_button: tk.Button | None = None
         self.pending_booking_selection: dict[str, Any] | None = None
+        self.selections: list[dict[str, Any]] = []
+        self.current_page: tk.Frame | None = None
+        self.cars = backendservice.fetch_catalog()["cars"]
+
         self._load_window()
         self._build_header()
-        self._build_catalog()
+        self._build_workarea()
+        self._show_catalog()
 
     def _load_window(self) -> None:
         self.root.withdraw()
@@ -55,56 +60,36 @@ class MainWindow:
         header = tk.Frame(self.window, bg="#35b4ef", height=58)
         header.pack(fill="x")
         header.pack_propagate(False)
-        tk.Label(
-            header,
-            text="RheaLaysa",
-            bg="#35b4ef",
-            fg="white",
-            font=("Georgia", 20, "italic"),
-        ).pack(side="left", padx=18)
-        tk.Button(
-            header,
-            text="Help",
-            font=("Arial", 14),
-            bg="#66d9e8",
-            relief="flat",
-            padx=18,
-            command=self._show_help,
-        ).pack(side="right", padx=8, pady=7)
-        self.customer_info_button = tk.Button(
-            header,
-            text="Customer Info",
-            font=("Arial", 14),
-            bg="#66d9e8",
-            relief="flat",
-            padx=18,
-            command=self._show_customer_info,
-        )
+        tk.Label(header, text="RheaLaysa", bg="#35b4ef", fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
+        tk.Button(header, text="Help", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_help,).pack(side="right", padx=8, pady=7)
+        self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_customer_info,)
         self.customer_info_button.pack(side="right", padx=8, pady=7)
 
-    def _build_catalog(self) -> None:
-        self.catalog_frame = tk.Frame(self.window, bg="white")
-        self.catalog_frame.pack(fill="both", expand=True)
-        self.cars = backendservice.fetch_catalog()["cars"]
-        self.selections: list[dict[str, Any]] = []
-        self.current_page: tk.Frame | None = None
-        self._show_catalog()
+    def _build_workarea(self) -> None:
+        self.workarea = tk.Frame(self.window, bg="white")
+        self.workarea.pack(fill="both", expand=True)
 
     def _show_catalog(self) -> None:
         self._display_page(
             CatalogPage(
-                self.catalog_frame,
+                self.workarea,
                 self.cars,
                 self.selections,
                 on_car_selected=self._show_car_details,
                 on_compare=self._show_comparison,
+                on_add_selection=lambda selection: self._add_selection(
+                    selection, show_comparison=False
+                ),
+                on_remove_selection=lambda selection: self._remove_selection(
+                    selection, show_comparison=False
+                ),
             )
         )
 
     def _show_car_details(self, car: dict[str, Any]) -> None:
         self._display_page(
             CarDetailsPage(
-                self.catalog_frame,
+                self.workarea,
                 car,
                 on_back=self._show_catalog,
                 on_add_selection=self._add_selection,
@@ -115,7 +100,7 @@ class MainWindow:
     def _show_comparison(self) -> None:
         self._display_page(
             ComparisonPage(
-                self.catalog_frame,
+                self.workarea,
                 self.selections,
                 on_back=self._show_catalog,
                 on_book=self._book_selection,
@@ -123,7 +108,9 @@ class MainWindow:
             )
         )
 
-    def _add_selection(self, selection: dict[str, Any]) -> None:
+    def _add_selection(
+        self, selection: dict[str, Any], show_comparison: bool = True
+    ) -> None:
         car_id = selection["car"].get("carId")
         if any(item["car"].get("carId") == car_id for item in self.selections):
             messagebox.showinfo(
@@ -140,11 +127,15 @@ class MainWindow:
             )
             return
         self.selections.append(selection)
-        self._show_comparison()
+        if show_comparison:
+            self._show_comparison()
 
-    def _remove_selection(self, selection: dict[str, Any]) -> None:
+    def _remove_selection(
+        self, selection: dict[str, Any], show_comparison: bool = True
+    ) -> None:
         self.selections.remove(selection)
-        self._show_comparison()
+        if show_comparison:
+            self._show_comparison()
 
     def _book_selection(self, selection: dict[str, Any]) -> None:
         if self.current_customer_info is None:
@@ -185,7 +176,7 @@ class MainWindow:
             return
         self._display_page(
             BookingPage(
-                self.catalog_frame,
+                self.workarea,
                 selection,
                 result["bookingId"],
                 on_back_to_comparison=self._show_comparison,
