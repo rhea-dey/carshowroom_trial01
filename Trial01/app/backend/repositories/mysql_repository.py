@@ -199,9 +199,7 @@ class MySqlRepository:
             cursor.execute("SELECT car_id, image_data FROM car_images")
             images = {row["car_id"]: row["image_data"] for row in cursor.fetchall()}
             cursor.execute("SELECT car_id, image_data FROM car_custom_images")
-            custom_images = {
-                row["car_id"]: row["image_data"] for row in cursor.fetchall()
-            }
+            custom_images = {row["car_id"]: row["image_data"] for row in cursor.fetchall()}
         finally:
             cursor.close()
             connection.close()

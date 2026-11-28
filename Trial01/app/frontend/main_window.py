@@ -23,7 +23,6 @@ class MainWindow:
         self.pending_booking_selection: dict[str, Any] | None = None
         self.selections: list[dict[str, Any]] = []
         self.current_page: tk.Frame | None = None
-        self.cars = backendservice.fetch_catalog()["cars"]
 
         self._load_window()
         self._build_header()
@@ -74,16 +73,11 @@ class MainWindow:
         self._display_page(
             CatalogPage(
                 self.workarea,
-                self.cars,
                 self.selections,
                 on_car_selected=self._show_car_details,
-                on_compare=self._show_comparison,
-                on_add_selection=lambda selection: self._add_selection(
-                    selection, show_comparison=False
-                ),
-                on_remove_selection=lambda selection: self._remove_selection(
-                    selection, show_comparison=False
-                ),
+                on_add_selection=lambda selection: self._add_selection(selection, show_comparison=False),
+                on_remove_selection=lambda selection: self._remove_selection(selection, show_comparison=False),
+                on_compare_selections=self._show_comparison,
             )
         )
 
