@@ -343,9 +343,13 @@ def test_duplicate_customer_info_is_reused_for_current_session(monkeypatch):
     )()
     notifications = []
     monkeypatch.setattr(
-        main_window.backendservice,
-        "add_customer_info",
-        lambda *_values: (
+        main_window.messagebox,
+        "showinfo",
+        lambda title, message, parent: notifications.append((title, message)),
+    )
+
+    saved = main._save_customer_info(
+        (
             {
                 "id": 12,
                 "first_name": "Alex",
@@ -354,19 +358,7 @@ def test_duplicate_customer_info_is_reused_for_current_session(monkeypatch):
                 "phone_number": "555-0101",
             },
             True,
-        ),
-    )
-    monkeypatch.setattr(
-        main_window.messagebox,
-        "showinfo",
-        lambda title, message, parent: notifications.append((title, message)),
-    )
-
-    saved = main._save_customer_info(
-        "Alex",
-        "Morgan",
-        "alex@example.com",
-        "555-0101",
+        )
     )
 
     assert saved
@@ -382,7 +374,7 @@ def test_duplicate_customer_info_is_reused_for_current_session(monkeypatch):
     assert main.customer_info_button.text == "Customer: Alex"
 
 
-def test_existing_customer_is_updated_and_button_name_changes(monkeypatch):
+def test_existing_customer_is_updated_and_button_name_changes():
     main = main_window.MainWindow.__new__(main_window.MainWindow)
     main.customer_info_dialog = None
     main.window = object()
@@ -406,22 +398,11 @@ def test_existing_customer_is_updated_and_button_name_changes(monkeypatch):
         "email_id": "alex@example.com",
         "phone_number": "555-0102",
     }
-    calls = []
-    monkeypatch.setattr(
-        main_window.backendservice,
-        "update_customer_info",
-        lambda *values: (calls.append(values) or (updated_record, False)),
-    )
-
     saved = main._save_customer_info(
-        "Alexandra",
-        "Morgan",
-        "alex@example.com",
-        "555-0102",
+        (updated_record, False),
     )
 
     assert saved
-    assert calls == [(12, "Alexandra", "Morgan", "alex@example.com", "555-0102")]
     assert main.current_customer_info == updated_record
     assert main.customer_info_button.text == "Customer: Alexandra"
 
@@ -483,20 +464,6 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
     monkeypatch.setattr(main_window, "CustomerInfoDialog", DialogStub)
     monkeypatch.setattr(
         main_window.backendservice,
-        "add_customer_info",
-        lambda *_values: (
-            {
-                "id": 42,
-                "first_name": "Alex",
-                "last_name": "Morgan",
-                "email_id": "alex@example.com",
-                "phone_number": "555-0101",
-            },
-            False,
-        ),
-    )
-    monkeypatch.setattr(
-        main_window.backendservice,
         "trigger_booking",
         lambda customer_id, car_id, customizations: (
             booking_calls.append((customer_id, car_id, customizations))
@@ -519,10 +486,16 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
     assert main.pending_booking_selection is selection
     assert not booking_calls
     assert captured_dialog["on_save"](
-        "Alex",
-        "Morgan",
-        "alex@example.com",
-        "555-0101",
+        (
+            {
+                "id": 42,
+                "first_name": "Alex",
+                "last_name": "Morgan",
+                "email_id": "alex@example.com",
+                "phone_number": "555-0101",
+            },
+            False,
+        )
     )
     assert len(callbacks) == 1
 
@@ -569,9 +542,69 @@ def _dialog_for_submit(on_save):
         "phone_number": FakeEntry("555-0101"),
     }
     dialog.on_save = on_save
+    dialog._persist_customer_info = lambda _values: (
+        {
+            "id": 12,
+            "first_name": "Alex",
+            "last_name": "Morgan",
+            "email_id": "alex@example.com",
+            "phone_number": "555-0101",
+        },
+        False,
+    )
     dialog.destroyed = False
     dialog.destroy = lambda: setattr(dialog, "destroyed", True)
     return dialog
+
+
+def test_customer_info_dialog_adds_customer_and_returns_result(monkeypatch):
+    dialog = CustomerInfoDialog.__new__(CustomerInfoDialog)
+    dialog.initial_values = None
+    values = ("Alex", "Morgan", "alex@example.com", "555-0101")
+    result = (
+        {
+            "id": 12,
+            "first_name": "Alex",
+            "last_name": "Morgan",
+            "email_id": "alex@example.com",
+            "phone_number": "555-0101",
+        },
+        False,
+    )
+    calls = []
+    monkeypatch.setattr(
+        main_window.backendservice,
+        "add_customer_info",
+        lambda *args: calls.append(args) or result,
+    )
+
+    assert dialog._persist_customer_info(values) == result
+    assert calls == [values]
+
+
+def test_customer_info_dialog_updates_existing_customer(monkeypatch):
+    dialog = CustomerInfoDialog.__new__(CustomerInfoDialog)
+    dialog.initial_values = {"id": 12}
+    values = ("Alexandra", "Morgan", "alex@example.com", "555-0102")
+    result = (
+        {
+            "id": 12,
+            "first_name": "Alexandra",
+            "last_name": "Morgan",
+            "email_id": "alex@example.com",
+            "phone_number": "555-0102",
+        },
+        False,
+    )
+    calls = []
+    monkeypatch.setattr(
+        main_window.backendservice,
+        "update_customer_info",
+        lambda *args: calls.append(args) or result,
+    )
+
+    assert dialog._persist_customer_info(values) == result
+    assert calls == [(12, *values)]
 
 
 def test_customer_info_dialog_closes_after_successful_save():

@@ -3,7 +3,6 @@ from pathlib import Path
 from tkinter import messagebox
 from typing import Any
 
-import mysql.connector
 from PIL import Image, ImageOps, ImageTk
 
 from app.backend.backend_service import backendservice
@@ -28,6 +27,9 @@ class MainWindow:
 
         self._load_window()
         self._build_header()
+        self.window.after(3000, self._show_main_content)
+
+    def _show_main_content(self) -> None:
         self._build_workarea()
         self._show_catalog()
 
@@ -62,8 +64,7 @@ class MainWindow:
         header.pack_propagate(False)
         tk.Label(header, text="RheaLaysa", bg="#35b4ef", fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
         tk.Button(header, text="Help", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_help,).pack(side="right", padx=8, pady=7)
-        self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_customer_info,)
-        self.customer_info_button.pack(side="right", padx=8, pady=7)
+        self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_customer_info).pack(side="right", padx=8, pady=7)
 
     def _build_workarea(self) -> None:
         self.workarea = tk.Frame(self.window, bg="white")
@@ -193,7 +194,11 @@ class MainWindow:
     def _show_help(self) -> None:
         messagebox.showinfo(
             "Help",
-            "Search for a car, then select a card to view its specifications and customize it.",
+            "Welcome to RheaLasya Cars!\n"
+            "To buy a car, do the following:\n"
+            "1. From the catalog, select your car and click on it.\n"
+            "2. Customize the car to your liking.\n"
+            "3. Review your selection and proceed to checkout.",
             parent=self.window,
         )
 
@@ -207,48 +212,15 @@ class MainWindow:
             return
         self.customer_info_dialog = CustomerInfoDialog(
             self.window,
-            self._save_customer_info,
             initial_values=self.current_customer_info,
-            on_cancel=self._cancel_pending_booking,
+            on_save=self._save_customer_info,
         )
-
-    def _cancel_pending_booking(self) -> None:
-        self.pending_booking_selection = None
 
     def _save_customer_info(
         self,
-        first_name: str,
-        last_name: str,
-        email_id: str,
-        phone_number: str,
+        saved_customer_info: tuple[dict[str, str | int], bool],
     ) -> bool:
-        try:
-            if self.current_customer_info is None:
-                customer_info, already_exists = backendservice.add_customer_info(
-                    first_name,
-                    last_name,
-                    email_id,
-                    phone_number,
-                )
-            else:
-                customer_info_id = self.current_customer_info["id"]
-                if not isinstance(customer_info_id, int):
-                    raise RuntimeError("Customer info is missing a valid record ID.")
-                customer_info, already_exists = backendservice.update_customer_info(
-                    customer_info_id,
-                    first_name,
-                    last_name,
-                    email_id,
-                    phone_number,
-                )
-        except (mysql.connector.Error, LookupError, RuntimeError) as error:
-            messagebox.showerror(
-                "Customer Info",
-                f"Could not save customer information:\n{error}",
-                parent=self.customer_info_dialog or self.window,
-            )
-            return False
-
+        customer_info, already_exists = saved_customer_info
         self.current_customer_info = customer_info
         if self.customer_info_button is not None:
             self.customer_info_button.configure(

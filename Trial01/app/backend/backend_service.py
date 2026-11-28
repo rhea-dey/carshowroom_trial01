@@ -26,41 +26,17 @@ class CarShowroomBackend:
     def login(self, username: str, password: str) -> dict[str, bool | str]:
         return self.auth_service.login(username, password)
 
+    def add_customer_info(self, first_name: str, last_name: str, email_id: str, phone_number: str, ) -> tuple[dict[str, str | int], bool]:
+        return self.repository.add_customer_info(first_name, last_name, email_id, phone_number)
+
+    def update_customer_info(self, customer_info_id: int, first_name: str, last_name: str, email_id: str, phone_number: str, ) -> tuple[dict[str, str | int], bool]:
+        return self.repository.update_customer_info(customer_info_id, first_name, last_name, email_id, phone_number)
+
     def fetch_catalog(self) -> dict[str, list[dict[str, object]]]:
         return {"cars": self.catalog_service.get_catalog()}
 
     def fetch_car_detail(self, car_id: str) -> dict[str, object]:
         return self.catalog_service.get_car_detail(car_id)
-
-    def add_customer_info(
-        self,
-        first_name: str,
-        last_name: str,
-        email_id: str,
-        phone_number: str,
-    ) -> tuple[dict[str, str | int], bool]:
-        return self.repository.add_customer_info(
-            first_name,
-            last_name,
-            email_id,
-            phone_number,
-        )
-
-    def update_customer_info(
-        self,
-        customer_info_id: int,
-        first_name: str,
-        last_name: str,
-        email_id: str,
-        phone_number: str,
-    ) -> tuple[dict[str, str | int], bool]:
-        return self.repository.update_customer_info(
-            customer_info_id,
-            first_name,
-            last_name,
-            email_id,
-            phone_number,
-        )
 
     def add_to_cart(self, customer_id: str, pi_info: dict[str, object]) -> dict[str, str]:
         cart_id = self.booking_service.add_to_cart(customer_id, pi_info)

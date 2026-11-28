@@ -45,13 +45,7 @@ class MySqlRepository:
             cursor.close()
             connection.close()
 
-    def add_customer_info(
-        self,
-        first_name: str,
-        last_name: str,
-        email_id: str,
-        phone_number: str,
-    ) -> tuple[dict[str, str | int], bool]:
+    def add_customer_info(self, first_name: str, last_name: str, email_id: str, phone_number: str) -> tuple[dict[str, str | int], bool]:
         connection = self._connect()
         cursor = connection.cursor()
         values = (first_name, last_name, email_id, phone_number)
@@ -93,14 +87,7 @@ class MySqlRepository:
             cursor.close()
             connection.close()
 
-    def update_customer_info(
-        self,
-        customer_info_id: int,
-        first_name: str,
-        last_name: str,
-        email_id: str,
-        phone_number: str,
-    ) -> tuple[dict[str, str | int], bool]:
+    def update_customer_info(self, customer_info_id: int, first_name: str, last_name: str, email_id: str, phone_number: str) -> tuple[dict[str, str | int], bool]:
         connection = self._connect()
         cursor = connection.cursor()
         values = (first_name, last_name, email_id, phone_number)
@@ -173,10 +160,7 @@ class MySqlRepository:
             connection.close()
 
     @staticmethod
-    def _find_customer_info(
-        cursor,
-        values: tuple[str, str, str, str],
-    ) -> dict[str, str | int] | None:
+    def _find_customer_info(cursor, values: tuple[str, str, str, str]) -> dict[str, str | int] | None:
         cursor.execute(
             """
             SELECT id, first_name, last_name, email_id, phone_number
