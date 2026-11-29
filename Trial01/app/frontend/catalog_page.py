@@ -112,8 +112,7 @@ class CatalogPage(tk.Frame):
         selection_checkbox.place(relx=1.0, x=-8, y=8, anchor="ne")
         selection_checkbox.bind("<MouseWheel>", self._scroll_catalog)
 
-    def _toggle_selection(
-        self, car: dict[str, Any], selection_var: tk.BooleanVar
+    def _toggle_selection(self, car: dict[str, Any], selection_var: tk.BooleanVar
     ) -> None:
         selection = self._find_selection(car)
         if selection_var.get() and selection is None:
@@ -174,30 +173,12 @@ class CatalogPage(tk.Frame):
             car = selection["car"]
             icon = tk.Frame(self.selection_icons_frame, bg="#f1f8fb")
             icon.pack(side="left", padx=8)
-            photo = load_car_image(
-                car,
-                size=(72, 48),
-                master=self.winfo_toplevel(),
-                image_references=self.selection_image_references,
-                colour=selection.get("carColour"),
-            )
+            photo = load_car_image(car, size=(72, 48), master=self.winfo_toplevel(), image_references=self.selection_image_references,colour=selection.get("carColour"))
             if photo is not None:
                 image_label = tk.Label(icon, image=photo, bg="#f1f8fb")
                 image_label.image = photo
                 image_label.pack()
             else:
-                tk.Label(
-                    icon,
-                    text="CAR",
-                    width=9,
-                    height=2,
-                    bg="#e9f7fc",
-                    font=("Arial", 10, "bold"),
-                ).pack()
-            tk.Label(
-                icon,
-                text=str(car.get("model", "Car")),
-                bg="#f1f8fb",
-                font=("Arial", 9),
-            ).pack()
+                tk.Label(icon, text="CAR", width=9, height=2, bg="#e9f7fc", font=("Arial", 10, "bold")).pack()
+            tk.Label(icon, text=str(car.get("model", "Car")), bg="#f1f8fb", font=("Arial", 9)).pack()
         self.compare_frame.pack(fill="x", padx=24, pady=(0, 14))

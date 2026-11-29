@@ -103,9 +103,7 @@ class MainWindow:
             )
         )
 
-    def _add_selection(
-        self, selection: dict[str, Any], show_comparison: bool = True
-    ) -> None:
+    def _add_selection(self, selection: dict[str, Any], show_comparison: bool = True) -> None:
         car_id = selection["car"].get("carId")
         if any(item["car"].get("carId") == car_id for item in self.selections):
             messagebox.showinfo(
@@ -125,9 +123,7 @@ class MainWindow:
         if show_comparison:
             self._show_comparison()
 
-    def _remove_selection(
-        self, selection: dict[str, Any], show_comparison: bool = True
-    ) -> None:
+    def _remove_selection(self, selection: dict[str, Any], show_comparison: bool = True) -> None:
         self.selections.remove(selection)
         if show_comparison:
             self._show_comparison()
