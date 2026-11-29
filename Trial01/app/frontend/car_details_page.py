@@ -3,6 +3,7 @@ from typing import Any, Callable
 
 from PIL import ImageTk
 
+from app.backend.backend_service import backendservice
 from app.frontend.catalog_assets import ACCENT, PANEL, car_colours, colour_value, load_car_image
 
 class CarDetailsPage(tk.Frame):
@@ -17,7 +18,8 @@ class CarDetailsPage(tk.Frame):
         on_book: Callable[[dict[str, Any]], None],
     ):
         super().__init__(parent, bg="white")
-        self.car = car
+        car_detail = backendservice.fetch_car_detail(str(car.get("carId", "")))
+        self.car = {**car, **car_detail}
         self.image_references: list[ImageTk.PhotoImage] = []
         self.selected_colour = str(car.get("specs", {}).get("color", "Black"))
         self.selected_seat_colour = "Black"

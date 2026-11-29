@@ -185,7 +185,18 @@ class InMemoryRepository:
         return user["name"]
 
     def get_catalog(self) -> list[dict[str, Any]]:
-        return list(self.cars.values())
+        catalog: list[dict[str, Any]] = []
+        for car in self.cars.values():
+            catalog.append({
+                "carId": car["carId"],
+                "model": car["model"],
+                "price": car["price"],
+                "displayPrice": car["displayPrice"],
+                "category": car["category"],
+                "specs": {"color": car["specs"]["color"]},
+                "images": car["images"],
+            })
+        return catalog
 
     def get_car_detail(self, car_id: str) -> dict[str, Any] | None:
         return self.cars.get(car_id)

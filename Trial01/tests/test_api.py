@@ -17,7 +17,7 @@ def test_catalog_function():
         for car in payload["cars"]
     )
     assert all(
-        car["customImages"] and isinstance(car["customImages"][0], bytes)
+        "details" not in car and "customImages" not in car
         for car in payload["cars"]
     )
 

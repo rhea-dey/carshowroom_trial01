@@ -190,7 +190,7 @@ class MySqlRepository:
         try:
             cursor.execute(
                 """
-                SELECT cars.*
+                SELECT car_id, model, price, category, color
                 FROM cars
                 ORDER BY cars.id
                 """
@@ -198,8 +198,6 @@ class MySqlRepository:
             rows = cursor.fetchall()
             cursor.execute("SELECT car_id, image_data FROM car_images")
             images = {row["car_id"]: row["image_data"] for row in cursor.fetchall()}
-            cursor.execute("SELECT car_id, image_data FROM car_custom_images")
-            custom_images = {row["car_id"]: row["image_data"] for row in cursor.fetchall()}
         finally:
             cursor.close()
             connection.close()
@@ -213,29 +211,9 @@ class MySqlRepository:
                     "model": row["model"],
                     "price": row["price"],
                     "displayPrice": self._format_price(row["price"]),
-                    "specs": {"engine": row["engine"], "color": row["color"]},
-                    "description": row["category"],
                     "category": row["category"],
-                    "fuelCapacity": row["fuel_capacity"],
-                    "dimensions": row["dimensions"],
-                    "features": row["features"].split("; "),
-                    "mileage": row["mileage"],
-                    "highestSpeed": row["highest_speed"],
-                    "details": {
-                        "category": row["category"],
-                        "fuelCapacity": row["fuel_capacity"],
-                        "dimensions": row["dimensions"],
-                        "features": row["features"].split("; "),
-                        "engine": row["engine"],
-                        "mileage": row["mileage"],
-                        "highestSpeed": row["highest_speed"],
-                    },
+                    "specs": {"color": row["color"]},
                     "images": [images[row["car_id"]]] if row["car_id"] in images else [],
-                    "customImages": (
-                        [custom_images[row["car_id"]]]
-                        if row["car_id"] in custom_images
-                        else []
-                    ),
                 },
             )
         return list(catalog.values())
@@ -406,4 +384,57 @@ class MySqlRepository:
         return f"₹{','.join(groups + [last_three])}"
 
     def get_car_detail(self, car_id: str) -> dict[str, Any] | None:
-        return next((car for car in self.get_catalog() if car["carId"] == car_id), None)
+        connection = self._connect()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                """
+                SELECT car_id, model, price, category, engine, color,
+                       fuel_capacity, dimensions, features, mileage, highest_speed
+                FROM cars
+                WHERE car_id = %s
+                """,
+                (car_id,),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                return None
+
+            cursor.execute(
+                "SELECT image_data FROM car_images WHERE car_id = %s",
+                (car_id,),
+            )
+            image_rows = cursor.fetchall()
+            cursor.execute(
+                "SELECT image_data FROM car_custom_images WHERE car_id = %s",
+                (car_id,),
+            )
+            custom_image_rows = cursor.fetchall()
+        finally:
+            cursor.close()
+            connection.close()
+
+        features = row["features"].split("; ")
+        return {
+            "carId": row["car_id"],
+            "model": row["model"],
+            "price": row["price"],
+            "displayPrice": self._format_price(row["price"]),
+            "category": row["category"],
+            "specs": {"engine": row["engine"], "color": row["color"]},
+            "dimensions": row["dimensions"],
+            "features": features,
+            "mileage": row["mileage"],
+            "highestSpeed": row["highest_speed"],
+            "details": {
+                "category": row["category"],
+                "fuelCapacity": row["fuel_capacity"],
+                "dimensions": row["dimensions"],
+                "features": features,
+                "engine": row["engine"],
+                "mileage": row["mileage"],
+                "highestSpeed": row["highest_speed"],
+            },
+            "images": [image["image_data"] for image in image_rows],
+            "customImages": [image["image_data"] for image in custom_image_rows],
+        }

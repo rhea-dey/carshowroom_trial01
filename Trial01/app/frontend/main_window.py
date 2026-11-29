@@ -119,6 +119,8 @@ class MainWindow:
                 parent=self.window,
             )
             return
+        car_detail = backendservice.fetch_car_detail(str(car_id))
+        selection = {**selection, "car": {**selection["car"], **car_detail}}
         self.selections.append(selection)
         if show_comparison:
             self._show_comparison()
