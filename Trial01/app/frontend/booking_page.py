@@ -19,68 +19,29 @@ class BookingPage(tk.Frame):
     ):
         super().__init__(parent, bg="white")
         self.image_references: list[ImageTk.PhotoImage] = []
-        tk.Label(
-            self,
-            text="ORDER SUMMARY",
-            font=("Arial", 36, "bold"),
-            bg="white",
-        ).pack(anchor="w", padx=24, pady=(14, 10))
+        navigation = tk.Frame(self, bg="white")
+        navigation.pack(fill="x", padx=24, pady=(12, 8))
+        tk.Button(navigation, text="Back to comparison", font=("Arial", 14), command=on_back_to_comparison).pack(side="left")
+        tk.Button(navigation, text="Back to catalog", font=("Arial", 14), width=16, command=on_back_to_catalog).pack(side="right")
+
+        tk.Label(self, text="ORDER SUMMARY", font=("Arial", 36, "bold"), bg="white").pack(anchor="w", padx=24, pady=(14, 10))
+
         content = tk.Frame(self, bg="white")
         content.pack(fill="both", expand=True, padx=24, pady=(0, 20))
         car = selection["car"]
         car_panel = tk.Frame(content, bg="white")
         car_panel.pack(side="left", fill="both", expand=True, padx=(0, 28))
-        photo = load_car_image(
-            car,
-            size=(520, 350),
-            master=self.winfo_toplevel(),
-            image_references=self.image_references,
-            colour=selection["carColour"],
-        )
+        photo = load_car_image(car, size=(520, 350), master=self.winfo_toplevel(), image_references=self.image_references,colour=selection["carColour"])
         if photo:
             image_label = tk.Label(car_panel, image=photo, bg="white")
             image_label.image = photo
             image_label.pack(fill="both", expand=True)
-        tk.Label(
-            car_panel,
-            text=str(car.get("model", "Car")),
-            font=("Arial", 24),
-            bg="white",
-        ).pack(pady=8)
-        tk.Label(
-            car_panel,
-            text=f"CONFIGURATION ID: {booking_id}",
-            font=("Arial", 17, "bold"),
-            bg=PANEL,
-            padx=10,
-            pady=8,
-        ).pack(pady=8)
-        tk.Label(
-            car_panel,
-            text="Your selection is ready for billing. Payment processing is not configured in this demo.",
-            font=("Arial", 14),
-            bg="white",
-            wraplength=480,
-            justify="center",
-        ).pack(pady=8)
+        tk.Label(car_panel, text=str(car.get("model", "Car")), font=("Arial", 24), bg="white").pack(pady=8)
+        tk.Label(car_panel, text=f"CONFIGURATION ID: {booking_id}", font=("Arial", 17, "bold"), bg=PANEL, padx=10, pady=8).pack(pady=8)
+        tk.Label(car_panel, text="Your selection is ready for billing. Payment processing is not configured in this demo.", font=("Arial", 14), bg="white", wraplength=480, justify="center").pack(pady=8)
         specs_panel = tk.Frame(content, bg="white")
         specs_panel.pack(side="right", fill="both", expand=True)
         self._render_configuration_table(specs_panel, selection)
-
-        actions = tk.Frame(self, bg="white")
-        actions.pack(fill="x", padx=24, pady=(0, 18))
-        tk.Button(
-            actions,
-            text="Back to comparison",
-            font=("Arial", 14),
-            command=on_back_to_comparison,
-        ).pack(side="left")
-        tk.Button(
-            actions,
-            text="Back to catalog",
-            font=("Arial", 14),
-            command=on_back_to_catalog,
-        ).pack(side="right")
 
     @staticmethod
     def _render_configuration_table(
@@ -116,21 +77,7 @@ class BookingPage(tk.Frame):
         ]
         for row, (label, value) in enumerate(rows):
             for column, text in enumerate((label, value)):
-                tk.Label(
-                    parent,
-                    text=text,
-                    font=(
-                        "Arial",
-                        13 if label in {"FEATURES", "DIMENSIONS (mm)", "ENGINE TYPE"} else 16,
-                    ),
-                    bg=ACCENT if row == 0 else "white",
-                    relief="solid",
-                    bd=1,
-                    padx=12,
-                    pady=12,
-                    wraplength=340,
-                    justify="center",
-                ).grid(row=row, column=column, sticky="nsew")
+                tk.Label(parent, text=text,font=("Arial", 13 if label in {"FEATURES", "DIMENSIONS (mm)", "ENGINE TYPE"} else 16), bg=ACCENT if row == 0 else "white", relief="solid", bd=1, padx=12, pady=12, wraplength=340, justify="center").grid(row=row, column=column, sticky="nsew")
             parent.grid_rowconfigure(row, weight=1, uniform="summary-data")
         parent.grid_columnconfigure(0, weight=1)
         parent.grid_columnconfigure(1, weight=2)

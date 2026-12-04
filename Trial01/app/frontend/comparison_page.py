@@ -18,9 +18,12 @@ class ComparisonPage(tk.Frame):
     ):
         super().__init__(parent, bg="white")
         self.image_references: list[ImageTk.PhotoImage] = []
+        navigation = tk.Frame(self, bg="white")
+        navigation.pack(fill="x", padx=24, pady=(12, 8))
+        tk.Button(navigation, text="Back to catalog", font=("Arial", 14), width=16, command=on_back).pack(side="right")
+
         tk.Label(self, text="COMPARE YOUR SELECTION", font=("Arial", 30, "bold"), bg="white").pack(anchor="w", padx=24, pady=(16, 8))
         tk.Label(self, text=f"Compare up to 3 cars. Selected: {len(selections)}/3", font=("Arial", 16), bg="white").pack(anchor="w", padx=24, pady=(0, 12))
-        tk.Button(self, text="<- Back to catalog", font=("Arial", 14), command=on_back).pack(anchor="e", padx=24, pady=(0, 12))
         if not selections:
             tk.Label(self, text="No cars selected yet.", font=("Arial", 18), bg="white").pack(pady=30)
             return
