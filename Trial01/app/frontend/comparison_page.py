@@ -1,7 +1,9 @@
 import tkinter as tk
 from typing import Any, Callable
 
-from app.frontend.catalog_assets import ACCENT, format_price
+from PIL import ImageTk
+
+from app.frontend.catalog_assets import ACCENT, format_price, load_car_image
 
 class ComparisonPage(tk.Frame):
     """Side-by-side comparison of selected car configurations."""
@@ -15,31 +17,12 @@ class ComparisonPage(tk.Frame):
         on_remove: Callable[[dict[str, Any]], None],
     ):
         super().__init__(parent, bg="white")
-        tk.Label(
-            self,
-            text="COMPARE YOUR SELECTION",
-            font=("Arial", 30, "bold"),
-            bg="white",
-        ).pack(anchor="w", padx=24, pady=(16, 8))
-        tk.Label(
-            self,
-            text=f"Compare up to 3 cars. Selected: {len(selections)}/3",
-            font=("Arial", 16),
-            bg="white",
-        ).pack(anchor="w", padx=24, pady=(0, 12))
-        tk.Button(
-            self,
-            text="<- Back to catalog",
-            font=("Arial", 14),
-            command=on_back,
-        ).pack(anchor="w", padx=24, pady=(0, 12))
+        self.image_references: list[ImageTk.PhotoImage] = []
+        tk.Label(self, text="COMPARE YOUR SELECTION", font=("Arial", 30, "bold"), bg="white").pack(anchor="w", padx=24, pady=(16, 8))
+        tk.Label(self, text=f"Compare up to 3 cars. Selected: {len(selections)}/3", font=("Arial", 16), bg="white").pack(anchor="w", padx=24, pady=(0, 12))
+        tk.Button(self, text="<- Back to catalog", font=("Arial", 14), command=on_back).pack(anchor="e", padx=24, pady=(0, 12))
         if not selections:
-            tk.Label(
-                self,
-                text="No cars selected yet.",
-                font=("Arial", 18),
-                bg="white",
-            ).pack(pady=30)
+            tk.Label(self, text="No cars selected yet.", font=("Arial", 18), bg="white").pack(pady=30)
             return
 
         table = tk.Frame(self, bg="white")
@@ -58,17 +41,8 @@ class ComparisonPage(tk.Frame):
             "TYPE OF CAR",
         ]
         for row, title in enumerate(labels):
-            tk.Label(
-                table,
-                text=title,
-                font=("Arial", 15, "bold" if row == 0 else "normal"),
-                bg=ACCENT if row == 0 else "white",
-                relief="solid",
-                bd=1,
-                padx=10,
-                pady=12,
-                wraplength=220,
-            ).grid(row=row, column=0, sticky="nsew")
+            tk.Label(table, text=title, font=("Arial", 15, "bold" if row == 0 else "normal"), bg=ACCENT if row == 0 else "white", relief="solid", bd=1, padx=10, pady=12, wraplength=220).grid(row=row, column=0, sticky="nsew")
+
         table.grid_columnconfigure(0, weight=1, minsize=190)
         for column, selection in enumerate(selections, start=1):
             car = selection["car"]
@@ -94,31 +68,22 @@ class ComparisonPage(tk.Frame):
                 str(car.get("category", details.get("category", "Not listed"))),
             ]
             for row, value in enumerate(values):
-                tk.Label(
-                    table,
-                    text=value,
-                    font=("Arial", 15 if row == 0 else 14, "bold" if row == 0 else "normal"),
-                    bg=ACCENT if row == 0 else "white",
-                    relief="solid",
-                    bd=1,
-                    padx=10,
-                    pady=12,
-                    wraplength=340,
-                    justify="center",
-                ).grid(row=row, column=column, sticky="nsew")
+                if row == 0:
+                    photo = load_car_image(car, size=(72, 48), master=self.winfo_toplevel(), image_references=self.image_references, colour=selection.get("carColour"))
+                    cell = tk.Frame(table, bg=ACCENT, relief="solid", bd=1, height=64)
+                    cell.grid_propagate(False)
+                    cell.grid(row=row, column=column, sticky="nsew")
+                    tk.Label(cell, text=value, font=("Arial", 15, "bold"), bg=ACCENT, anchor="center", justify="center", wraplength=105).place(x=0, y=0, relwidth=1, relheight=1)
+                    if photo is not None:
+                        image_label = tk.Label(cell, image=photo, bg=ACCENT)
+                        image_label.image = photo
+                        image_label.place(relx=1, rely=0.5, x=-10, anchor="e")
+                else:
+                    tk.Label(table, text=value, font=("Arial", 14), bg="white", relief="solid", bd=1, padx=10, pady=12, wraplength=340, justify="center").grid(row=row, column=column, sticky="nsew")
+
             table.grid_columnconfigure(column, weight=2, minsize=220)
-            tk.Button(
-                table,
-                text="BOOK",
-                font=("Arial", 10, "bold"),
-                bg="#76d65b",
-                command=lambda selected=selection: on_book(selected),
-            ).grid(row=len(labels), column=column, padx=8, pady=3)
-            tk.Button(
-                table,
-                text="Remove",
-                font=("Arial", 11),
-                command=lambda selected=selection: on_remove(selected),
-            ).grid(row=len(labels) + 1, column=column, padx=8, pady=3)
+            tk.Button(table, text="BOOK", font=("Arial", 11, "bold"), width=10, bg="#76d65b", command=lambda selected=selection: on_book(selected)).grid(row=len(labels), column=column, padx=8, pady=3)
+            tk.Button(table, text="Remove", font=("Arial", 11, "bold"), width=10, command=lambda selected=selection: on_remove(selected)).grid(row=len(labels) + 1, column=column, padx=8, pady=3)
+        
         for row in range(len(labels)):
             table.grid_rowconfigure(row, weight=1, uniform="comparison-data")
