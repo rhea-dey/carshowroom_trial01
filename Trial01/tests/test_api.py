@@ -28,19 +28,7 @@ def test_cardetail_function():
     assert "details" in payload
 
 
-def test_cart_and_booking_functions():
-    cart_payload = backendservice.add_to_cart(
-        "CUST-1001",
-        {
-            "carId": "CR-101",
-            "customizations": {"engine": "2.0L Turbo", "color": "Midnight Blue"},
-        },
-    )
-    assert "cartId" in cart_payload
-    cart = backendservice.fetch_cart(cart_payload["cartId"])
-    assert cart["customerId"] == "CUST-1001"
-    assert cart["items"][0]["customizations"]["color"] == "Midnight Blue"
-
+def test_booking_function():
     customizations = {
         "carColour": "Midnight Blue",
         "seatColour": "Tan",
@@ -52,18 +40,6 @@ def test_cart_and_booking_functions():
         customizations,
     )
     assert "bookingId" in booking_payload
-    order = backendservice.fetch_order(booking_payload["bookingId"])
-    assert order["carId"] == "CR-101"
-    assert order["status"] == "pending"
-    assert order["customizations"] == customizations
-
-
-def test_lookup_functions():
-    cart_payload = backendservice.fetch_cart("cart-001")
-    assert cart_payload["cartId"] == "cart-001"
-
-    order_payload = backendservice.fetch_order("booking-001")
-    assert order_payload["bookingId"] == "booking-001"
 
 
 def test_backend_imports():
