@@ -218,73 +218,6 @@ class MySqlRepository:
             )
         return list(catalog.values())
 
-    def add_cart_item(self, customer_id: str, pi_info: dict[str, Any]) -> str:
-        car_id = str(pi_info["carId"])
-        connection = self._connect()
-        cursor = connection.cursor()
-        try:
-            cursor.execute("SELECT price FROM cars WHERE car_id = %s", (car_id,))
-            car = cursor.fetchone()
-            if car is None:
-                raise ValueError("Car not found")
-
-            cart_id = f"cart-{uuid4().hex}"
-            cursor.execute(
-                "INSERT INTO carts (cart_id, customer_id) VALUES (%s, %s)",
-                (cart_id, customer_id),
-            )
-            cursor.execute(
-                """
-                INSERT INTO cart_items
-                    (cart_id, car_id, customizations, price)
-                VALUES (%s, %s, %s, %s)
-                """,
-                (cart_id, car_id, json.dumps(pi_info["customizations"]), car[0]),
-            )
-            connection.commit()
-            return cart_id
-        finally:
-            cursor.close()
-            connection.close()
-
-    def get_cart(self, cart_id: str) -> dict[str, Any] | None:
-        connection = self._connect()
-        cursor = connection.cursor(dictionary=True)
-        try:
-            cursor.execute(
-                "SELECT cart_id, customer_id FROM carts WHERE cart_id = %s",
-                (cart_id,),
-            )
-            cart = cursor.fetchone()
-            if cart is None:
-                return None
-
-            cursor.execute(
-                """
-                SELECT car_id, customizations, price
-                FROM cart_items
-                WHERE cart_id = %s
-                ORDER BY id
-                """,
-                (cart_id,),
-            )
-            items = [
-                {
-                    "carId": row["car_id"],
-                    "customizations": json.loads(row["customizations"]),
-                    "price": float(row["price"]),
-                }
-                for row in cursor.fetchall()
-            ]
-            return {
-                "cartId": cart["cart_id"],
-                "customerId": cart["customer_id"],
-                "items": items,
-            }
-        finally:
-            cursor.close()
-            connection.close()
-
     def add_booking(
         self,
         customer_id: str,
@@ -326,43 +259,6 @@ class MySqlRepository:
             )
             connection.commit()
             return booking_id
-        finally:
-            cursor.close()
-            connection.close()
-
-    def get_order(self, booking_id: str) -> dict[str, Any] | None:
-        connection = self._connect()
-        cursor = connection.cursor(dictionary=True)
-        try:
-            cursor.execute(
-                """
-                SELECT
-                    booking_id,
-                    customer_id,
-                    car_id,
-                    status,
-                    confirmation_date,
-                    customizations
-                FROM orders
-                WHERE booking_id = %s
-                """,
-                (booking_id,),
-            )
-            order = cursor.fetchone()
-            if order is None:
-                return None
-            return {
-                "bookingId": order["booking_id"],
-                "carId": order["car_id"],
-                "customerId": order["customer_id"],
-                "status": order["status"],
-                "confirmationDate": order["confirmation_date"],
-                "customizations": (
-                    json.loads(order["customizations"])
-                    if order["customizations"]
-                    else {}
-                ),
-            }
         finally:
             cursor.close()
             connection.close()
