@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import messagebox
 from typing import Any, Callable
 
 from PIL import ImageTk
@@ -39,6 +40,13 @@ class BookingPage(tk.Frame):
         tk.Label(car_panel, text=str(car.get("model", "Car")), font=("Arial", 24), bg="white").pack(pady=8)
         tk.Label(car_panel, text=f"CONFIGURATION ID: {booking_id}", font=("Arial", 17, "bold"), bg=PANEL, padx=10, pady=8).pack(pady=8)
         tk.Label(car_panel, text="Your selection is ready for billing. Payment processing is not configured in this demo.", font=("Arial", 14), bg="white", wraplength=480, justify="center").pack(pady=8)
+        tk.Button(
+    car_panel,
+    text="VIEW BILL",
+    font=("Arial", 14, "bold"),
+    bg=ACCENT,
+    command=lambda: self.show_bill(selection, booking_id),
+).pack(pady=12)
         specs_panel = tk.Frame(content, bg="white")
         specs_panel.pack(side="right", fill="both", expand=True)
         self._render_configuration_table(specs_panel, selection)
@@ -81,3 +89,118 @@ class BookingPage(tk.Frame):
             parent.grid_rowconfigure(row, weight=1, uniform="summary-data")
         parent.grid_columnconfigure(0, weight=1)
         parent.grid_columnconfigure(1, weight=2)
+    def show_bill(self, selection: dict[str, Any], booking_id: str) -> None:
+        """Display an itemised bill for the selected car."""
+
+        car = selection["car"]
+        customer_id = "CUST-1001"
+
+        car_price = car.get("price", 0)
+
+        if not isinstance(car_price, (int, float)):
+            messagebox.showerror("Error", "Invalid car price.")
+            return
+
+        total = car_price
+
+        bill_window = tk.Toplevel(self)
+        bill_window.title("Car Showroom - Order Bill")
+        bill_window.geometry("800x750")
+        bill_window.configure(bg="white")
+        bill_window.resizable(False, False)
+
+        tk.Label(
+            bill_window,
+            text="ORDER BILL",
+            font=("Arial", 24, "bold"),
+            bg="white",
+            fg="#35b4ef",
+        ).pack(pady=(20, 5))
+
+        tk.Label(
+            bill_window,
+            text="RheaLaysa Car Showroom",
+            font=("Arial", 15, "bold"),
+            bg="white",
+        ).pack(pady=5)
+
+        details = tk.Frame(bill_window, bg="white")
+        details.pack(fill="x", padx=35, pady=15)
+
+        tk.Label(
+            details, text=f"Booking ID: {booking_id}",
+            font=("Arial", 12), bg="white",
+        ).pack(anchor="w", pady=3)
+
+        tk.Label(
+            details, text=f"Customer ID: {customer_id}",
+            font=("Arial", 12), bg="white",
+        ).pack(anchor="w", pady=3)
+
+        tk.Label(
+            details, text=f"Car ID: {car.get('id', 'N/A')}",
+            font=("Arial", 12), bg="white",
+        ).pack(anchor="w", pady=3)
+
+        tk.Label(
+            details, text=f"Car Model: {car.get('model', 'N/A')}",
+            font=("Arial", 12), bg="white",
+        ).pack(anchor="w", pady=3)
+
+        tk.Label(
+            bill_window,
+            text="BILLING BREAKDOWN",
+            font=("Arial", 16, "bold"),
+            bg="white",
+        ).pack(pady=12)
+
+        breakdown = tk.Frame(bill_window, bg="white")
+        breakdown.pack(fill="x", padx=35)
+
+        def bill_row(label: str, value: str) -> None:
+            row = tk.Frame(breakdown, bg="white")
+            row.pack(fill="x", pady=6)
+
+            tk.Label(
+                row, text=label, font=("Arial", 12), bg="white",
+            ).pack(side="left")
+
+            tk.Label(
+                row, text=value, font=("Arial", 12), bg="white",
+            ).pack(side="right")
+
+        bill_row("Base car price", f"₹{car_price:,.2f}")
+        bill_row("Car colour", str(selection.get("carColour", "As selected")))
+        bill_row("Seat colour", str(selection.get("seatColour", "As selected")))
+        bill_row("Tyre size", str(selection.get("tyreSize", "As selected")))
+        bill_row("Customisation charges", "Included")
+        bill_row("Taxes", "Not configured")
+
+        tk.Frame(
+            breakdown, bg="black", height=1,
+        ).pack(fill="x", pady=12)
+
+        tk.Label(
+            breakdown,
+            text=f"FINAL TOTAL: ₹{total:,.2f}",
+            font=("Arial", 18, "bold"),
+            bg="white",
+            fg="#228b22",
+        ).pack(anchor="e", pady=10)
+
+        tk.Label(
+            bill_window,
+            text="Note: Customisation charges are included in the displayed price.\nTax calculation is not configured in this demo.",
+            font=("Arial", 10),
+            bg="white",
+            fg="gray",
+            justify="center",
+        ).pack(pady=15)
+
+        tk.Button(
+            bill_window,
+            text="Close Bill",
+            font=("Arial", 12, "bold"),
+            bg="#35b4ef",
+            command=bill_window.destroy,
+        ).pack(pady=15)

@@ -38,3 +38,4 @@ secrets/
 # Operating system files
 .DS_Store
 Thumbs.db
+.vs/
