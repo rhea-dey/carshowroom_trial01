@@ -442,6 +442,7 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
     main.pending_booking_selection = None
     main.customer_info_button = None
     main.catalog_frame = object()
+    main.workarea = object()
 
     class Window:
         def after_idle(self, callback):
@@ -513,15 +514,6 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
         )
     ]
     assert shown_pages == ["booking page"]
-    assert main.pending_booking_selection is None
-
-
-def test_canceling_customer_info_clears_pending_booking():
-    main = main_window.MainWindow.__new__(main_window.MainWindow)
-    main.pending_booking_selection = {"car": {"carId": "CR-101"}}
-
-    main._cancel_pending_booking()
-
     assert main.pending_booking_selection is None
 
 

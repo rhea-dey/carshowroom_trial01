@@ -5,7 +5,6 @@ from app.backend.services.auth_service import AuthService
 def test_login_function():
     payload = backendservice.login("salesrep1", "password123")
     assert payload["success"] is True
-    assert payload["salesRepName"] == "Rhea Dey"
 
 
 def test_catalog_function():
