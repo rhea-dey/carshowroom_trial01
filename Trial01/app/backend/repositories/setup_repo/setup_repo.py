@@ -1,7 +1,12 @@
 import mimetypes
+import sys
 from pathlib import Path
 
 import mysql.connector
+
+project_root = Path(__file__).resolve().parents[4]
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
 
@@ -13,7 +18,6 @@ TABLE_DEFINITIONS = {
             model VARCHAR(100) NOT NULL,
             price DECIMAL(10, 2) NOT NULL DEFAULT 0,
             engine TEXT NOT NULL,
-            color VARCHAR(100) NOT NULL,
             description VARCHAR(255) NOT NULL DEFAULT '',
             category VARCHAR(100) NOT NULL,
             fuel_capacity VARCHAR(50) NOT NULL,
@@ -39,25 +43,6 @@ TABLE_DEFINITIONS = {
             phone_number VARCHAR(20) NOT NULL,
             UNIQUE KEY uq_customer_info_record
                 (first_name, last_name, email_id, phone_number)
-        )
-    """,
-    "carts": """
-        CREATE TABLE carts (
-            cart_id VARCHAR(100) PRIMARY KEY,
-            customer_id VARCHAR(100) NOT NULL,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-    """,
-    "cart_items": """
-        CREATE TABLE cart_items (
-            id BIGINT AUTO_INCREMENT PRIMARY KEY,
-            cart_id VARCHAR(100) NOT NULL,
-            car_id VARCHAR(20) NOT NULL,
-            customizations TEXT NOT NULL,
-            price DECIMAL(10, 2) NOT NULL,
-            UNIQUE KEY uq_cart_car (cart_id, car_id),
-            FOREIGN KEY (cart_id) REFERENCES carts (cart_id) ON DELETE CASCADE,
-            FOREIGN KEY (car_id) REFERENCES cars (car_id)
         )
     """,
     "orders": """
@@ -96,12 +81,12 @@ TABLE_DEFINITIONS = {
 }
 
 CARS = [
-    ("CR-101", "Panther GLS 130", 12500000, "Twin-Turbo V6; 6 Cylinders; Petrol; 350-500 hp", "Blue", "Sedan Sports Car", "50L-57L", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Seat Warmers", "7-9 km/l", "300 km/hr"),
-    ("CR-102", "RockRover RL", 24000000, "3.0L twin turbo V6 petrol engine; 7-speed automatic transmission; RWD", "Red", "Sedan Sports Car", "45L-50L", "Length: 4,500-4,600 mm; Width: 1,800-1,890 mm; Height: 1,200-1,250 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Aerodynamic body kit; ABS (anti-lock braking system)", "11-13 km/l", "310 km/hr"),
-    ("CR-103", "Falcon X", 8500000, "2.5L Twin-Turbo V6; 6 Cylinders; Diesel; 320-420 hp", "Black", "Family SUV Car", "65L-67L", "Length: 4,600-4,800 mm; Width: 1,900-1,950 mm; Height: 1,700-1,780 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Panoramic sunroof", "13-14 km/l", "260 km/hr"),
-    ("CR-104", "Quid Z-300", 4200000, "2.0L turbo inline-4; 4 Cylinders; Petrol; 220-310 hp", "Blue", "Family Sedan Car", "56L-60L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ample Trunk Space; Rear parking sensors", "15-16 km/l", "240 km/hr"),
-    ("CR-105", "RLV Minora", 18000000, "Supercharged V8; 8 cylinders; Petrol; 600-800 hp", "White", "Sedan Sports Car", "70L-73L", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ambient Lighting; Rear parking sensors", "8-10 km/l", "305 km/hr"),
-    ("CR-106", "Fenty 500", 9500000, "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp", "Silver", "Family Sedan Car", "35L-40L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space", "8-10 km/l", "200 km/hr"),
+    ("CR-101", "Panther GLS 130", 12500000, "Twin-Turbo V6; 6 Cylinders; Petrol; 350-500 hp", "Sedan Sports Car", "50L-57L", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Seat Warmers", "7-9 km/l", "300 km/hr"),
+    ("CR-102", "RockRover RL", 24000000, "3.0L twin turbo V6 petrol engine; 7-speed automatic transmission; RWD", "Sedan Sports Car", "45L-50L", "Length: 4,500-4,600 mm; Width: 1,800-1,890 mm; Height: 1,200-1,250 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Aerodynamic body kit; ABS (anti-lock braking system)", "11-13 km/l", "310 km/hr"),
+    ("CR-103", "Falcon X", 8500000, "2.5L Twin-Turbo V6; 6 Cylinders; Diesel; 320-420 hp", "Family SUV Car", "65L-67L", "Length: 4,600-4,800 mm; Width: 1,900-1,950 mm; Height: 1,700-1,780 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Panoramic sunroof", "13-14 km/l", "260 km/hr"),
+    ("CR-104", "Quid Z-300", 4200000, "2.0L turbo inline-4; 4 Cylinders; Petrol; 220-310 hp", "Family Sedan Car", "56L-60L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ample Trunk Space; Rear parking sensors", "15-16 km/l", "240 km/hr"),
+    ("CR-105", "RLV Minora", 18000000, "Supercharged V8; 8 cylinders; Petrol; 600-800 hp", "Sedan Sports Car", "70L-73L", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ambient Lighting; Rear parking sensors", "8-10 km/l", "305 km/hr"),
+    ("CR-106", "Fenty 500", 9500000, "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp", "Family Sedan Car", "35L-40L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space", "8-10 km/l", "200 km/hr"),
 ]
 
 USERS = [
@@ -111,19 +96,6 @@ USERS = [
 
 CUSTOMER_INFO = [
     ("Alex", "Morgan", "alex.morgan@example.com", "+1-202-555-0101"),
-]
-
-CARTS = [
-    ("cart-001", "CUST-1001"),
-]
-
-CART_ITEMS = [
-    (
-        "cart-001",
-        "CR-101",
-        '{"engine": "2.0L Turbo", "color": "Midnight Blue"}',
-        24999.0,
-    ),
 ]
 
 ORDERS = [
@@ -163,9 +135,9 @@ def _seed_cars(cursor) -> None:
     cursor.executemany(
         """
         INSERT INTO cars
-        (car_id, model, price, engine, color, category, fuel_capacity, dimensions,
+        (car_id, model, price, engine, category, fuel_capacity, dimensions,
          features, mileage, highest_speed)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         CARS,
     )
@@ -184,20 +156,6 @@ def _seed_customer_info(cursor) -> None:
         VALUES (%s, %s, %s, %s)
         """,
         CUSTOMER_INFO,
-    )
-
-def _seed_cart(cursor) -> None:
-    cursor.executemany(
-        "INSERT IGNORE INTO carts (cart_id, customer_id) VALUES (%s, %s)",
-        CARTS,
-    )
-    cursor.executemany(
-        """
-        INSERT IGNORE INTO cart_items
-            (cart_id, car_id, customizations, price)
-        VALUES (%s, %s, %s, %s)
-        """,
-        CART_ITEMS,
     )
 
 def _seed_order(cursor) -> None:
@@ -278,8 +236,6 @@ def setup_repository() -> bool:
                 _seed_users(cursor)
             if "customer_info" in missing_tables:
                 _seed_customer_info(cursor)
-            if {"carts", "cart_items"} & missing_tables:
-                _seed_cart(cursor)
             if "orders" in missing_tables:
                 _seed_order(cursor)
             if "car_images" in missing_tables:

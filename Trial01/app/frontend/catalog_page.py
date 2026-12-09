@@ -119,7 +119,7 @@ class CatalogPage(tk.Frame):
             self.on_add_selection(
                 {
                     "car": car,
-                    "carColour": str(car.get("color", "Black")),
+                    "carColour": "Black",
                     "seatColour": "Black",
                     "tyreSize": "16 Inch",
                 }

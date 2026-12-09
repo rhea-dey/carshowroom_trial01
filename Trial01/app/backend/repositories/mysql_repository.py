@@ -284,7 +284,7 @@ class MySqlRepository:
         try:
             cursor.execute(
                 """
-                SELECT car_id, model, price, category, engine, color,
+                SELECT car_id, model, price, category, engine,
                        fuel_capacity, dimensions, features, mileage, highest_speed
                 FROM cars
                 WHERE car_id = %s
@@ -320,7 +320,6 @@ class MySqlRepository:
             "dimensions": row["dimensions"],
             "features": features,
             "engine": row["engine"],
-            "color": row["color"],
             "mileage": row["mileage"],
             "highestSpeed": row["highest_speed"],
             "images": [image["image_data"] for image in image_rows],

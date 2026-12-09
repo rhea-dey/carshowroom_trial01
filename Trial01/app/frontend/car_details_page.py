@@ -21,7 +21,7 @@ class CarDetailsPage(tk.Frame):
         car_detail = backendservice.fetch_car_detail(str(car.get("carId", "")))
         self.car = {**car, **car_detail}
         self.image_references: list[ImageTk.PhotoImage] = []
-        self.selected_colour = str(self.car.get("color", "Black"))
+        self.selected_colour = "Black"
         self.selected_seat_colour = "Black"
         self.selected_tyre_size = "16 Inch"
 
@@ -112,7 +112,6 @@ class CarDetailsPage(tk.Frame):
         tk.Label(parent, text="Specifications", font=("Arial", 21, "bold"), bg=PANEL).pack(anchor="w", pady=(0, 12))
         rows = [
             ("Engine", self.car.get("engine", "Not listed")),
-            ("Colour", self.car.get("color", "Not listed")),
             ("Dimensions", self.car.get("dimensions", "Not listed")),
             ("Mileage", self.car.get("mileage", "Not listed")),
             ("Highest speed", self.car.get("highestSpeed", "Not listed")),

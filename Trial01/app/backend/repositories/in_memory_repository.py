@@ -35,12 +35,12 @@ def _format_rupees(amount: int | float) -> str:
 def _default_cars() -> dict[str, dict[str, Any]]:
     image_data, custom_image_data = load_image_data()
     cars = [
-        ("CR-101", "Panther GLS 130", 12500000, "Sedan Sports Car", "50L-57L", "Blue", "Twin-Turbo V6; 6 Cylinders; Petrol; 350-500 hp", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Seat Warmers", "7-9 km/l", "300 km/hr"),
-        ("CR-102", "RockRover RL", 24000000, "Sedan Sports Car", "45L-50L", "Red", "3.0L twin turbo V6 petrol engine; 7-speed automatic transmission; RWD", "Length: 4,500-4,600 mm; Width: 1,800-1,890 mm; Height: 1,200-1,250 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Aerodynamic body kit; ABS (anti-lock braking system)", "11-13 km/l", "310 km/hr"),
-        ("CR-103", "Falcon X", 8500000, "Family SUV Car", "65L-67L", "Black", "2.5L Twin-Turbo V6; 6 Cylinders; Diesel; 320-420 hp", "Length: 4,600-4,800 mm; Width: 1,900-1,950 mm; Height: 1,700-1,780 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Panoramic sunroof", "13-14 km/l", "260 km/hr"),
-        ("CR-104", "Quid Z-300", 4200000, "Family Sedan Car", "56L-60L", "Blue", "2.0L turbo inline-4; 4 Cylinders; Petrol; 220-310 hp", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ample Trunk Space; Rear parking sensors", "15-16 km/l", "240 km/hr"),
-        ("CR-105", "RLV Minora", 18000000, "Sedan Sports Car", "70L-73L", "White", "Supercharged V8; 8 cylinders; Petrol; 600-800 hp", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ambient Lighting; Rear parking sensors", "8-10 km/l", "305 km/hr"),
-        ("CR-106", "Fenty 500", 9500000, "Family Sedan Car", "35L-40L", "Silver", "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space", "8-10 km/l", "200 km/hr"),
+        ("CR-101", "Panther GLS 130", 12500000, "Sedan Sports Car", "50L-57L", "Twin-Turbo V6; 6 Cylinders; Petrol; 350-500 hp", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Seat Warmers", "7-9 km/l", "300 km/hr"),
+        ("CR-102", "RockRover RL", 24000000, "Sedan Sports Car", "45L-50L", "3.0L twin turbo V6 petrol engine; 7-speed automatic transmission; RWD", "Length: 4,500-4,600 mm; Width: 1,800-1,890 mm; Height: 1,200-1,250 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Aerodynamic body kit; ABS (anti-lock braking system)", "11-13 km/l", "310 km/hr"),
+        ("CR-103", "Falcon X", 8500000, "Family SUV Car", "65L-67L", "2.5L Twin-Turbo V6; 6 Cylinders; Diesel; 320-420 hp", "Length: 4,600-4,800 mm; Width: 1,900-1,950 mm; Height: 1,700-1,780 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Panoramic sunroof", "13-14 km/l", "260 km/hr"),
+        ("CR-104", "Quid Z-300", 4200000, "Family Sedan Car", "56L-60L", "2.0L turbo inline-4; 4 Cylinders; Petrol; 220-310 hp", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ample Trunk Space; Rear parking sensors", "15-16 km/l", "240 km/hr"),
+        ("CR-105", "RLV Minora", 18000000, "Sedan Sports Car", "70L-73L", "Supercharged V8; 8 cylinders; Petrol; 600-800 hp", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ambient Lighting; Rear parking sensors", "8-10 km/l", "305 km/hr"),
+        ("CR-106", "Fenty 500", 9500000, "Family Sedan Car", "35L-40L", "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space", "8-10 km/l", "200 km/hr"),
     ]
     return {
         car_id: {
@@ -53,13 +53,12 @@ def _default_cars() -> dict[str, dict[str, Any]]:
             "dimensions": dimensions,
             "features": features.split("; "),
             "engine": engine,
-            "color": colour,
             "mileage": mileage,
             "highestSpeed": highest_speed,
             "images": [image_data[car_id]],
             "customImages": [custom_image_data[car_id]],
         }
-        for car_id, model, price, category, fuel_capacity, colour, engine, dimensions, features, mileage, highest_speed in cars
+        for car_id, model, price, category, fuel_capacity, engine, dimensions, features, mileage, highest_speed in cars
     }
 
 
@@ -81,22 +80,6 @@ class InMemoryRepository:
     customer_info: list[dict[str, str | int]] = field(default_factory=list)
 
     cars: dict[str, dict[str, Any]] = field(default_factory=_default_cars)
-
-    carts: dict[str, dict[str, Any]] = field(
-        default_factory=lambda: {
-            "cart-001": {
-                "cartId": "cart-001",
-                "customerId": "CUST-1001",
-                "items": [
-                    {
-                        "carId": "CR-101",
-                        "customizations": {"engine": "2.0L Turbo", "color": "Midnight Blue"},
-                        "price": 24999.0,
-                    }
-                ],
-            }
-        }
-    )
 
     orders: dict[str, dict[str, Any]] = field(
         default_factory=lambda: {
@@ -191,23 +174,6 @@ class InMemoryRepository:
 
     def get_car_detail(self, car_id: str) -> dict[str, Any] | None:
         return self.cars.get(car_id)
-
-    def add_cart_item(self, customer_id: str, pi_info: dict[str, Any]) -> str:
-        cart_id = f"cart-{len(self.carts) + 1:03d}"
-        item = {
-            "carId": pi_info["carId"],
-            "customizations": pi_info["customizations"],
-            "price": self.cars[pi_info["carId"]]["price"],
-        }
-        self.carts[cart_id] = {
-            "cartId": cart_id,
-            "customerId": customer_id,
-            "items": [item],
-        }
-        return cart_id
-
-    def get_cart(self, cart_id: str) -> dict[str, Any] | None:
-        return self.carts.get(cart_id)
 
     def add_booking(
         self,
