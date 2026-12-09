@@ -8,6 +8,15 @@ from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageTk
 ACCENT = "#35b4ef"
 PANEL = "#fff2b8"
 
+DEFAULT_CAR_COLOURS = {
+    "CR-101": "Purple",
+    "CR-102": "Red",
+    "CR-103": "Black",
+    "CR-104": "Blue",
+    "CR-105": "White",
+    "CR-106": "Silver",
+}
+
 
 def car_colours(car: dict[str, Any]) -> list[str]:
     return {
@@ -18,6 +27,10 @@ def car_colours(car: dict[str, Any]) -> list[str]:
         "CR-105": ["Black", "Red", "White", "Blue", "Silver", "Pink"],
         "CR-106": ["Black", "Green", "Red", "Blue", "Silver", "Yellow"],
     }.get(str(car.get("carId", "")), ["Black", "Red", "Blue", "White", "Silver", "Yellow"])
+
+
+def default_car_colour(car: dict[str, Any]) -> str:
+    return DEFAULT_CAR_COLOURS.get(str(car.get("carId", "")), "Black")
 
 
 def colour_value(value: str) -> str:

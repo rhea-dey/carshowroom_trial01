@@ -5,6 +5,17 @@ from PIL import Image
 from Trial01.app.frontend import catalog_assets
 
 
+def test_default_car_colours_match_each_car():
+    assert catalog_assets.DEFAULT_CAR_COLOURS == {
+        "CR-101": "Purple",
+        "CR-102": "Red",
+        "CR-103": "Black",
+        "CR-104": "Blue",
+        "CR-105": "White",
+        "CR-106": "Silver",
+    }
+
+
 def _load_image(monkeypatch, car):
     image_references = []
     monkeypatch.setattr(

@@ -4,7 +4,12 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.catalog_assets import ACCENT, format_price, load_car_image
+from app.frontend.catalog_assets import (
+    ACCENT,
+    default_car_colour,
+    format_price,
+    load_car_image,
+)
 
 class CatalogPage(tk.Frame):
     """Searchable catalog page with car cards."""
@@ -119,7 +124,7 @@ class CatalogPage(tk.Frame):
             self.on_add_selection(
                 {
                     "car": car,
-                    "carColour": "Black",
+                    "carColour": default_car_colour(car),
                     "seatColour": "Black",
                     "tyreSize": "16 Inch",
                 }

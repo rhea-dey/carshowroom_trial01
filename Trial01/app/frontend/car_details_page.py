@@ -4,7 +4,14 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.catalog_assets import ACCENT, PANEL, car_colours, colour_value, load_car_image
+from app.frontend.catalog_assets import (
+    ACCENT,
+    PANEL,
+    car_colours,
+    colour_value,
+    default_car_colour,
+    load_car_image,
+)
 
 class CarDetailsPage(tk.Frame):
     """Car specifications and customization controls."""
@@ -21,7 +28,7 @@ class CarDetailsPage(tk.Frame):
         car_detail = backendservice.fetch_car_detail(str(car.get("carId", "")))
         self.car = {**car, **car_detail}
         self.image_references: list[ImageTk.PhotoImage] = []
-        self.selected_colour = "Black"
+        self.selected_colour = default_car_colour(self.car)
         self.selected_seat_colour = "Black"
         self.selected_tyre_size = "16 Inch"
 
