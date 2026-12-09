@@ -3,7 +3,17 @@ from typing import Any, Callable
 
 from PIL import ImageTk
 
-from app.frontend.catalog_assets import ACCENT, PANEL, format_price, load_car_image
+from app.frontend.catalog_assets import format_price, load_car_image
+from app.frontend.theme import (
+    ACCENT,
+    BACKGROUND,
+    CARD,
+    IMAGE_BACKGROUND,
+    INK,
+    LINE,
+    MUTED,
+    SOFT,
+)
 
 
 class BookingPage(tk.Frame):
@@ -17,66 +27,238 @@ class BookingPage(tk.Frame):
         on_back_to_comparison: Callable[[], None],
         on_back_to_catalog: Callable[[], None],
     ):
-        super().__init__(parent, bg="white")
+        super().__init__(parent, bg=BACKGROUND)
         self.image_references: list[ImageTk.PhotoImage] = []
-        navigation = tk.Frame(self, bg="white")
-        navigation.pack(fill="x", padx=24, pady=(12, 8))
-        tk.Button(navigation, text="Back to comparison", font=("Arial", 14), command=on_back_to_comparison).pack(side="left")
-        tk.Button(navigation, text="Back to catalog", font=("Arial", 14), width=16, command=on_back_to_catalog).pack(side="right")
-
-        tk.Label(self, text="ORDER SUMMARY", font=("Arial", 36, "bold"), bg="white").pack(anchor="w", padx=24, pady=(14, 10))
-
-        content = tk.Frame(self, bg="white")
-        content.pack(fill="both", expand=True, padx=24, pady=(0, 20))
         car = selection["car"]
-        car_panel = tk.Frame(content, bg="white")
-        car_panel.pack(side="left", fill="both", expand=True, padx=(0, 28))
-        photo = load_car_image(car, size=(520, 350), master=self.winfo_toplevel(), image_references=self.image_references,colour=selection["carColour"])
+
+        navigation = tk.Frame(self, bg=BACKGROUND)
+        navigation.pack(fill="x", padx=28, pady=(14, 4))
+        self._navigation_button(
+            navigation, "‹   BACK TO COMPARISON", on_back_to_comparison
+        ).pack(side="left")
+        self._navigation_button(
+            navigation, "BACK TO COLLECTION   ›", on_back_to_catalog
+        ).pack(side="right")
+
+        heading = tk.Frame(self, bg=BACKGROUND)
+        heading.pack(fill="x", padx=28, pady=(14, 16))
+        tk.Label(
+            heading,
+            text="RESERVATION",
+            font=("Arial", 9, "bold"),
+            fg=ACCENT,
+            bg=BACKGROUND,
+        ).pack(anchor="w", pady=(0, 4))
+        tk.Label(
+            heading,
+            text="Your request is in.",
+            font=("Georgia", 27, "bold"),
+            fg=INK,
+            bg=BACKGROUND,
+        ).pack(anchor="w")
+        tk.Label(
+            heading,
+            text="Review your vehicle and configuration details below.",
+            font=("Arial", 11),
+            fg=MUTED,
+            bg=BACKGROUND,
+        ).pack(anchor="w", pady=(4, 0))
+
+        content = tk.Frame(self, bg=BACKGROUND)
+        content.pack(fill="both", expand=True, padx=28, pady=(0, 24))
+        content.grid_columnconfigure(0, weight=6, uniform="booking")
+        content.grid_columnconfigure(1, weight=4, minsize=340, uniform="booking")
+        content.grid_rowconfigure(0, weight=1)
+
+        vehicle_card = tk.Frame(content, bg=CARD, padx=16, pady=16)
+        vehicle_card.grid(row=0, column=0, sticky="nsew", padx=(0, 18))
+        vehicle_card.grid_rowconfigure(0, weight=1)
+        vehicle_card.grid_columnconfigure(0, weight=1)
+
+        image_box = tk.Frame(
+            vehicle_card,
+            bg=IMAGE_BACKGROUND,
+            highlightthickness=1,
+            highlightbackground=LINE,
+        )
+        image_box.grid(row=0, column=0, sticky="nsew")
+        photo = load_car_image(
+            car,
+            size=(900, 520),
+            master=self.winfo_toplevel(),
+            image_references=self.image_references,
+            colour=selection["carColour"],
+        )
         if photo:
-            image_label = tk.Label(car_panel, image=photo, bg="white")
+            image_label = tk.Label(image_box, image=photo, bg=IMAGE_BACKGROUND)
             image_label.image = photo
             image_label.pack(fill="both", expand=True)
-        tk.Label(car_panel, text=str(car.get("model", "Car")), font=("Arial", 24), bg="white").pack(pady=8)
-        tk.Label(car_panel, text=f"CONFIGURATION ID: {booking_id}", font=("Arial", 17, "bold"), bg=PANEL, padx=10, pady=8).pack(pady=8)
-        tk.Label(car_panel, text="Your selection is ready for billing. Payment processing is not configured in this demo.", font=("Arial", 14), bg="white", wraplength=480, justify="center").pack(pady=8)
-        specs_panel = tk.Frame(content, bg="white")
-        specs_panel.pack(side="right", fill="both", expand=True)
-        self._render_configuration_table(specs_panel, selection)
+        else:
+            tk.Label(
+                image_box,
+                text="IMAGE UNAVAILABLE",
+                font=("Arial", 10, "bold"),
+                fg=MUTED,
+                bg=IMAGE_BACKGROUND,
+            ).pack(expand=True)
+
+        vehicle_info = tk.Frame(vehicle_card, bg=CARD)
+        vehicle_info.grid(row=1, column=0, sticky="ew", pady=(16, 10))
+        vehicle_info.grid_columnconfigure(0, weight=1)
+        tk.Label(
+            vehicle_info,
+            text=str(car.get("category", "THE COLLECTION")).upper(),
+            font=("Arial", 8, "bold"),
+            fg=ACCENT,
+            bg=CARD,
+        ).grid(row=0, column=0, sticky="w")
+        tk.Label(
+            vehicle_info,
+            text=str(car.get("model", "Car")),
+            font=("Georgia", 21, "bold"),
+            fg=INK,
+            bg=CARD,
+        ).grid(row=1, column=0, sticky="w", pady=(3, 0))
+        tk.Label(
+            vehicle_info,
+            text=str(car.get("displayPrice", format_price(car.get("price", "")))),
+            font=("Arial", 16, "bold"),
+            fg=INK,
+            bg=CARD,
+        ).grid(row=1, column=1, sticky="e", padx=(12, 0))
+
+        customization = tk.Frame(vehicle_card, bg=SOFT, padx=14, pady=12)
+        customization.grid(row=2, column=0, sticky="ew")
+        for column, (label, value) in enumerate(
+            (
+                ("EXTERIOR", selection["carColour"]),
+                ("INTERIOR", selection["seatColour"]),
+                ("WHEELS", selection["tyreSize"]),
+            )
+        ):
+            setting = tk.Frame(customization, bg=SOFT)
+            setting.grid(row=0, column=column, sticky="w", padx=(0, 24))
+            tk.Label(
+                setting,
+                text=label,
+                font=("Arial", 8, "bold"),
+                fg=MUTED,
+                bg=SOFT,
+            ).pack(anchor="w")
+            tk.Label(
+                setting,
+                text=str(value),
+                font=("Arial", 10, "bold"),
+                fg=INK,
+                bg=SOFT,
+            ).pack(anchor="w", pady=(3, 0))
+
+        summary = tk.Frame(content, bg=CARD, padx=22, pady=20)
+        summary.grid(row=0, column=1, sticky="nsew")
+        summary.grid_columnconfigure(0, weight=1)
+        self._render_configuration_table(summary, selection, booking_id)
+
+    @staticmethod
+    def _navigation_button(
+        parent: tk.Frame,
+        text: str,
+        command: Callable[[], None],
+    ) -> tk.Button:
+        return tk.Button(
+            parent,
+            text=text,
+            font=("Arial", 9, "bold"),
+            fg=MUTED,
+            bg=BACKGROUND,
+            activebackground=BACKGROUND,
+            activeforeground=INK,
+            relief="flat",
+            bd=0,
+            cursor="hand2",
+            command=command,
+        )
 
     @staticmethod
     def _render_configuration_table(
         parent: tk.Frame,
         selection: dict[str, Any],
+        booking_id: str,
     ) -> None:
         car = selection["car"]
+        tk.Label(
+            parent,
+            text="BOOKING SUMMARY",
+            font=("Arial", 9, "bold"),
+            fg=ACCENT,
+            bg=CARD,
+        ).grid(row=0, column=0, sticky="w")
+        tk.Label(
+            parent,
+            text="Request details",
+            font=("Georgia", 18, "bold"),
+            fg=INK,
+            bg=CARD,
+        ).grid(row=1, column=0, sticky="w", pady=(4, 14))
+
+        id_panel = tk.Frame(parent, bg=SOFT, padx=12, pady=10)
+        id_panel.grid(row=2, column=0, sticky="ew", pady=(0, 16))
+        tk.Label(
+            id_panel,
+            text="BOOKING REFERENCE",
+            font=("Arial", 8, "bold"),
+            fg=MUTED,
+            bg=SOFT,
+        ).pack(anchor="w")
+        tk.Label(
+            id_panel,
+            text=booking_id,
+            font=("Arial", 10, "bold"),
+            fg=INK,
+            bg=SOFT,
+            wraplength=320,
+            justify="left",
+        ).pack(anchor="w", pady=(3, 0))
+
         rows = [
-            ("CRITERIAS", str(car.get("model", "Car")).upper()),
-            ("CAR COLOUR", selection["carColour"]),
-            ("SEAT COLOUR", selection["seatColour"]),
-            ("TYRE SIZE", selection["tyreSize"]),
-            ("DIMENSIONS (mm)", str(car.get("dimensions", "Not listed"))),
+            ("Powertrain", car.get("engine", "Not listed")),
+            ("Efficiency", car.get("mileage", "Not listed")),
+            ("Top speed", car.get("highestSpeed", "Not listed")),
+            ("Dimensions", car.get("dimensions", "Not listed")),
             (
-                "FEATURES",
-                ", ".join(
-                    str(feature)
-                    for feature in car.get("features", [])
-                ),
+                "Highlights",
+                " · ".join(str(feature) for feature in car.get("features", []))
+                or "Not listed",
             ),
-            (
-                "ENGINE TYPE",
-                str(car.get("engine", "Not listed")),
-            ),
-            ("MILEAGE", str(car.get("mileage", "Not listed"))),
-            (
-                "HIGHEST SPEED",
-                str(car.get("highestSpeed", "Not listed")),
-            ),
-            ("PRICE", str(car.get("displayPrice", format_price(car.get("price", ""))))),
-            ("TYPE OF CAR", str(car.get("category", "Not listed"))),
         ]
-        for row, (label, value) in enumerate(rows):
-            for column, text in enumerate((label, value)):
-                tk.Label(parent, text=text,font=("Arial", 13 if label in {"FEATURES", "DIMENSIONS (mm)", "ENGINE TYPE"} else 16), bg=ACCENT if row == 0 else "white", relief="solid", bd=1, padx=12, pady=12, wraplength=340, justify="center").grid(row=row, column=column, sticky="nsew")
-            parent.grid_rowconfigure(row, weight=1, uniform="summary-data")
-        parent.grid_columnconfigure(0, weight=1)
-        parent.grid_columnconfigure(1, weight=2)
+        for index, (label, value) in enumerate(rows, start=3):
+            row = tk.Frame(parent, bg=CARD)
+            row.grid(row=index, column=0, sticky="ew", pady=(0, 11))
+            tk.Label(
+                row,
+                text=label.upper(),
+                font=("Arial", 8, "bold"),
+                fg=MUTED,
+                bg=CARD,
+            ).pack(anchor="w")
+            tk.Label(
+                row,
+                text=str(value),
+                font=("Arial", 9),
+                fg=INK,
+                bg=CARD,
+                wraplength=320,
+                justify="left",
+            ).pack(anchor="w", pady=(3, 0))
+
+        tk.Frame(parent, bg=LINE, height=1).grid(
+            row=8, column=0, sticky="ew", pady=(0, 12)
+        )
+        tk.Label(
+            parent,
+            text="Booking request recorded. Payment processing is not configured in this demo.",
+            font=("Arial", 9),
+            fg=MUTED,
+            bg=CARD,
+            wraplength=320,
+            justify="left",
+        ).grid(row=9, column=0, sticky="w")

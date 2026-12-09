@@ -5,9 +5,6 @@ from typing import Any
 from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageTk
 
 
-ACCENT = "#35b4ef"
-PANEL = "#fff2b8"
-
 DEFAULT_CAR_COLOURS = {
     "CR-101": "Purple",
     "CR-102": "Red",

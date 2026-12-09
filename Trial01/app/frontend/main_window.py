@@ -11,6 +11,7 @@ from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.comparison_page import ComparisonPage
 from app.frontend.booking_page import BookingPage
 from app.frontend.customer_info_dialog import CustomerInfoDialog
+from app.frontend.theme import ACCENT, INK
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent.parent / "images" / "background.jpg"
 
@@ -58,12 +59,12 @@ class MainWindow:
         self.background.configure(image=self.photo)
 
     def _build_header(self) -> None:
-        header = tk.Frame(self.window, bg="#35b4ef", height=58)
+        header = tk.Frame(self.window, bg=INK, height=58)
         header.pack(fill="x")
         header.pack_propagate(False)
-        tk.Label(header, text="RheaLaysa", bg="#35b4ef", fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
-        tk.Button(header, text="Help", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_help,).pack(side="right", padx=8, pady=7)
-        self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 14), bg="#66d9e8", relief="flat", padx=18, command=self._show_customer_info).pack(side="right", padx=8, pady=7)
+        tk.Label(header, text="RheaLaysa", bg=INK, fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
+        tk.Button(header, text="Help", font=("Arial", 11, "bold"), fg="white", bg=ACCENT, activebackground="#285d68", activeforeground="white", relief="flat", padx=18, command=self._show_help,).pack(side="right", padx=8, pady=7)
+        self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 11, "bold"), fg="white", bg=ACCENT, activebackground="#285d68", activeforeground="white", relief="flat", padx=18, command=self._show_customer_info).pack(side="right", padx=8, pady=7)
 
     def _build_workarea(self) -> None:
         self.workarea = tk.Frame(self.window, bg="white")

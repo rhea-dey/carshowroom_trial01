@@ -4,11 +4,16 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.catalog_assets import (
+from app.frontend.catalog_assets import default_car_colour, format_price, load_car_image
+from app.frontend.theme import (
     ACCENT,
-    default_car_colour,
-    format_price,
-    load_car_image,
+    BACKGROUND,
+    CARD,
+    IMAGE_BACKGROUND,
+    INK,
+    LINE,
+    MUTED,
+    SOFT,
 )
 
 class CatalogPage(tk.Frame):
@@ -23,7 +28,7 @@ class CatalogPage(tk.Frame):
         on_remove_selection: Callable[[dict[str, Any]], None],
         on_compare_selections: Callable[[], None],
     ):
-        super().__init__(parent, bg="white")
+        super().__init__(parent, bg=BACKGROUND)
         self.image_references: list[ImageTk.PhotoImage] = []
         self.selection_image_references: list[ImageTk.PhotoImage] = []
 
@@ -33,22 +38,64 @@ class CatalogPage(tk.Frame):
         self.on_remove_selection = on_remove_selection
         self.on_compare_selections = on_compare_selections
 
-        view = tk.Frame(self, bg="white")
+        view = tk.Frame(self, bg=BACKGROUND)
         view.pack(fill="both", expand=True)
 
-        self.search_frame = tk.Frame(view, bg="white")
-        self.search_frame.pack(fill="x", padx=24, pady=(28, 16))
-        self.search_var = tk.StringVar()
-        self.search_entry = tk.Entry(self.search_frame, textvariable=self.search_var, font=("Arial", 16), relief="solid",bd=2,)
-        self.search_entry.pack(side="left", fill="x", expand=True, ipady=8)
-        self.search_entry.bind("<KeyRelease>", lambda _event: self._filter_catalog())
-        tk.Button(self.search_frame, text="Search", font=("Arial", 13), bg=ACCENT, relief="flat", padx=18, command=self._filter_catalog).pack(side="left", padx=(8, 0), ipady=7)
+        heading = tk.Frame(view, bg=BACKGROUND)
+        heading.pack(fill="x", padx=28, pady=(22, 14))
+        heading.grid_columnconfigure(0, weight=1)
+        tk.Label(
+            heading,
+            text="THE COLLECTION",
+            font=("Arial", 9, "bold"),
+            fg=ACCENT,
+            bg=BACKGROUND,
+        ).grid(row=0, column=0, sticky="w")
+        tk.Label(
+            heading,
+            text="Find your next drive.",
+            font=("Georgia", 27, "bold"),
+            fg=INK,
+            bg=BACKGROUND,
+        ).grid(row=1, column=0, sticky="w", pady=(3, 0))
 
-        self.canvas_frame = tk.Frame(view, bg="white")
-        self.canvas_frame.pack(fill="both", expand=True, padx=24, pady=(0, 18))
-        canvas = tk.Canvas(self.canvas_frame, bg="white", highlightthickness=0)
+        self.search_frame = tk.Frame(heading, bg=CARD, padx=8, pady=6)
+        self.search_frame.grid(row=0, column=1, rowspan=2, sticky="e")
+        self.search_var = tk.StringVar()
+        self.search_entry = tk.Entry(
+            self.search_frame,
+            textvariable=self.search_var,
+            font=("Arial", 11),
+            relief="flat",
+            bd=0,
+            fg=INK,
+            highlightthickness=1,
+            highlightbackground=LINE,
+            highlightcolor=ACCENT,
+            width=28,
+        )
+        self.search_entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
+        self.search_entry.bind("<KeyRelease>", lambda _event: self._filter_catalog())
+        tk.Button(
+            self.search_frame,
+            text="SEARCH",
+            font=("Arial", 9, "bold"),
+            fg="white",
+            bg=INK,
+            activebackground="#263746",
+            activeforeground="white",
+            relief="flat",
+            bd=0,
+            cursor="hand2",
+            padx=14,
+            command=self._filter_catalog,
+        ).pack(side="left", ipady=8)
+
+        self.canvas_frame = tk.Frame(view, bg=BACKGROUND)
+        self.canvas_frame.pack(fill="both", expand=True, padx=28, pady=(0, 12))
+        canvas = tk.Canvas(self.canvas_frame, bg=BACKGROUND, highlightthickness=0)
         scrollbar = tk.Scrollbar(self.canvas_frame, orient="vertical", command=canvas.yview)
-        self.cards_frame = tk.Frame(canvas, bg="white")
+        self.cards_frame = tk.Frame(canvas, bg=BACKGROUND)
         window_id = canvas.create_window((0, 0), window=self.cards_frame, anchor="nw")
         canvas.configure(yscrollcommand=scrollbar.set)
         canvas.pack(side="left", fill="both", expand=True)
@@ -64,11 +111,25 @@ class CatalogPage(tk.Frame):
         canvas.bind("<MouseWheel>", self._scroll_catalog)
         self.cards_frame.bind("<MouseWheel>", self._scroll_catalog)
 
-        self.compare_frame = tk.Frame(view, bg="#f1f8fb")
-        self.selection_icons_frame = tk.Frame(self.compare_frame, bg="#f1f8fb")
-        self.selection_icons_frame.pack(fill="x", expand=True, pady=6)
-        self.selection_button = tk.Button(self.selection_icons_frame, text="Compare selection (0/3)", font=("Arial", 13, "bold"), bg="#66d9e8", relief="flat", padx=14, pady=6, command=self.on_compare_selections)
-        self.selection_button.pack(side="right", padx=12, pady=2)
+        self.compare_frame = tk.Frame(view, bg=SOFT, padx=14, pady=8)
+        self.selection_icons_frame = tk.Frame(self.compare_frame, bg=SOFT)
+        self.selection_icons_frame.pack(fill="x", expand=True, pady=2)
+        self.selection_button = tk.Button(
+            self.selection_icons_frame,
+            text="COMPARE SELECTION (0/3)",
+            font=("Arial", 9, "bold"),
+            fg="white",
+            bg=INK,
+            activebackground="#263746",
+            activeforeground="white",
+            relief="flat",
+            bd=0,
+            cursor="hand2",
+            padx=16,
+            pady=9,
+            command=self.on_compare_selections,
+        )
+        self.selection_button.pack(side="right", padx=8, pady=2)
         self._update_selection_button()
 
         self.catalog = backendservice.fetch_catalog()["cars"]
@@ -94,27 +155,78 @@ class CatalogPage(tk.Frame):
             self.cards_frame.grid_columnconfigure(column, weight=1)
 
     def _create_card(self, car: dict[str, Any], row: int, column: int) -> None:
-        card = tk.Frame(self.cards_frame, bg="white", bd=2, relief="solid", cursor="hand2")
-        card.grid(row=row, column=column, padx=(0 if column == 0 else 20, 0 if column == 2 else 20), pady=20, sticky="nsew")
+        card = tk.Frame(
+            self.cards_frame,
+            bg=CARD,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=LINE,
+            cursor="hand2",
+        )
+        card.grid(
+            row=row,
+            column=column,
+            padx=(0 if column == 0 else 14, 0 if column == 2 else 14),
+            pady=14,
+            sticky="nsew",
+        )
         card.configure(width=310, height=350)
 
-        image_box = tk.Frame(card, bg="#e9f7fc", width=300, height=190)
-        image_box.pack(fill="x", padx=10, pady=(10, 6))
+        image_box = tk.Frame(card, bg=IMAGE_BACKGROUND, width=300, height=190)
+        image_box.pack(fill="x", padx=10, pady=(10, 8))
         image_box.pack_propagate(False)
         photo = load_car_image(car, size=(300, 190), master=self.winfo_toplevel(), image_references=self.image_references)
         if photo:
-            image_label = tk.Button(image_box, image=photo, bg="#e9f7fc", activebackground="#e9f7fc", relief="flat", bd=0,cursor="hand2", command=lambda selected=car: self.on_car_selected(selected))
+            image_label = tk.Button(
+                image_box,
+                image=photo,
+                bg=IMAGE_BACKGROUND,
+                activebackground=IMAGE_BACKGROUND,
+                relief="flat",
+                bd=0,
+                cursor="hand2",
+                command=lambda selected=car: self.on_car_selected(selected),
+            )
             image_label.pack(fill="both", expand=True)
 
-        tk.Label(card, text=car.get("model", "Unknown model"), anchor="w", bg="white", font=("Arial", 14, "bold"), ).pack(fill="x", padx=10, pady=3)
-        tk.Label(card, text=car.get("displayPrice", format_price(car.get("price", ""))), anchor="w", bg="white", font=("Arial", 12, "bold")).pack(fill="x", padx=10, pady=3)
-        tk.Label(card, text=car.get("category", "Car"), anchor="w", bg="white", font=("Arial", 11, "normal")).pack(fill="x", padx=10, pady=3)
+        tk.Label(
+            card,
+            text=car.get("model", "Unknown model"),
+            anchor="w",
+            bg=CARD,
+            fg=INK,
+            font=("Georgia", 15, "bold"),
+        ).pack(fill="x", padx=14, pady=(4, 3))
+        tk.Label(
+            card,
+            text=car.get("displayPrice", format_price(car.get("price", ""))),
+            anchor="w",
+            bg=CARD,
+            fg=INK,
+            font=("Arial", 12, "bold"),
+        ).pack(fill="x", padx=14, pady=3)
+        tk.Label(
+            card,
+            text=str(car.get("category", "Car")).upper(),
+            anchor="w",
+            bg=CARD,
+            fg=MUTED,
+            font=("Arial", 8, "bold"),
+        ).pack(fill="x", padx=14, pady=(2, 12))
 
         self._bind_click(card, lambda selected=car: self.on_car_selected(selected))
         selected = self._find_selection(car)
         selection_var = tk.BooleanVar(value=selected is not None)
-        selection_checkbox = tk.Checkbutton(card, variable=selection_var, bg="white", activebackground="white", command=lambda: self._toggle_selection(car, selection_var))
-        selection_checkbox.place(relx=1.0, x=-8, y=8, anchor="ne")
+        selection_checkbox = tk.Checkbutton(
+            card,
+            variable=selection_var,
+            bg=CARD,
+            activebackground=CARD,
+            selectcolor=CARD,
+            fg=INK,
+            command=lambda: self._toggle_selection(car, selection_var),
+        )
+        selection_checkbox.place(relx=1.0, x=-12, y=12, anchor="ne")
         selection_checkbox.bind("<MouseWheel>", self._scroll_catalog)
 
     def _toggle_selection(self, car: dict[str, Any], selection_var: tk.BooleanVar
@@ -147,6 +259,9 @@ class CatalogPage(tk.Frame):
         )
 
     def _bind_click(self, widget: tk.Widget, callback: Callable[[], None]) -> None:
+        if isinstance(widget, (tk.Button, tk.Checkbutton)):
+            widget.bind("<MouseWheel>", self._scroll_catalog)
+            return
         widget.bind("<Button-1>", lambda _event: callback())
         widget.bind("<MouseWheel>", self._scroll_catalog)
         for child in widget.winfo_children():
@@ -162,7 +277,7 @@ class CatalogPage(tk.Frame):
     def _update_selection_button(self) -> None:
         selection_count = len(self.selections)
         self.selection_button.configure(
-            text=f"Compare selection ({selection_count}/3)",
+            text=f"COMPARE SELECTION ({selection_count}/3)",
             state="normal",
         )
         for child in self.selection_icons_frame.winfo_children():
@@ -176,14 +291,14 @@ class CatalogPage(tk.Frame):
 
         for selection in self.selections:
             car = selection["car"]
-            icon = tk.Frame(self.selection_icons_frame, bg="#f1f8fb")
+            icon = tk.Frame(self.selection_icons_frame, bg=SOFT)
             icon.pack(side="left", padx=8)
             photo = load_car_image(car, size=(72, 48), master=self.winfo_toplevel(), image_references=self.selection_image_references,colour=selection.get("carColour"))
             if photo is not None:
-                image_label = tk.Label(icon, image=photo, bg="#f1f8fb")
+                image_label = tk.Label(icon, image=photo, bg=SOFT)
                 image_label.image = photo
                 image_label.pack()
             else:
-                tk.Label(icon, text="CAR", width=9, height=2, bg="#e9f7fc", font=("Arial", 10, "bold")).pack()
-            tk.Label(icon, text=str(car.get("model", "Car")), bg="#f1f8fb", font=("Arial", 9)).pack()
-        self.compare_frame.pack(fill="x", padx=24, pady=(0, 14))
+                tk.Label(icon, text="CAR", width=9, height=2, bg=IMAGE_BACKGROUND, font=("Arial", 10, "bold")).pack()
+            tk.Label(icon, text=str(car.get("model", "Car")), bg=SOFT, fg=INK, font=("Arial", 9)).pack()
+        self.compare_frame.pack(fill="x", padx=28, pady=(0, 14))
