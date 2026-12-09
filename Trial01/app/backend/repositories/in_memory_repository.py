@@ -50,20 +50,12 @@ def _default_cars() -> dict[str, dict[str, Any]]:
             "displayPrice": _format_rupees(price),
             "category": category,
             "fuelCapacity": fuel_capacity,
-            "specs": {"engine": engine, "color": colour},
             "dimensions": dimensions,
             "features": features.split("; "),
+            "engine": engine,
+            "color": colour,
             "mileage": mileage,
             "highestSpeed": highest_speed,
-            "details": {
-                "category": category,
-                "fuelCapacity": fuel_capacity,
-                "dimensions": dimensions,
-                "features": features.split("; "),
-                "engine": engine,
-                "mileage": mileage,
-                "highestSpeed": highest_speed,
-            },
             "images": [image_data[car_id]],
             "customImages": [custom_image_data[car_id]],
         }
@@ -193,7 +185,6 @@ class InMemoryRepository:
                 "price": car["price"],
                 "displayPrice": car["displayPrice"],
                 "category": car["category"],
-                "specs": {"color": car["specs"]["color"]},
                 "images": car["images"],
             })
         return catalog

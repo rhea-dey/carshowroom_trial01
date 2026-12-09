@@ -49,26 +49,21 @@ class ComparisonPage(tk.Frame):
         table.grid_columnconfigure(0, weight=1, minsize=190)
         for column, selection in enumerate(selections, start=1):
             car = selection["car"]
-            details = car.get("details", {})
             values = [
                 str(car.get("model", "Car")).upper(),
                 selection["carColour"],
                 selection["seatColour"],
                 selection["tyreSize"],
-                str(car.get("dimensions", details.get("dimensions", "Not listed"))),
+                str(car.get("dimensions", "Not listed")),
                 ", ".join(
                     str(feature)
-                    for feature in car.get("features", details.get("features", []))
+                    for feature in car.get("features", [])
                 ),
-                str(
-                    car.get(
-                        "specs", {}
-                    ).get("engine", details.get("engine", "Not listed"))
-                ),
-                str(car.get("mileage", details.get("mileage", "Not listed"))),
-                str(car.get("highestSpeed", details.get("highestSpeed", "Not listed"))),
+                str(car.get("engine", "Not listed")),
+                str(car.get("mileage", "Not listed")),
+                str(car.get("highestSpeed", "Not listed")),
                 str(car.get("displayPrice", format_price(car.get("price", "")))),
-                str(car.get("category", details.get("category", "Not listed"))),
+                str(car.get("category", "Not listed")),
             ]
             for row, value in enumerate(values):
                 if row == 0:

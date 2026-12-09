@@ -190,7 +190,7 @@ class MySqlRepository:
         try:
             cursor.execute(
                 """
-                SELECT car_id, model, price, category, color
+                SELECT car_id, model, price, category
                 FROM cars
                 ORDER BY cars.id
                 """
@@ -212,7 +212,6 @@ class MySqlRepository:
                     "price": row["price"],
                     "displayPrice": self._format_price(row["price"]),
                     "category": row["category"],
-                    "specs": {"color": row["color"]},
                     "images": [images[row["car_id"]]] if row["car_id"] in images else [],
                 },
             )
@@ -317,20 +316,13 @@ class MySqlRepository:
             "price": row["price"],
             "displayPrice": self._format_price(row["price"]),
             "category": row["category"],
-            "specs": {"engine": row["engine"], "color": row["color"]},
+            "fuelCapacity": row["fuel_capacity"],
             "dimensions": row["dimensions"],
             "features": features,
+            "engine": row["engine"],
+            "color": row["color"],
             "mileage": row["mileage"],
             "highestSpeed": row["highest_speed"],
-            "details": {
-                "category": row["category"],
-                "fuelCapacity": row["fuel_capacity"],
-                "dimensions": row["dimensions"],
-                "features": features,
-                "engine": row["engine"],
-                "mileage": row["mileage"],
-                "highestSpeed": row["highest_speed"],
-            },
             "images": [image["image_data"] for image in image_rows],
             "customImages": [image["image_data"] for image in custom_image_rows],
         }

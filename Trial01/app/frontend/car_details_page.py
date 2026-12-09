@@ -21,7 +21,7 @@ class CarDetailsPage(tk.Frame):
         car_detail = backendservice.fetch_car_detail(str(car.get("carId", "")))
         self.car = {**car, **car_detail}
         self.image_references: list[ImageTk.PhotoImage] = []
-        self.selected_colour = str(car.get("specs", {}).get("color", "Black"))
+        self.selected_colour = str(self.car.get("color", "Black"))
         self.selected_seat_colour = "Black"
         self.selected_tyre_size = "16 Inch"
 
@@ -109,19 +109,18 @@ class CarDetailsPage(tk.Frame):
         }
 
     def _render_specs(self, parent: tk.Frame) -> None:
-        details = self.car.get("details", {})
         tk.Label(parent, text="Specifications", font=("Arial", 21, "bold"), bg=PANEL).pack(anchor="w", pady=(0, 12))
         rows = [
-            ("Engine", self.car.get("specs", {}).get("engine", details.get("engine", "Not listed"))),
-            ("Colour", self.car.get("specs", {}).get("color", "Not listed")),
-            ("Dimensions", self.car.get("dimensions", details.get("dimensions", "Not listed"))),
-            ("Mileage", self.car.get("mileage", details.get("mileage", "Not listed"))),
-            ("Highest speed", self.car.get("highestSpeed", details.get("highestSpeed", "Not listed"))),
+            ("Engine", self.car.get("engine", "Not listed")),
+            ("Colour", self.car.get("color", "Not listed")),
+            ("Dimensions", self.car.get("dimensions", "Not listed")),
+            ("Mileage", self.car.get("mileage", "Not listed")),
+            ("Highest speed", self.car.get("highestSpeed", "Not listed")),
         ]
         for label, value in rows:
             tk.Label(parent, text=label, font=("Arial", 14, "bold"), bg=PANEL).pack(anchor="w", pady=(8, 0))
             tk.Label(parent, text=str(value), font=("Arial", 13), bg=PANEL, wraplength=235, justify="left").pack(anchor="w")
-        features = self.car.get("features", details.get("features", []))
+        features = self.car.get("features", [])
         if features:
             tk.Label(parent, text="Features", font=("Arial", 14, "bold"), bg=PANEL).pack(anchor="w", pady=(10, 0))
             tk.Label(parent, text="\n".join(f"- {feature}" for feature in features), font=("Arial", 13), bg=PANEL, justify="left", wraplength=235).pack(anchor="w")

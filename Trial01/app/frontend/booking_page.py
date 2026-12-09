@@ -49,31 +49,30 @@ class BookingPage(tk.Frame):
         selection: dict[str, Any],
     ) -> None:
         car = selection["car"]
-        details = car.get("details", {})
         rows = [
             ("CRITERIAS", str(car.get("model", "Car")).upper()),
             ("CAR COLOUR", selection["carColour"]),
             ("SEAT COLOUR", selection["seatColour"]),
             ("TYRE SIZE", selection["tyreSize"]),
-            ("DIMENSIONS (mm)", str(car.get("dimensions", details.get("dimensions", "Not listed")))),
+            ("DIMENSIONS (mm)", str(car.get("dimensions", "Not listed"))),
             (
                 "FEATURES",
                 ", ".join(
                     str(feature)
-                    for feature in car.get("features", details.get("features", []))
+                    for feature in car.get("features", [])
                 ),
             ),
             (
                 "ENGINE TYPE",
-                str(car.get("specs", {}).get("engine", details.get("engine", "Not listed"))),
+                str(car.get("engine", "Not listed")),
             ),
-            ("MILEAGE", str(car.get("mileage", details.get("mileage", "Not listed")))),
+            ("MILEAGE", str(car.get("mileage", "Not listed"))),
             (
                 "HIGHEST SPEED",
-                str(car.get("highestSpeed", details.get("highestSpeed", "Not listed"))),
+                str(car.get("highestSpeed", "Not listed")),
             ),
             ("PRICE", str(car.get("displayPrice", format_price(car.get("price", ""))))),
-            ("TYPE OF CAR", str(car.get("category", details.get("category", "Not listed")))),
+            ("TYPE OF CAR", str(car.get("category", "Not listed"))),
         ]
         for row, (label, value) in enumerate(rows):
             for column, text in enumerate((label, value)):

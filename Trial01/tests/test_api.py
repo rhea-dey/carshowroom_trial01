@@ -19,12 +19,15 @@ def test_catalog_function():
         "details" not in car and "customImages" not in car
         for car in payload["cars"]
     )
+    assert all("specs" not in car for car in payload["cars"])
 
 
 def test_cardetail_function():
     payload = backendservice.fetch_car_detail("CR-101")
     assert payload["carId"] == "CR-101"
-    assert "details" in payload
+    assert "details" not in payload
+    assert "model" in payload
+    assert "engine" in payload
 
 
 def test_booking_function():
