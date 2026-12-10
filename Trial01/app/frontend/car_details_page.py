@@ -19,6 +19,7 @@ from app.frontend.theme import (
     INK,
     LINE,
     MUTED,
+    SOFT,
 )
 
 
@@ -50,22 +51,24 @@ class CarDetailsPage(tk.Frame):
             navigation,
             text="‹   BACK TO COLLECTION",
             font=("Arial", 10, "bold"),
-            fg=MUTED,
-            bg=BACKGROUND,
-            activebackground=BACKGROUND,
-            activeforeground=INK,
-            relief="flat",
-            bd=0,
+            fg=ACCENT,
+            bg=CARD,
+            activebackground=SOFT,
+            activeforeground=ACCENT,
+            relief="solid",
+            bd=1,
+            padx=12,
+            pady=6,
             cursor="hand2",
             command=self.on_back,
-        ).pack(side="left")
+        ).pack(side="right")
         tk.Label(
             navigation,
             text=str(self.car.get("carId", "")).upper(),
             font=("Arial", 9, "bold"),
             fg=MUTED,
             bg=BACKGROUND,
-        ).pack(side="right")
+        ).pack(side="left")
 
         content = tk.Frame(self, bg=BACKGROUND)
         content.pack(fill="both", expand=True, padx=28, pady=(8, 24))
@@ -317,12 +320,13 @@ class CarDetailsPage(tk.Frame):
         ).grid(row=0, column=0, sticky="w")
         tk.Label(
             parent,
-            text="Engineered to move you.",
-            font=("Georgia", 17, "bold"),
+            text=str(self.car.get("description") or "Description not available."),
+            font=("Arial", 10),
             fg=INK,
             bg=CARD,
             wraplength=280,
             justify="left",
+            anchor="w",
         ).grid(row=1, column=0, sticky="w", pady=(5, 18))
 
         rows = [

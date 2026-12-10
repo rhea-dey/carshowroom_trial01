@@ -47,7 +47,7 @@ class CatalogPage(tk.Frame):
         tk.Label(
             heading,
             text="THE COLLECTION",
-            font=("Arial", 9, "bold"),
+            font=("Arial", 11, "bold"),
             fg=ACCENT,
             bg=BACKGROUND,
         ).grid(row=0, column=0, sticky="w")

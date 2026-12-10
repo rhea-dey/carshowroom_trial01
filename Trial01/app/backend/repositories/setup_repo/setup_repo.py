@@ -9,6 +9,7 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
+from app.backend.password_utils import hash_password
 
 TABLE_DEFINITIONS = {
     "cars": """
@@ -81,12 +82,60 @@ TABLE_DEFINITIONS = {
 }
 
 CARS = [
-    ("CR-101", "Panther GLS 130", 12500000, "Twin-Turbo V6; 6 Cylinders; Petrol; 350-500 hp", "Sedan Sports Car", "50L-57L", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Seat Warmers", "7-9 km/l", "300 km/hr"),
-    ("CR-102", "RockRover RL", 24000000, "3.0L twin turbo V6 petrol engine; 7-speed automatic transmission; RWD", "Sedan Sports Car", "45L-50L", "Length: 4,500-4,600 mm; Width: 1,800-1,890 mm; Height: 1,200-1,250 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Aerodynamic body kit; ABS (anti-lock braking system)", "11-13 km/l", "310 km/hr"),
-    ("CR-103", "Falcon X", 8500000, "2.5L Twin-Turbo V6; 6 Cylinders; Diesel; 320-420 hp", "Family SUV Car", "65L-67L", "Length: 4,600-4,800 mm; Width: 1,900-1,950 mm; Height: 1,700-1,780 mm", "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Panoramic sunroof", "13-14 km/l", "260 km/hr"),
-    ("CR-104", "Quid Z-300", 4200000, "2.0L turbo inline-4; 4 Cylinders; Petrol; 220-310 hp", "Family Sedan Car", "56L-60L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ample Trunk Space; Rear parking sensors", "15-16 km/l", "240 km/hr"),
-    ("CR-105", "RLV Minora", 18000000, "Supercharged V8; 8 cylinders; Petrol; 600-800 hp", "Sedan Sports Car", "70L-73L", "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm", "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ambient Lighting; Rear parking sensors", "8-10 km/l", "305 km/hr"),
-    ("CR-106", "Fenty 500", 9500000, "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp", "Family Sedan Car", "35L-40L", "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm", "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space", "8-10 km/l", "200 km/hr"),
+    (
+        "CR-101", "Panther GLS 130", 12500000,
+        "Twin-Turbo V6; 6 Cylinders; Petrol; 350-500 hp",
+        "Twin-turbo punch meets heated-seat comfort: the Panther GLS 130 brings a bold 300 km/h presence and a cockpit made for the long way home.",
+        "Sedan Sports Car", "50L-57L",
+        "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm",
+        "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Seat Warmers",
+        "7-9 km/l", "300 km/hr",
+    ),
+    (
+        "CR-102", "RockRover RL", 24000000,
+        "3.0L twin turbo V6 petrol engine; 7-speed automatic transmission; RWD",
+        "Rear-wheel-drive swagger, twin-turbo thrust, and a 310 km/h top speed give the RockRover RL a seriously fast lane all its own.",
+        "Sedan Sports Car", "45L-50L",
+        "Length: 4,500-4,600 mm; Width: 1,800-1,890 mm; Height: 1,200-1,250 mm",
+        "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Aerodynamic body kit; ABS (anti-lock braking system)",
+        "11-13 km/l", "310 km/hr",
+    ),
+    (
+        "CR-103", "Falcon X", 8500000,
+        "2.5L Twin-Turbo V6; 6 Cylinders; Diesel; 320-420 hp",
+        "Family-sized space takes flight with twin-turbo diesel muscle, a panoramic sunroof, and room to bring the whole crew along for the ride.",
+        "Family SUV Car", "65L-67L",
+        "Length: 4,600-4,800 mm; Width: 1,900-1,950 mm; Height: 1,700-1,780 mm",
+        "Digital Screen; Charging port; Ambient Lighting; Reclinalbe Seats; Ample Trunk Space; Panoramic sunroof",
+        "13-14 km/l", "260 km/hr",
+    ),
+    (
+        "CR-104", "Quid Z-300", 4200000,
+        "2.0L turbo inline-4; 4 Cylinders; Petrol; 220-310 hp",
+        "Turbocharged pep, clever everyday comforts, and 15-16 km/l mileage make the Quid Z-300 a smooth rhythm for every family outing.",
+        "Family Sedan Car", "56L-60L",
+        "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm",
+        "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ample Trunk Space; Rear parking sensors",
+        "15-16 km/l", "240 km/hr",
+    ),
+    (
+        "CR-105", "RLV Minora", 18000000,
+        "Supercharged V8; 8 cylinders; Petrol; 600-800 hp",
+        "A supercharged V8 soundtrack, up to 800 hp, and 305 km/h capability put the RLV Minora in a class of its own: a grand tourer with full-throttle showstopper energy.",
+        "Sedan Sports Car", "70L-73L",
+        "Length: 4,300-4,600 mm; Width: 1,800-1,900 mm; Height: 1,200-1,300 mm",
+        "Digital Screen; Keyless entry; Dual-zone AC; Reclinalbe Seats; Ambient Lighting; Rear parking sensors",
+        "8-10 km/l", "305 km/hr",
+    ),
+    (
+        "CR-106", "Fenty 500", 9500000,
+        "Hybrid Powertrain; V6 + Electric Motor; Petrol + Electric; 400-600 hp",
+        "V6 power joins electric assist for a punchy hybrid family sedan, pairing up to 600 hp with a polished, tech-filled cabin for the daily groove.",
+        "Family Sedan Car", "35L-40L",
+        "Length: 4,600-4,700 mm; Width: 1,800-1,810 mm; Height: 1,400-1,455 mm",
+        "Digital Screen; Charging Port; Dual-Zone AC; Ambient Lighting; Keyless Entry; Ample Trunk Space",
+        "8-10 km/l", "200 km/hr",
+    ),
 ]
 
 USERS = [
@@ -135,17 +184,21 @@ def _seed_cars(cursor) -> None:
     cursor.executemany(
         """
         INSERT INTO cars
-        (car_id, model, price, engine, category, fuel_capacity, dimensions,
-         features, mileage, highest_speed)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        (car_id, model, price, engine, description, category, fuel_capacity,
+         dimensions, features, mileage, highest_speed)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         """,
         CARS,
     )
 
 def _seed_users(cursor) -> None:
+    users = [
+        (username, hash_password(password), name)
+        for username, password, name in USERS
+    ]
     cursor.executemany(
         "INSERT INTO users (username, password, name) VALUES (%s, %s, %s)",
-        USERS,
+        users,
     )
 
 def _seed_customer_info(cursor) -> None:

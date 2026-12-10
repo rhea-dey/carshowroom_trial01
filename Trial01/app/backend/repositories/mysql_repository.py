@@ -13,7 +13,7 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
-from app.backend.repositories.setup_repo.setup_repo import setup_repository
+from app.backend.password_utils import verify_password
 
 class MySqlRepository:
     """MySQL-backed repository for showroom data."""
@@ -26,7 +26,6 @@ class MySqlRepository:
             "password": DB_PASSWORD,
             "database": DB_NAME,
         }
-        setup_repository()
 
     def _connect(self):
         return mysql.connector.connect(**self.config)
@@ -36,11 +35,15 @@ class MySqlRepository:
         cursor = connection.cursor()
         try:
             cursor.execute(
-                "SELECT name FROM users WHERE username = %s AND password = %s",
-                (username, password),
+                "SELECT name, password FROM users WHERE username = %s",
+                (username,),
             )
             row = cursor.fetchone()
-            return row[0] if row else None
+            if row is None:
+                return None
+
+            name, stored_password = row
+            return name if verify_password(password, stored_password) else None
         finally:
             cursor.close()
             connection.close()
@@ -230,7 +233,10 @@ class MySqlRepository:
             if cursor.fetchone() is None:
                 raise ValueError("Car not found")
 
-            booking_id = f"booking-{uuid4().hex}"
+            booking_token = uuid4().hex[:12].upper()
+            booking_id = (
+                f"{booking_token[:4]}-{booking_token[4:8]}-{booking_token[8:]}"
+            )
             confirmation_date = (
                 datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
             )
@@ -284,7 +290,7 @@ class MySqlRepository:
         try:
             cursor.execute(
                 """
-                SELECT car_id, model, price, category, engine,
+                SELECT car_id, model, price, category, engine, description,
                        fuel_capacity, dimensions, features, mileage, highest_speed
                 FROM cars
                 WHERE car_id = %s
@@ -316,6 +322,7 @@ class MySqlRepository:
             "price": row["price"],
             "displayPrice": self._format_price(row["price"]),
             "category": row["category"],
+            "description": row["description"],
             "fuelCapacity": row["fuel_capacity"],
             "dimensions": row["dimensions"],
             "features": features,

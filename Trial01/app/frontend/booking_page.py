@@ -26,6 +26,7 @@ class BookingPage(tk.Frame):
         booking_id: str,
         on_back_to_comparison: Callable[[], None],
         on_back_to_catalog: Callable[[], None],
+        show_back_to_comparison: bool = False,
     ):
         super().__init__(parent, bg=BACKGROUND)
         self.image_references: list[ImageTk.PhotoImage] = []
@@ -33,9 +34,10 @@ class BookingPage(tk.Frame):
 
         navigation = tk.Frame(self, bg=BACKGROUND)
         navigation.pack(fill="x", padx=28, pady=(14, 4))
-        self._navigation_button(
-            navigation, "‹   BACK TO COMPARISON", on_back_to_comparison
-        ).pack(side="left")
+        if show_back_to_comparison:
+            self._navigation_button(
+                navigation, "‹   BACK TO COMPARISON", on_back_to_comparison
+            ).pack(side="left")
         self._navigation_button(
             navigation, "BACK TO COLLECTION   ›", on_back_to_catalog
         ).pack(side="right")
@@ -168,12 +170,14 @@ class BookingPage(tk.Frame):
             parent,
             text=text,
             font=("Arial", 9, "bold"),
-            fg=MUTED,
-            bg=BACKGROUND,
-            activebackground=BACKGROUND,
-            activeforeground=INK,
-            relief="flat",
-            bd=0,
+            fg=ACCENT,
+            bg=CARD,
+            activebackground=SOFT,
+            activeforeground=ACCENT,
+            relief="solid",
+            bd=1,
+            padx=12,
+            pady=6,
             cursor="hand2",
             command=command,
         )

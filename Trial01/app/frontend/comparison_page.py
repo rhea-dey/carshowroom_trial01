@@ -36,15 +36,17 @@ class ComparisonPage(tk.Frame):
             navigation,
             text="‹   BACK TO COLLECTION",
             font=("Arial", 9, "bold"),
-            fg=MUTED,
-            bg=BACKGROUND,
-            activebackground=BACKGROUND,
-            activeforeground=INK,
-            relief="flat",
-            bd=0,
+            fg=ACCENT,
+            bg=CARD,
+            activebackground=SOFT,
+            activeforeground=ACCENT,
+            relief="solid",
+            bd=1,
+            padx=12,
+            pady=6,
             cursor="hand2",
             command=on_back,
-        ).pack(side="left")
+        ).pack(side="right")
 
         heading = tk.Frame(self, bg=BACKGROUND)
         heading.pack(fill="x", padx=28, pady=(14, 16))

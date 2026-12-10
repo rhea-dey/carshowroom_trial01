@@ -28,6 +28,7 @@ def test_cardetail_function():
     assert "details" not in payload
     assert "model" in payload
     assert "engine" in payload
+    assert payload["description"]
 
 
 def test_booking_function():
