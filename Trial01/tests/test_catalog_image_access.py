@@ -2,7 +2,7 @@ from io import BytesIO
 
 from PIL import Image
 
-from Trial01.app.frontend import catalog_assets
+from Trial01.app.frontend.assets import catalog_assets
 
 
 def test_default_car_colours_match_each_car():
