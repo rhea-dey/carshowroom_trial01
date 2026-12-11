@@ -34,8 +34,8 @@ class ComparisonPage(tk.Frame):
         navigation.pack(fill="x", padx=28, pady=(14, 4))
         tk.Button(
             navigation,
-            text="‹   BACK TO COLLECTION",
-            font=("Arial", 9, "bold"),
+            text="<   BACK TO COLLECTION",
+            font=("Arial", 10, "bold"),
             fg=ACCENT,
             bg=CARD,
             activebackground=SOFT,

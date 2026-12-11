@@ -49,7 +49,7 @@ class CarDetailsPage(tk.Frame):
         navigation.pack(fill="x", padx=28, pady=(14, 4))
         tk.Button(
             navigation,
-            text="‹   BACK TO COLLECTION",
+            text="<   BACK TO COLLECTION",
             font=("Arial", 10, "bold"),
             fg=ACCENT,
             bg=CARD,
@@ -62,18 +62,11 @@ class CarDetailsPage(tk.Frame):
             cursor="hand2",
             command=self.on_back,
         ).pack(side="right")
-        tk.Label(
-            navigation,
-            text=str(self.car.get("carId", "")).upper(),
-            font=("Arial", 9, "bold"),
-            fg=MUTED,
-            bg=BACKGROUND,
-        ).pack(side="left")
 
         content = tk.Frame(self, bg=BACKGROUND)
         content.pack(fill="both", expand=True, padx=28, pady=(8, 24))
-        content.grid_columnconfigure(0, weight=7, uniform="details")
-        content.grid_columnconfigure(1, weight=3, minsize=300, uniform="details")
+        content.grid_columnconfigure(0, weight=78)
+        content.grid_columnconfigure(1, weight=22, minsize=240)
         content.grid_rowconfigure(0, weight=1)
 
         showcase = tk.Frame(content, bg=BACKGROUND)
@@ -86,18 +79,18 @@ class CarDetailsPage(tk.Frame):
         title.grid_columnconfigure(0, weight=1)
         tk.Label(
             title,
-            text=str(self.car.get("category", "THE COLLECTION")).upper(),
-            font=("Arial", 9, "bold"),
-            fg=ACCENT,
-            bg=BACKGROUND,
-        ).grid(row=0, column=0, sticky="w", pady=(0, 4))
-        tk.Label(
-            title,
-            text=str(self.car.get("model", "Car")),
+            text=str(self.car.get("model", "<Car Model>")),
             font=("Georgia", 27, "bold"),
             fg=INK,
             bg=BACKGROUND,
-        ).grid(row=1, column=0, sticky="w")
+        ).grid(row=0, column=0, sticky="w")
+        tk.Label(
+            title,
+            text=str(self.car.get("category", "<Car Category>")).upper(),
+            font=("Arial", 9, "bold"),
+            fg=ACCENT,
+            bg=BACKGROUND,
+        ).grid(row=1, column=0, sticky="w", pady=(0, 4))
         tk.Label(
             title,
             text=str(self.car.get("displayPrice", format_price(self.car.get("price", "")))),
@@ -169,8 +162,9 @@ class CarDetailsPage(tk.Frame):
             selected_value=self.selected_tyre_size,
         )
 
-        specs = tk.Frame(content, bg=CARD, padx=22, pady=22)
+        specs = tk.Frame(content, bg=CARD, padx=18, pady=18)
         specs.grid(row=0, column=1, sticky="nsew")
+        specs.grid_columnconfigure(0, weight=1)
         specs.grid_rowconfigure(6, weight=1)
         self._render_specs(specs)
         actions = tk.Frame(specs, bg=CARD)
@@ -186,6 +180,8 @@ class CarDetailsPage(tk.Frame):
             activeforeground="white",
             relief="flat",
             bd=0,
+            anchor="center",
+            justify="center",
             cursor="hand2",
             pady=12,
             command=lambda: self.on_book(self._current_configuration()),
@@ -200,6 +196,8 @@ class CarDetailsPage(tk.Frame):
             activeforeground=ACCENT,
             relief="flat",
             bd=0,
+            anchor="center",
+            justify="center",
             cursor="hand2",
             pady=10,
             command=lambda: self.on_add_selection(self._current_configuration()),
@@ -314,7 +312,7 @@ class CarDetailsPage(tk.Frame):
         tk.Label(
             parent,
             text="VEHICLE OVERVIEW",
-            font=("Arial", 10, "bold"),
+            font=("Arial", 12, "bold"),
             fg=ACCENT,
             bg=CARD,
         ).grid(row=0, column=0, sticky="w")
@@ -324,7 +322,7 @@ class CarDetailsPage(tk.Frame):
             font=("Arial", 10),
             fg=INK,
             bg=CARD,
-            wraplength=280,
+            wraplength=220,
             justify="left",
             anchor="w",
         ).grid(row=1, column=0, sticky="w", pady=(5, 18))
@@ -352,7 +350,7 @@ class CarDetailsPage(tk.Frame):
                 font=("Arial", 10),
                 fg=INK,
                 bg=CARD,
-                wraplength=280,
+                wraplength=220,
                 justify="left",
                 anchor="w",
             ).grid(row=1, column=0, sticky="w", pady=(3, 0))
@@ -377,7 +375,7 @@ class CarDetailsPage(tk.Frame):
                 font=("Arial", 9),
                 fg=INK,
                 bg=CARD,
-                wraplength=280,
+                wraplength=220,
                 justify="left",
             ).pack(anchor="w")
 

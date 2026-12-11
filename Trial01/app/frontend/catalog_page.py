@@ -53,7 +53,7 @@ class CatalogPage(tk.Frame):
         ).grid(row=0, column=0, sticky="w")
         tk.Label(
             heading,
-            text="Find your next drive.",
+            text="Find your next drive",
             font=("Georgia", 27, "bold"),
             fg=INK,
             bg=BACKGROUND,

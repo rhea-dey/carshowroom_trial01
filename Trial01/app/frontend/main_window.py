@@ -62,7 +62,7 @@ class MainWindow:
         header = tk.Frame(self.window, bg=INK, height=58)
         header.pack(fill="x")
         header.pack_propagate(False)
-        tk.Label(header, text="RheaLaysa", bg=INK, fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
+        tk.Label(header, text="RheaLasya", bg=INK, fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
         tk.Button(header, text="Help", font=("Arial", 11, "bold"), fg="white", bg=ACCENT, activebackground="#285d68", activeforeground="white", relief="flat", padx=18, command=self._show_help,).pack(side="right", padx=8, pady=7)
         self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 11, "bold"), fg="white", bg=ACCENT, activebackground="#285d68", activeforeground="white", relief="flat", padx=18, command=self._show_customer_info)
         self.customer_info_button.pack(side="right", padx=8, pady=7)
