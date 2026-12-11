@@ -555,7 +555,12 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
 
 def test_back_to_comparison_requires_multiple_selections(monkeypatch):
     main = main_window.MainWindow.__new__(main_window.MainWindow)
-    main.current_customer_info = {"id": 42}
+    main.current_customer_info = {
+        "id": 42,
+        "first_name": "Alex",
+        "last_name": "Morgan",
+        "phone_number": "555-0101",
+    }
     main.workarea = object()
     main.selections = []
     main._display_page = lambda _page: None
@@ -585,6 +590,9 @@ def test_back_to_comparison_requires_multiple_selections(monkeypatch):
         main.selections = [selection] * selection_count
         main._create_booking(selection)
 
+        assert booking_page_arguments[-1]["customer_id"] == "42"
+        assert booking_page_arguments[-1]["customer_name"] == "Alex Morgan"
+        assert booking_page_arguments[-1]["customer_phone"] == "555-0101"
         assert booking_page_arguments[-1]["show_back_to_comparison"] is (
             selection_count > 1
         )

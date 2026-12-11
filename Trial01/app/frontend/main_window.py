@@ -176,6 +176,12 @@ class MainWindow:
                 result["bookingId"],
                 on_back_to_comparison=self._show_comparison,
                 on_back_to_catalog=self._show_catalog,
+                customer_id=str(customer_info_id),
+                customer_name=(
+                    f"{self.current_customer_info['first_name']} "
+                    f"{self.current_customer_info['last_name']}"
+                ).strip(),
+                customer_phone=str(self.current_customer_info["phone_number"]),
                 show_back_to_comparison=len(self.selections) > 1,
             )
         )
