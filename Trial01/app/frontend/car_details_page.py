@@ -4,14 +4,14 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from Trial01.app.frontend.assets.catalog_assets import (
+from app.frontend.assets.catalog_assets import (
     car_colours,
     colour_value,
     default_car_colour,
     format_price,
     load_car_image,
 )
-from Trial01.app.frontend.assets.theme import (
+from app.frontend.assets.theme import (
     ACCENT,
     BACKGROUND,
     CARD,

@@ -11,7 +11,7 @@ from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.comparison_page import ComparisonPage
 from app.frontend.booking_page import BookingPage
 from app.frontend.customer_info_dialog import CustomerInfoDialog
-from Trial01.app.frontend.assets.theme import ACCENT, INK
+from app.frontend.assets.theme import ACCENT, INK
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent.parent / "images" / "background.jpg"
 
