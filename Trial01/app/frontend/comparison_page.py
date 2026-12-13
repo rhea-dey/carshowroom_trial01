@@ -137,7 +137,7 @@ class ComparisonPage(tk.Frame):
                     anchor="w",
                 ).pack(fill="both", expand=True, anchor="w")
 
-        action_row = len(labels) + 1
+        action_row = len(COMPARISON_LABELS) + 1
         empty_label = tk.Frame(table, bg=COLORS["background"])
         empty_label.grid(row=action_row, column=0)
         for column, selection in enumerate(selections, start=1):
@@ -221,6 +221,7 @@ class ComparisonPage(tk.Frame):
         ).pack(anchor="w", pady=(3, 0))
 
     def _comparison_value(
+        self,
         label: str,
         selection: dict[str, Any],
         car: dict[str, Any],

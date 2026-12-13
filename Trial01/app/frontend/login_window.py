@@ -8,7 +8,7 @@ from app.backend.backend_service import backendservice
 from app.frontend.main_window import MainWindow
 from app.frontend.assets.theme import COLORS, FONTS, WINDOW_SIZES
 
-ICON_PATH = Path(__file__).resolve().parent / "app" / "frontend" / "assets" / "rl.ico"
+ICON_PATH = Path(__file__).resolve().parent / "assets" / "rl.ico"
 
 class LoginWindow:
     def __init__(self, root: tk.Tk) -> None:
@@ -85,7 +85,6 @@ class LoginWindow:
         ).pack(side="left", fill="x", expand=True, ipady=5, padx=(8, 0))
 
         self.username.focus_set()
-
 
     def _open_mainwindow(self) -> None:
         if not self.username.get().strip() or not self.password.get():

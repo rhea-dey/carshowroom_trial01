@@ -254,6 +254,7 @@ class CarDetailsPage(tk.Frame):
             swatches.append((option, swatch))
 
     def _select_option(
+        self,
         variable: tk.StringVar,
         value: str,
         on_change: Callable[[str], None] | None,

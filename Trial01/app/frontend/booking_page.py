@@ -171,6 +171,7 @@ class BookingPage(tk.Frame):
         ).pack(fill="x", padx=28, pady=(0, 12))
 
     def _navigation_button(
+        self,
         parent: tk.Frame,
         text: str,
         command: Callable[[], None],
@@ -192,6 +193,7 @@ class BookingPage(tk.Frame):
         )
 
     def _render_configuration_table(
+        self,
         parent: tk.Frame,
         selection: dict[str, Any],
         booking_id: str,
