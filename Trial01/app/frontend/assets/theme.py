@@ -1,0 +1,8 @@
+BACKGROUND = "#f3f5f7"
+CARD = "#ffffff"
+INK = "#17212b"
+MUTED = "#65717d"
+ACCENT = "#1f6b78"
+LINE = "#e3e8ec"
+SOFT = "#f6f8f9"
+IMAGE_BACKGROUND = "#e9eef1"

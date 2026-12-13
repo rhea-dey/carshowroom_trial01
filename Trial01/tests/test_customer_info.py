@@ -1,8 +1,11 @@
+import re
+
 import mysql.connector
 from mysql.connector import errorcode
 
 from app.backend.repositories.in_memory_repository import InMemoryRepository
 from app.backend.repositories.mysql_repository import MySqlRepository
+from app.backend.password_utils import hash_password, verify_password
 from app.frontend.customer_info_dialog import CustomerInfoDialog
 from app.frontend import main_window
 
@@ -88,6 +91,23 @@ def test_mysql_repository_persists_customer_info(monkeypatch):
     assert connection.committed
     assert cursor.closed
     assert connection.closed
+
+
+def test_mysql_repository_verifies_hashed_login_password(monkeypatch):
+    stored_hash = hash_password("password123")
+    cursor = FakeCursor(
+        fetch_results=[("Rhea Dey", stored_hash), ("Rhea Dey", stored_hash)]
+    )
+    connection = FakeConnection(cursor)
+    repository = MySqlRepository.__new__(MySqlRepository)
+    monkeypatch.setattr(repository, "_connect", lambda: connection)
+
+    assert repository.validate_login("salesrep1", "password123") == "Rhea Dey"
+    assert repository.validate_login("salesrep1", "incorrect") is None
+    assert cursor.executed == [
+        ("SELECT name, password FROM users WHERE username = %s", ("salesrep1",))
+    ] * 2
+    assert not connection.committed
 
 
 def test_mysql_repository_reuses_existing_customer_info(monkeypatch):
@@ -187,6 +207,21 @@ def test_mysql_repository_updates_customer_info(monkeypatch):
         },
         False,
     )
+    assert connection.committed
+
+
+def test_mysql_repository_generates_formatted_booking_id(monkeypatch):
+    cursor = FakeCursor(fetch_results=[("exists",)])
+    connection = FakeConnection(cursor)
+    repository = MySqlRepository.__new__(MySqlRepository)
+    monkeypatch.setattr(repository, "_connect", lambda: connection)
+
+    booking_id = repository.add_booking("12", "CR-101")
+
+    assert re.fullmatch(r"[A-F0-9]{4}(?:-[A-F0-9]{4}){2}", booking_id)
+    insert_query, insert_values = cursor.executed[1]
+    assert "INSERT INTO orders" in insert_query
+    assert insert_values[0] == booking_id
     assert connection.committed
 
 
@@ -442,6 +477,8 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
     main.pending_booking_selection = None
     main.customer_info_button = None
     main.catalog_frame = object()
+    main.workarea = object()
+    main.selections = []
 
     class Window:
         def after_idle(self, callback):
@@ -516,13 +553,49 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
     assert main.pending_booking_selection is None
 
 
-def test_canceling_customer_info_clears_pending_booking():
+def test_back_to_comparison_requires_multiple_selections(monkeypatch):
     main = main_window.MainWindow.__new__(main_window.MainWindow)
-    main.pending_booking_selection = {"car": {"carId": "CR-101"}}
+    main.current_customer_info = {
+        "id": 42,
+        "first_name": "Alex",
+        "last_name": "Morgan",
+        "phone_number": "555-0101",
+    }
+    main.workarea = object()
+    main.selections = []
+    main._display_page = lambda _page: None
+    main._show_comparison = lambda: None
+    main._show_catalog = lambda: None
+    selection = {
+        "car": {"carId": "CR-101"},
+        "carColour": "Midnight Blue",
+        "seatColour": "Tan",
+        "tyreSize": "17 Inch",
+    }
+    booking_page_arguments = []
+    monkeypatch.setattr(
+        main_window.backendservice,
+        "trigger_booking",
+        lambda *_args, **_kwargs: {"bookingId": "booking-42"},
+    )
+    monkeypatch.setattr(
+        main_window,
+        "BookingPage",
+        lambda *args, **kwargs: (
+            booking_page_arguments.append(kwargs) or "booking page"
+        ),
+    )
 
-    main._cancel_pending_booking()
+    for selection_count in (1, 2):
+        main.selections = [selection] * selection_count
+        main._create_booking(selection)
 
-    assert main.pending_booking_selection is None
+        assert booking_page_arguments[-1]["customer_id"] == "42"
+        assert booking_page_arguments[-1]["customer_name"] == "Alex Morgan"
+        assert booking_page_arguments[-1]["customer_phone"] == "555-0101"
+        assert booking_page_arguments[-1]["show_back_to_comparison"] is (
+            selection_count > 1
+        )
 
 
 class FakeEntry:

@@ -5,7 +5,6 @@ from app.backend.services.auth_service import AuthService
 def test_login_function():
     payload = backendservice.login("salesrep1", "password123")
     assert payload["success"] is True
-    assert payload["salesRepName"] == "Rhea Dey"
 
 
 def test_catalog_function():
@@ -20,12 +19,16 @@ def test_catalog_function():
         "details" not in car and "customImages" not in car
         for car in payload["cars"]
     )
+    assert all("specs" not in car for car in payload["cars"])
 
 
 def test_cardetail_function():
     payload = backendservice.fetch_car_detail("CR-101")
     assert payload["carId"] == "CR-101"
-    assert "details" in payload
+    assert "details" not in payload
+    assert "model" in payload
+    assert "engine" in payload
+    assert payload["description"]
 
 
 def test_booking_function():

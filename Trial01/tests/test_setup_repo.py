@@ -1,4 +1,5 @@
 from app.backend.repositories.setup_repo import setup_repo
+from app.backend.password_utils import verify_password
 
 
 class FakeCursor:
@@ -94,20 +95,18 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
     assert "id INT AUTO_INCREMENT PRIMARY KEY" in customer_info_definition
     assert "UNIQUE KEY uq_customer_info_record" in customer_info_definition
     assert "customizations TEXT NOT NULL" in setup_repo.TABLE_DEFINITIONS["orders"]
-    assert len(database_cursor.executemany_calls) == 7
+    assert len(database_cursor.executemany_calls) == 5
     assert "users" in database_cursor.executemany_calls[0][0]
     customer_info_insert, customer_info_rows = database_cursor.executemany_calls[1]
     assert "INSERT INTO customer_info" in customer_info_insert
     assert customer_info_rows == setup_repo.CUSTOMER_INFO
-    assert "carts" in database_cursor.executemany_calls[2][0]
-    assert "cart_items" in database_cursor.executemany_calls[3][0]
-    order_insert, order_rows = database_cursor.executemany_calls[4]
+    order_insert, order_rows = database_cursor.executemany_calls[2]
     assert "orders" in order_insert
     assert "customizations" in order_insert
     assert order_rows == setup_repo.ORDERS
     _assert_image_rows(
         database_cursor,
-        5,
+        3,
         "car_images",
         {
             "panther-gls-130.png",
@@ -120,7 +119,7 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
     )
     _assert_image_rows(
         database_cursor,
-        6,
+        4,
         "car_custom_images",
         {
             "panther-gls-130-custom.png",
@@ -144,12 +143,27 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
 
     assert setup_repo.setup_repository() is True
     assert "CREATE DATABASE" in server_cursor.executed[1][0]
-    assert len(database_cursor.executemany_calls[0][1]) == 6
-    assert len(database_cursor.executemany_calls[1][1]) == 2
+    assert len(database_cursor.executemany_calls) == 6
+    car_insert, car_rows = database_cursor.executemany_calls[0]
+    assert "description" in car_insert
+    assert car_insert.count("%s") == 11
+    assert len(car_rows) == 6
+    assert all(row[4] and len(row[4]) <= 255 for row in car_rows)
+    user_rows = database_cursor.executemany_calls[1][1]
+    assert len(user_rows) == 2
+    assert all(
+        verify_password(plain_text, stored_hash)
+        for plain_text, stored_hash in zip(
+            ("password123", "password456"),
+            (row[1] for row in user_rows),
+        )
+    )
+    assert all(row[1] not in ("password123", "password456") for row in user_rows)
     assert database_cursor.executemany_calls[2][1] == setup_repo.CUSTOMER_INFO
+    assert "orders" in database_cursor.executemany_calls[3][0]
     _assert_image_rows(
         database_cursor,
-        6,
+        4,
         "car_images",
         {
             "panther-gls-130.png",
@@ -162,7 +176,7 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
     )
     _assert_image_rows(
         database_cursor,
-        7,
+        5,
         "car_custom_images",
         {
             "panther-gls-130-custom.png",

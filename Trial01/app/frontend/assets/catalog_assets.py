@@ -2,11 +2,17 @@ from io import BytesIO
 import tkinter as tk
 from typing import Any
 
-from PIL import Image, ImageChops, ImageFilter, ImageOps, ImageTk
+from PIL import Image, ImageTk
 
 
-ACCENT = "#35b4ef"
-PANEL = "#fff2b8"
+DEFAULT_CAR_COLOURS = {
+    "CR-101": "Purple",
+    "CR-102": "Red",
+    "CR-103": "Black",
+    "CR-104": "Blue",
+    "CR-105": "White",
+    "CR-106": "Silver",
+}
 
 
 def car_colours(car: dict[str, Any]) -> list[str]:
@@ -18,6 +24,10 @@ def car_colours(car: dict[str, Any]) -> list[str]:
         "CR-105": ["Black", "Red", "White", "Blue", "Silver", "Pink"],
         "CR-106": ["Black", "Green", "Red", "Blue", "Silver", "Yellow"],
     }.get(str(car.get("carId", "")), ["Black", "Red", "Blue", "White", "Silver", "Yellow"])
+
+
+def default_car_colour(car: dict[str, Any]) -> str:
+    return DEFAULT_CAR_COLOURS.get(str(car.get("carId", "")), "Black")
 
 
 def colour_value(value: str) -> str:
@@ -91,40 +101,15 @@ def load_car_image(
         if colour in colours:
             index = colours.index(colour)
             width, height = image.size
-            content_height = int(height * 0.84)
             image = image.crop(
                 (
                     (index % 2) * width // 2,
-                    (index // 2) * content_height // 3,
+                    (index // 2) * height // 3,
                     (index % 2 + 1) * width // 2,
-                    (index // 2 + 1) * content_height // 3,
+                    (index // 2 + 1) * height // 3,
                 )
             )
-            image = trim_image_margins(image)
-    if colour and using_custom_image:
-        image = ImageOps.contain(image, size, method=Image.Resampling.LANCZOS)
-        image = image.filter(ImageFilter.UnsharpMask(radius=1.5, percent=125, threshold=3))
-    else:
-        image.thumbnail(size, Image.Resampling.LANCZOS)
+    image.thumbnail(size, Image.Resampling.LANCZOS)
     photo = ImageTk.PhotoImage(image, master=master)
     image_references.append(photo)
     return photo
-
-
-def trim_image_margins(image: Image.Image) -> Image.Image:
-    background = Image.new("RGB", image.size, "white")
-    difference = ImageChops.difference(image.convert("RGB"), background)
-    mask = difference.convert("L").point(lambda value: 255 if value > 10 else 0)
-    bounds = mask.getbbox()
-    if not bounds:
-        return image
-    left, top, right, bottom = bounds
-    padding = 8
-    return image.crop(
-        (
-            max(0, left - padding),
-            max(0, top - padding),
-            min(image.width, right + padding),
-            min(image.height, bottom + padding),
-        )
-    )
