@@ -225,6 +225,16 @@ class CarDetailsPage(tk.Frame):
             return
 
         swatches: list[tuple[str, tk.Button]] = []
+        swatch_row = tk.Frame(section, bg=COLORS["card"])
+        swatch_row.pack(anchor="w")
+        selected_label = tk.Label(
+            swatch_row.master,
+            text=variable.get(),
+            font=FONTS["text_small"],
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
+        )
+        selected_label.pack(anchor="w", pady=(4, 0))
 
         def select_colour(value: str) -> None:
             self._select_option(variable, value, on_change)
@@ -233,10 +243,11 @@ class CarDetailsPage(tk.Frame):
                     relief="sunken" if swatch_value == value else "flat",
                     bd=2 if swatch_value == value else 0,
                 )
+            selected_label.configure(text=value)
 
         for option in options:
             swatch = tk.Button(
-                section,
+                swatch_row,
                 text="",
                 width=2,
                 height=1,
