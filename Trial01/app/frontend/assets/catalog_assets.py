@@ -4,7 +4,6 @@ from typing import Any
 
 from PIL import Image, ImageTk
 
-
 DEFAULT_CAR_COLOURS = {
     "CR-101": "Purple",
     "CR-102": "Red",
@@ -14,6 +13,24 @@ DEFAULT_CAR_COLOURS = {
     "CR-106": "Silver",
 }
 
+CAR_COLOUR_SWATCHES = {
+    "Black": "#111111",
+    "Red": "#ff2633",
+    "Blue": "#2110b5",
+    "White": "#f4f4f4",
+    "Silver": "#c9c9c9",
+    "Yellow": "#ffd957",
+    "Tan": "#b8733f",
+    "Purple": "#3c267d",
+    "Green": "#16b95b",
+    "Pink": "#d61d8d",
+    "Cyan": "#32c8bd",
+    "Turquoise": "#36c8ba",
+    "Orange": "#f59b54",
+    "Brown": "#a54f2c",
+    "Burgundy": "#7d111d",
+}
+CAR_COLOUR_FALLBACK = "#dddddd"
 
 def car_colours(car: dict[str, Any]) -> list[str]:
     return {
@@ -31,23 +48,7 @@ def default_car_colour(car: dict[str, Any]) -> str:
 
 
 def colour_value(value: str) -> str:
-    return {
-        "Black": "#111111",
-        "Red": "#ff2633",
-        "Blue": "#2110b5",
-        "White": "#f4f4f4",
-        "Silver": "#c9c9c9",
-        "Yellow": "#ffd957",
-        "Tan": "#b8733f",
-        "Purple": "#3c267d",
-        "Green": "#16b95b",
-        "Pink": "#d61d8d",
-        "Cyan": "#32c8bd",
-        "Turquoise": "#36c8ba",
-        "Orange": "#f59b54",
-        "Brown": "#a54f2c",
-        "Burgundy": "#7d111d",
-    }.get(value, "#dddddd")
+    return CAR_COLOUR_SWATCHES.get(value, CAR_COLOUR_FALLBACK)
 
 
 def format_price(price: object) -> str:

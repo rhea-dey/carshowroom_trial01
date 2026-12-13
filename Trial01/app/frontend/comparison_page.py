@@ -4,16 +4,7 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.frontend.assets.catalog_assets import format_price, load_car_image
-from app.frontend.assets.theme import (
-    ACCENT,
-    BACKGROUND,
-    CARD,
-    IMAGE_BACKGROUND,
-    INK,
-    LINE,
-    MUTED,
-    SOFT,
-)
+from app.frontend.assets.theme import COLORS, FONTS
 
 
 class ComparisonPage(tk.Frame):
@@ -27,19 +18,19 @@ class ComparisonPage(tk.Frame):
         on_book: Callable[[dict[str, Any]], None],
         on_remove: Callable[[dict[str, Any]], None],
     ):
-        super().__init__(parent, bg=BACKGROUND)
+        super().__init__(parent, bg=COLORS["background"])
         self.image_references: list[ImageTk.PhotoImage] = []
 
-        navigation = tk.Frame(self, bg=BACKGROUND)
+        navigation = tk.Frame(self, bg=COLORS["background"])
         navigation.pack(fill="x", padx=28, pady=(14, 4))
         tk.Button(
             navigation,
             text="<   BACK TO COLLECTION",
-            font=("Arial", 10, "bold"),
-            fg=ACCENT,
-            bg=CARD,
-            activebackground=SOFT,
-            activeforeground=ACCENT,
+            font=FONTS["text_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["card"],
+            activebackground=COLORS["soft_active_background"],
+            activeforeground=COLORS["accent"],
             relief="solid",
             bd=1,
             padx=12,
@@ -48,54 +39,54 @@ class ComparisonPage(tk.Frame):
             command=on_back,
         ).pack(side="right")
 
-        heading = tk.Frame(self, bg=BACKGROUND)
+        heading = tk.Frame(self, bg=COLORS["background"])
         heading.pack(fill="x", padx=28, pady=(14, 16))
         tk.Label(
             heading,
             text="SIDE BY SIDE",
-            font=("Arial", 9, "bold"),
-            fg=ACCENT,
-            bg=BACKGROUND,
+            font=FONTS["text_small_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["background"],
         ).pack(anchor="w", pady=(0, 4))
         tk.Label(
             heading,
             text="Compare your shortlist.",
-            font=("Georgia", 27, "bold"),
-            fg=INK,
-            bg=BACKGROUND,
+            font=FONTS["page_title"],
+            fg=COLORS["ink"],
+            bg=COLORS["background"],
         ).pack(anchor="w")
         tk.Label(
             heading,
             text=f"Review up to three vehicles and their selected configurations  ·  {len(selections)}/3 selected",
-            font=("Arial", 10),
-            fg=MUTED,
-            bg=BACKGROUND,
+            font=FONTS["text"],
+            fg=COLORS["muted"],
+            bg=COLORS["background"],
         ).pack(anchor="w", pady=(4, 0))
 
         if not selections:
-            empty_state = tk.Frame(self, bg=CARD, padx=30, pady=28)
+            empty_state = tk.Frame(self, bg=COLORS["card"], padx=30, pady=28)
             empty_state.pack(fill="x", padx=28, pady=(0, 24))
             tk.Label(
                 empty_state,
                 text="Your comparison is empty.",
-                font=("Georgia", 18, "bold"),
-                fg=INK,
-                bg=CARD,
+                font=FONTS["section_title"],
+                fg=COLORS["ink"],
+                bg=COLORS["card"],
             ).pack(anchor="w")
             tk.Label(
                 empty_state,
                 text="Return to the collection and add vehicles to compare their details.",
-                font=("Arial", 10),
-                fg=MUTED,
-                bg=CARD,
+                font=FONTS["text"],
+                fg=COLORS["muted"],
+                bg=COLORS["card"],
             ).pack(anchor="w", pady=(6, 0))
             return
 
-        table_frame = tk.Frame(self, bg=BACKGROUND)
+        table_frame = tk.Frame(self, bg=COLORS["background"])
         table_frame.pack(fill="both", expand=True, padx=28, pady=(0, 22))
-        canvas = tk.Canvas(table_frame, bg=BACKGROUND, highlightthickness=0)
+        canvas = tk.Canvas(table_frame, bg=COLORS["background"], highlightthickness=0)
         scrollbar = tk.Scrollbar(table_frame, orient="vertical", command=canvas.yview)
-        table = tk.Frame(canvas, bg=BACKGROUND)
+        table = tk.Frame(canvas, bg=COLORS["background"])
         window_id = canvas.create_window((0, 0), window=table, anchor="nw")
         canvas.configure(yscrollcommand=scrollbar.set)
         canvas.pack(side="left", fill="both", expand=True)
@@ -129,21 +120,21 @@ class ComparisonPage(tk.Frame):
             self._render_car_header(table, column, selection)
 
         for row_index, label in enumerate(labels, start=1):
-            label_cell = tk.Frame(table, bg=SOFT, padx=12, pady=12)
+            label_cell = tk.Frame(table, bg=COLORS["soft"], padx=12, pady=12)
             label_cell.grid(row=row_index, column=0, sticky="nsew", padx=(0, 1), pady=(0, 1))
             tk.Label(
                 label_cell,
                 text=label,
-                font=("Arial", 8, "bold"),
-                fg=MUTED,
-                bg=SOFT,
+                font=FONTS["label_small"],
+                fg=COLORS["muted"],
+                bg=COLORS["soft"],
                 anchor="w",
             ).pack(fill="both", expand=True, anchor="w")
 
             for column, selection in enumerate(selections, start=1):
                 car = selection["car"]
                 value = self._comparison_value(label, selection, car)
-                cell = tk.Frame(table, bg=CARD, padx=12, pady=12)
+                cell = tk.Frame(table, bg=COLORS["card"], padx=12, pady=12)
                 cell.grid(
                     row=row_index,
                     column=column,
@@ -154,29 +145,29 @@ class ComparisonPage(tk.Frame):
                 tk.Label(
                     cell,
                     text=value,
-                    font=("Arial", 9, "bold" if label == "PRICE" else "normal"),
-                    fg=INK,
-                    bg=CARD,
+                    font=FONTS["text_small_bold"] if label == "PRICE" else FONTS["text_small"],
+                    fg=COLORS["ink"],
+                    bg=COLORS["card"],
                     wraplength=240,
                     justify="left",
                     anchor="w",
                 ).pack(fill="both", expand=True, anchor="w")
 
         action_row = len(labels) + 1
-        empty_label = tk.Frame(table, bg=BACKGROUND)
+        empty_label = tk.Frame(table, bg=COLORS["background"])
         empty_label.grid(row=action_row, column=0)
         for column, selection in enumerate(selections, start=1):
-            actions = tk.Frame(table, bg=BACKGROUND, pady=10)
+            actions = tk.Frame(table, bg=COLORS["background"], pady=10)
             actions.grid(row=action_row, column=column, sticky="ew", padx=(0, 12))
             actions.grid_columnconfigure(0, weight=1)
             tk.Button(
                 actions,
                 text="RESERVE VEHICLE",
-                font=("Arial", 9, "bold"),
-                fg="white",
-                bg=INK,
-                activebackground="#263746",
-                activeforeground="white",
+                font=FONTS["text_small_bold"],
+                fg=COLORS["white"],
+                bg=COLORS["ink"],
+                activebackground=COLORS["button_active_background"],
+                activeforeground=COLORS["white"],
                 relief="flat",
                 bd=0,
                 cursor="hand2",
@@ -186,11 +177,11 @@ class ComparisonPage(tk.Frame):
             tk.Button(
                 actions,
                 text="REMOVE",
-                font=("Arial", 8, "bold"),
-                fg=MUTED,
-                bg=BACKGROUND,
-                activebackground=BACKGROUND,
-                activeforeground=INK,
+                font=FONTS["label_small"],
+                fg=COLORS["muted"],
+                bg=COLORS["background"],
+                activebackground=COLORS["background"],
+                activeforeground=COLORS["ink"],
                 relief="flat",
                 bd=0,
                 cursor="hand2",
@@ -205,7 +196,7 @@ class ComparisonPage(tk.Frame):
         selection: dict[str, Any],
     ) -> None:
         car = selection["car"]
-        header = tk.Frame(table, bg=CARD, padx=12, pady=12)
+        header = tk.Frame(table, bg=COLORS["card"], padx=12, pady=12)
         header.grid(row=0, column=column, sticky="nsew", padx=(0, 1), pady=(0, 1))
         header.grid_columnconfigure(0, weight=1)
         photo = load_car_image(
@@ -216,33 +207,33 @@ class ComparisonPage(tk.Frame):
             colour=selection.get("carColour"),
         )
         if photo is not None:
-            image = tk.Label(header, image=photo, bg=IMAGE_BACKGROUND)
+            image = tk.Label(header, image=photo, bg=COLORS["image_background"])
             image.image = photo
             image.pack(fill="x", pady=(0, 8))
         else:
             tk.Label(
                 header,
                 text="IMAGE UNAVAILABLE",
-                font=("Arial", 8, "bold"),
-                fg=MUTED,
-                bg=IMAGE_BACKGROUND,
+                font=FONTS["label_small"],
+                fg=COLORS["muted"],
+                bg=COLORS["image_background"],
                 height=5,
             ).pack(fill="x", pady=(0, 8))
         tk.Label(
             header,
             text=str(car.get("model", "Car")),
-            font=("Georgia", 13, "bold"),
-            fg=INK,
-            bg=CARD,
+            font=FONTS["comparison_title"],
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
             wraplength=230,
             justify="left",
         ).pack(anchor="w")
         tk.Label(
             header,
             text=str(car.get("displayPrice", format_price(car.get("price", "")))),
-            font=("Arial", 10, "bold"),
-            fg=ACCENT,
-            bg=CARD,
+            font=FONTS["text_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["card"],
         ).pack(anchor="w", pady=(3, 0))
 
     @staticmethod

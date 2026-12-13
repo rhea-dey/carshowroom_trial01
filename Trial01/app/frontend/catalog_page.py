@@ -9,16 +9,7 @@ from app.frontend.assets.catalog_assets import (
     format_price,
     load_car_image,
 )
-from app.frontend.assets.theme import (
-    ACCENT,
-    BACKGROUND,
-    CARD,
-    IMAGE_BACKGROUND,
-    INK,
-    LINE,
-    MUTED,
-    SOFT,
-)
+from app.frontend.assets.theme import COLORS, FONTS
 
 class CatalogPage(tk.Frame):
     """Searchable catalog page with car cards."""
@@ -32,7 +23,7 @@ class CatalogPage(tk.Frame):
         on_remove_selection: Callable[[dict[str, Any]], None],
         on_compare_selections: Callable[[], None],
     ):
-        super().__init__(parent, bg=BACKGROUND)
+        super().__init__(parent, bg=COLORS["background"])
         self.image_references: list[ImageTk.PhotoImage] = []
         self.selection_image_references: list[ImageTk.PhotoImage] = []
 
@@ -42,40 +33,40 @@ class CatalogPage(tk.Frame):
         self.on_remove_selection = on_remove_selection
         self.on_compare_selections = on_compare_selections
 
-        view = tk.Frame(self, bg=BACKGROUND)
+        view = tk.Frame(self, bg=COLORS["background"])
         view.pack(fill="both", expand=True)
 
-        heading = tk.Frame(view, bg=BACKGROUND)
+        heading = tk.Frame(view, bg=COLORS["background"])
         heading.pack(fill="x", padx=28, pady=(22, 14))
         heading.grid_columnconfigure(0, weight=1)
         tk.Label(
             heading,
             text="THE COLLECTION",
-            font=("Arial", 11, "bold"),
-            fg=ACCENT,
-            bg=BACKGROUND,
+            font=FONTS["text_medium_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["background"],
         ).grid(row=0, column=0, sticky="w")
         tk.Label(
             heading,
             text="Find your next drive",
-            font=("Georgia", 27, "bold"),
-            fg=INK,
-            bg=BACKGROUND,
+            font=FONTS["page_title"],
+            fg=COLORS["ink"],
+            bg=COLORS["background"],
         ).grid(row=1, column=0, sticky="w", pady=(3, 0))
 
-        self.search_frame = tk.Frame(heading, bg=CARD, padx=8, pady=6)
+        self.search_frame = tk.Frame(heading, bg=COLORS["card"], padx=8, pady=6)
         self.search_frame.grid(row=0, column=1, rowspan=2, sticky="e")
         self.search_var = tk.StringVar()
         self.search_entry = tk.Entry(
             self.search_frame,
             textvariable=self.search_var,
-            font=("Arial", 11),
+            font=FONTS["text_medium"],
             relief="flat",
             bd=0,
-            fg=INK,
+            fg=COLORS["ink"],
             highlightthickness=1,
-            highlightbackground=LINE,
-            highlightcolor=ACCENT,
+            highlightbackground=COLORS["line"],
+            highlightcolor=COLORS["accent"],
             width=28,
         )
         self.search_entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
@@ -83,11 +74,11 @@ class CatalogPage(tk.Frame):
         tk.Button(
             self.search_frame,
             text="SEARCH",
-            font=("Arial", 9, "bold"),
-            fg="white",
-            bg=INK,
-            activebackground="#263746",
-            activeforeground="white",
+            font=FONTS["text_small_bold"],
+            fg=COLORS["white"],
+            bg=COLORS["ink"],
+            activebackground=COLORS["button_active_background"],
+            activeforeground=COLORS["white"],
             relief="flat",
             bd=0,
             cursor="hand2",
@@ -95,11 +86,11 @@ class CatalogPage(tk.Frame):
             command=self._filter_catalog,
         ).pack(side="left", ipady=8)
 
-        self.canvas_frame = tk.Frame(view, bg=BACKGROUND)
+        self.canvas_frame = tk.Frame(view, bg=COLORS["background"])
         self.canvas_frame.pack(fill="both", expand=True, padx=28, pady=(0, 12))
-        canvas = tk.Canvas(self.canvas_frame, bg=BACKGROUND, highlightthickness=0)
+        canvas = tk.Canvas(self.canvas_frame, bg=COLORS["background"], highlightthickness=0)
         scrollbar = tk.Scrollbar(self.canvas_frame, orient="vertical", command=canvas.yview)
-        self.cards_frame = tk.Frame(canvas, bg=BACKGROUND)
+        self.cards_frame = tk.Frame(canvas, bg=COLORS["background"])
         window_id = canvas.create_window((0, 0), window=self.cards_frame, anchor="nw")
         canvas.configure(yscrollcommand=scrollbar.set)
         canvas.pack(side="left", fill="both", expand=True)
@@ -115,17 +106,17 @@ class CatalogPage(tk.Frame):
         canvas.bind("<MouseWheel>", self._scroll_catalog)
         self.cards_frame.bind("<MouseWheel>", self._scroll_catalog)
 
-        self.compare_frame = tk.Frame(view, bg=SOFT, padx=14, pady=8)
-        self.selection_icons_frame = tk.Frame(self.compare_frame, bg=SOFT)
+        self.compare_frame = tk.Frame(view, bg=COLORS["soft"], padx=14, pady=8)
+        self.selection_icons_frame = tk.Frame(self.compare_frame, bg=COLORS["soft"])
         self.selection_icons_frame.pack(fill="x", expand=True, pady=2)
         self.selection_button = tk.Button(
             self.selection_icons_frame,
             text="COMPARE SELECTION (0/3)",
-            font=("Arial", 9, "bold"),
-            fg="white",
-            bg=INK,
-            activebackground="#263746",
-            activeforeground="white",
+            font=FONTS["text_small_bold"],
+            fg=COLORS["white"],
+            bg=COLORS["ink"],
+            activebackground=COLORS["button_active_background"],
+            activeforeground=COLORS["white"],
             relief="flat",
             bd=0,
             cursor="hand2",
@@ -161,10 +152,10 @@ class CatalogPage(tk.Frame):
     def _create_card(self, car: dict[str, Any], row: int, column: int) -> None:
         card = tk.Frame(
             self.cards_frame,
-            bg=CARD,
+            bg=COLORS["card"],
             bd=0,
             highlightthickness=1,
-            highlightbackground=LINE,
+            highlightbackground=COLORS["line"],
             cursor="hand2",
         )
         card.grid(
@@ -176,7 +167,7 @@ class CatalogPage(tk.Frame):
         )
         card.configure(width=310, height=350)
 
-        image_box = tk.Frame(card, bg=IMAGE_BACKGROUND, width=300, height=190)
+        image_box = tk.Frame(card, bg=COLORS["image_background"], width=300, height=190)
         image_box.pack(fill="x", padx=10, pady=(10, 8))
         image_box.pack_propagate(False)
         photo = load_car_image(car, size=(300, 190), master=self.winfo_toplevel(), image_references=self.image_references)
@@ -184,8 +175,8 @@ class CatalogPage(tk.Frame):
             image_label = tk.Button(
                 image_box,
                 image=photo,
-                bg=IMAGE_BACKGROUND,
-                activebackground=IMAGE_BACKGROUND,
+                bg=COLORS["image_background"],
+                activebackground=COLORS["image_background"],
                 relief="flat",
                 bd=0,
                 cursor="hand2",
@@ -197,25 +188,25 @@ class CatalogPage(tk.Frame):
             card,
             text=car.get("model", "Unknown model"),
             anchor="w",
-            bg=CARD,
-            fg=INK,
-            font=("Georgia", 15, "bold"),
+            bg=COLORS["card"],
+            fg=COLORS["ink"],
+            font=FONTS["card_title"],
         ).pack(fill="x", padx=14, pady=(4, 3))
         tk.Label(
             card,
             text=car.get("displayPrice", format_price(car.get("price", ""))),
             anchor="w",
-            bg=CARD,
-            fg=INK,
-            font=("Arial", 12, "bold"),
+            bg=COLORS["card"],
+            fg=COLORS["ink"],
+            font=FONTS["text_large_bold"],
         ).pack(fill="x", padx=14, pady=3)
         tk.Label(
             card,
             text=str(car.get("category", "Car")).upper(),
             anchor="w",
-            bg=CARD,
-            fg=MUTED,
-            font=("Arial", 8, "bold"),
+            bg=COLORS["card"],
+            fg=COLORS["muted"],
+            font=FONTS["label_small"],
         ).pack(fill="x", padx=14, pady=(2, 12))
 
         self._bind_click(card, lambda selected=car: self.on_car_selected(selected))
@@ -224,10 +215,10 @@ class CatalogPage(tk.Frame):
         selection_checkbox = tk.Checkbutton(
             card,
             variable=selection_var,
-            bg=CARD,
-            activebackground=CARD,
-            selectcolor=CARD,
-            fg=INK,
+            bg=COLORS["card"],
+            activebackground=COLORS["card"],
+            selectcolor=COLORS["card"],
+            fg=COLORS["ink"],
             command=lambda: self._toggle_selection(car, selection_var),
         )
         selection_checkbox.place(relx=1.0, x=-12, y=12, anchor="ne")
@@ -295,14 +286,14 @@ class CatalogPage(tk.Frame):
 
         for selection in self.selections:
             car = selection["car"]
-            icon = tk.Frame(self.selection_icons_frame, bg=SOFT)
+            icon = tk.Frame(self.selection_icons_frame, bg=COLORS["soft"])
             icon.pack(side="left", padx=8)
             photo = load_car_image(car, size=(72, 48), master=self.winfo_toplevel(), image_references=self.selection_image_references,colour=selection.get("carColour"))
             if photo is not None:
-                image_label = tk.Label(icon, image=photo, bg=SOFT)
+                image_label = tk.Label(icon, image=photo, bg=COLORS["soft"])
                 image_label.image = photo
                 image_label.pack()
             else:
-                tk.Label(icon, text="CAR", width=9, height=2, bg=IMAGE_BACKGROUND, font=("Arial", 10, "bold")).pack()
-            tk.Label(icon, text=str(car.get("model", "Car")), bg=SOFT, fg=INK, font=("Arial", 9)).pack()
+                tk.Label(icon, text="CAR", width=9, height=2, bg=COLORS["image_background"], font=FONTS["text_bold"]).pack()
+            tk.Label(icon, text=str(car.get("model", "Car")), bg=COLORS["soft"], fg=COLORS["ink"], font=FONTS["text_small"]).pack()
         self.compare_frame.pack(fill="x", padx=28, pady=(0, 14))

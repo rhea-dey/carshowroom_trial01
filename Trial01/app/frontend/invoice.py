@@ -25,7 +25,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-from app.frontend.assets.theme import ACCENT, BACKGROUND, CARD, INK, LINE, MUTED
+from app.frontend.assets.theme import COLORS, FONTS, PDF_FONTS, PDF_FONT_SIZES
 
 
 def _invoice_price(selection: dict[str, Any]) -> Decimal:
@@ -82,28 +82,51 @@ def _write_invoice_pdf(
         ParagraphStyle(
             name="InvoiceTitle",
             parent=styles["Title"],
-            fontName="Helvetica-Bold",
-            fontSize=22,
-            textColor=colors.HexColor(INK),
+            fontName=PDF_FONTS["bold"],
+            fontSize=PDF_FONT_SIZES["title"],
+            textColor=colors.HexColor(COLORS["ink"]),
             alignment=TA_CENTER,
             spaceAfter=4,
         )
     )
     styles.add(
         ParagraphStyle(
-            name="InvoiceMuted",
+            name="InvoiceHeading",
+            parent=styles["Heading2"],
+            fontName=PDF_FONTS["bold"],
+            fontSize=PDF_FONT_SIZES["heading"],
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InvoiceBody",
             parent=styles["Normal"],
-            fontSize=9,
-            textColor=colors.HexColor("#65717d"),
+            fontName=PDF_FONTS["regular"],
+            fontSize=PDF_FONT_SIZES["body"],
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InvoiceBodyBold",
+            parent=styles["InvoiceBody"],
+            fontName=PDF_FONTS["bold"],
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InvoiceMuted",
+            parent=styles["InvoiceBody"],
+            fontSize=PDF_FONT_SIZES["note"],
+            textColor=colors.HexColor(COLORS["muted"]),
         )
     )
     styles.add(
         ParagraphStyle(
             name="InvoiceTotal",
             parent=styles["Heading2"],
-            fontSize=15,
+            fontSize=PDF_FONT_SIZES["total"],
             alignment=TA_RIGHT,
-            textColor=colors.HexColor("#228b22"),
+            textColor=colors.HexColor(COLORS["invoice_total"]),
             spaceBefore=12,
         )
     )
@@ -128,17 +151,20 @@ def _write_invoice_pdf(
     ]
     story = [
         Paragraph("RheaLaysa Cars", styles["InvoiceTitle"]),
-        Paragraph("INVOICE", styles["Heading2"]),
+        Paragraph("INVOICE", styles["InvoiceHeading"]),
         Spacer(1, 0.18 * inch),
         Table(
-            [[Paragraph(f"<b>{escape(str(value))}</b>" if index % 2 == 0 else escape(str(value)), styles["Normal"])
+            [[Paragraph(
+                escape(str(value)),
+                styles["InvoiceBodyBold"] if index % 2 == 0 else styles["InvoiceBody"],
+            )
               for index, value in enumerate(row)] for row in details],
             colWidths=[0.9 * inch, 2.2 * inch, 0.9 * inch, 2.3 * inch],
             style=TableStyle(
                 [
-                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f3f5f7")),
-                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(INK)),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(LINE)),
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(COLORS["background"])),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(COLORS["ink"])),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(COLORS["line"])),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                     ("LEFTPADDING", (0, 0), (-1, -1), 8),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 8),
@@ -148,16 +174,16 @@ def _write_invoice_pdf(
             ),
         ),
         Spacer(1, 0.3 * inch),
-        Paragraph("BILLING BREAKDOWN", styles["Heading2"]),
+        Paragraph("BILLING BREAKDOWN", styles["InvoiceHeading"]),
         Spacer(1, 0.1 * inch),
         Table(
-            [[Paragraph(escape(str(value)), styles["Normal"]) for value in row] for row in rows],
+            [[Paragraph(escape(str(value)), styles["InvoiceBody"]) for value in row] for row in rows],
             colWidths=[1.6 * inch, 3.6 * inch, 1.1 * inch],
             style=TableStyle(
                 [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INK)),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(LINE)),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(COLORS["ink"])),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(COLORS["white"])),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(COLORS["line"])),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                     ("ALIGN", (2, 1), (2, -1), "RIGHT"),
                     ("LEFTPADDING", (0, 0), (-1, -1), 8),
@@ -213,29 +239,29 @@ def display_invoice(
     bill_window = tk.Toplevel(parent)
     bill_window.title("RheaLaysa Cars | Invoice")
     bill_window.geometry("820x760")
-    bill_window.configure(bg=BACKGROUND)
+    bill_window.configure(bg=COLORS["background"])
     bill_window.resizable(False, False)
 
-    header = tk.Frame(bill_window, bg=INK, padx=30, pady=20)
+    header = tk.Frame(bill_window, bg=COLORS["ink"], padx=30, pady=20)
     header.pack(fill="x")
     tk.Label(
         header,
         text="RheaLaysa Cars",
-        font=("Georgia", 17, "bold"),
-        bg=INK,
-        fg="white",
+        font=FONTS["invoice_brand"],
+        bg=COLORS["ink"],
+        fg=COLORS["white"],
     ).pack(anchor="w")
     tk.Label(
         header,
         text="INVOICE",
-        font=("Arial", 10, "bold"),
-        bg=INK,
-        fg="#8bd9f5",
+        font=FONTS["text_bold"],
+        bg=COLORS["ink"],
+        fg=COLORS["invoice_header_text"],
     ).pack(anchor="w", pady=(5, 0))
 
-    content = tk.Frame(bill_window, bg=BACKGROUND, padx=28, pady=18)
+    content = tk.Frame(bill_window, bg=COLORS["background"], padx=28, pady=18)
     content.pack(fill="both", expand=True)
-    details = tk.Frame(content, bg=CARD, padx=18, pady=14)
+    details = tk.Frame(content, bg=COLORS["card"], padx=18, pady=14)
     details.pack(fill="x")
     car = selection["car"]
     detail_rows = (
@@ -246,42 +272,42 @@ def display_invoice(
         ("VEHICLE", f"{car.get('model', 'N/A')}  ·  {car.get('carId', 'N/A')}"),
     )
     for label, value in detail_rows:
-        row = tk.Frame(details, bg=CARD)
+        row = tk.Frame(details, bg=COLORS["card"])
         row.pack(fill="x", pady=4)
         tk.Label(
             row,
             text=label,
-            font=("Arial", 8, "bold"),
-            fg=MUTED,
-            bg=CARD,
+            font=FONTS["label_small"],
+            fg=COLORS["muted"],
+            bg=COLORS["card"],
             width=14,
             anchor="w",
         ).pack(side="left")
         tk.Label(
             row,
             text=value,
-            font=("Arial", 10, "bold" if label == "BOOKING ID" else "normal"),
-            fg=INK,
-            bg=CARD,
+            font=FONTS["text_bold"] if label == "BOOKING ID" else FONTS["text"],
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
             anchor="w",
         ).pack(side="left", fill="x", expand=True)
 
     tk.Label(
         content,
         text="BILLING BREAKDOWN",
-        font=("Arial", 10, "bold"),
-        fg=ACCENT,
-        bg=BACKGROUND,
+        font=FONTS["text_bold"],
+        fg=COLORS["accent"],
+        bg=COLORS["background"],
     ).pack(anchor="w", pady=(18, 8))
-    breakdown = tk.Frame(content, bg=CARD, padx=16, pady=8)
+    breakdown = tk.Frame(content, bg=COLORS["card"], padx=16, pady=8)
     breakdown.pack(fill="x")
 
     def bill_row(label: str, value: str, strong: bool = False) -> None:
-        row = tk.Frame(breakdown, bg=CARD)
+        row = tk.Frame(breakdown, bg=COLORS["card"])
         row.pack(fill="x", pady=7)
-        font = ("Arial", 10, "bold" if strong else "normal")
-        tk.Label(row, text=label, font=font, fg=INK, bg=CARD).pack(side="left")
-        tk.Label(row, text=value, font=font, fg=INK, bg=CARD).pack(side="right")
+        font = FONTS["text_bold"] if strong else FONTS["text"]
+        tk.Label(row, text=label, font=font, fg=COLORS["ink"], bg=COLORS["card"]).pack(side="left")
+        tk.Label(row, text=value, font=font, fg=COLORS["ink"], bg=COLORS["card"]).pack(side="right")
 
     bill_row("Base car price", f"₹{car_price:,.2f}")
     bill_row("Exterior colour", str(selection.get("carColour", "As selected")))
@@ -289,20 +315,20 @@ def display_invoice(
     bill_row("Wheels", str(selection.get("tyreSize", "As selected")))
     bill_row("Customisation charges", "Included")
     bill_row("Taxes", "Not configured")
-    tk.Frame(breakdown, bg=LINE, height=1).pack(fill="x", pady=(5, 8))
+    tk.Frame(breakdown, bg=COLORS["line"], height=1).pack(fill="x", pady=(5, 8))
     bill_row("FINAL TOTAL", f"₹{car_price:,.2f}", strong=True)
 
     tk.Label(
         content,
         text="Customisation charges are included in the displayed price. Tax calculation is not configured.",
-        font=("Arial", 9),
-        bg=BACKGROUND,
-        fg=MUTED,
+        font=FONTS["text_small"],
+        bg=COLORS["background"],
+        fg=COLORS["muted"],
         wraplength=740,
         justify="left",
     ).pack(anchor="w", pady=(12, 0))
 
-    footer = tk.Frame(bill_window, bg=BACKGROUND, padx=28)
+    footer = tk.Frame(bill_window, bg=COLORS["background"], padx=28)
     footer.pack(fill="x", pady=(0, 20))
 
     def email_invoice() -> None:
@@ -403,7 +429,7 @@ def display_invoice(
                 parent=bill_window,
             )
 
-    buttons = tk.Frame(footer, bg=BACKGROUND)
+    buttons = tk.Frame(footer, bg=COLORS["background"])
     buttons.pack(fill="x")
     for column in range(3):
         buttons.grid_columnconfigure(column, weight=1, uniform="invoice-actions")
@@ -417,11 +443,11 @@ def display_invoice(
         tk.Button(
             buttons,
             text=text,
-            font=("Arial", 9, "bold"),
-            fg="white",
-            bg=INK,
-            activebackground="#263746",
-            activeforeground="white",
+            font=FONTS["text_small_bold"],
+            fg=COLORS["white"],
+            bg=COLORS["ink"],
+            activebackground=COLORS["button_active_background"],
+            activeforeground=COLORS["white"],
             relief="flat",
             bd=0,
             anchor="center",

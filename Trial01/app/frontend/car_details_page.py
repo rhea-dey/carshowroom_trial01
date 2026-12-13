@@ -11,16 +11,7 @@ from app.frontend.assets.catalog_assets import (
     format_price,
     load_car_image,
 )
-from app.frontend.assets.theme import (
-    ACCENT,
-    BACKGROUND,
-    CARD,
-    IMAGE_BACKGROUND,
-    INK,
-    LINE,
-    MUTED,
-    SOFT,
-)
+from app.frontend.assets.theme import COLORS, FONTS
 
 
 class CarDetailsPage(tk.Frame):
@@ -34,7 +25,7 @@ class CarDetailsPage(tk.Frame):
         on_add_selection: Callable[[dict[str, Any]], None],
         on_book: Callable[[dict[str, Any]], None],
     ):
-        super().__init__(parent, bg=BACKGROUND)
+        super().__init__(parent, bg=COLORS["background"])
         car_detail = backendservice.fetch_car_detail(str(car.get("carId", "")))
         self.car = {**car, **car_detail}
         self.image_references: list[ImageTk.PhotoImage] = []
@@ -45,16 +36,16 @@ class CarDetailsPage(tk.Frame):
         self.on_add_selection = on_add_selection
         self.on_book = on_book
 
-        navigation = tk.Frame(self, bg=BACKGROUND)
+        navigation = tk.Frame(self, bg=COLORS["background"])
         navigation.pack(fill="x", padx=28, pady=(14, 4))
         tk.Button(
             navigation,
             text="<   BACK TO COLLECTION",
-            font=("Arial", 10, "bold"),
-            fg=ACCENT,
-            bg=CARD,
-            activebackground=SOFT,
-            activeforeground=ACCENT,
+            font=FONTS["text_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["card"],
+            activebackground=COLORS["soft_active_background"],
+            activeforeground=COLORS["accent"],
             relief="solid",
             bd=1,
             padx=12,
@@ -63,47 +54,47 @@ class CarDetailsPage(tk.Frame):
             command=self.on_back,
         ).pack(side="right")
 
-        content = tk.Frame(self, bg=BACKGROUND)
+        content = tk.Frame(self, bg=COLORS["background"])
         content.pack(fill="both", expand=True, padx=28, pady=(8, 24))
         content.grid_columnconfigure(0, weight=78)
         content.grid_columnconfigure(1, weight=22, minsize=240)
         content.grid_rowconfigure(0, weight=1)
 
-        showcase = tk.Frame(content, bg=BACKGROUND)
+        showcase = tk.Frame(content, bg=COLORS["background"])
         showcase.grid(row=0, column=0, sticky="nsew", padx=(0, 18))
         showcase.grid_rowconfigure(1, weight=1)
         showcase.grid_columnconfigure(0, weight=1)
 
-        title = tk.Frame(showcase, bg=BACKGROUND)
+        title = tk.Frame(showcase, bg=COLORS["background"])
         title.grid(row=0, column=0, sticky="ew", pady=(0, 12))
         title.grid_columnconfigure(0, weight=1)
         tk.Label(
             title,
             text=str(self.car.get("model", "<Car Model>")),
-            font=("Georgia", 27, "bold"),
-            fg=INK,
-            bg=BACKGROUND,
+            font=FONTS["page_title"],
+            fg=COLORS["ink"],
+            bg=COLORS["background"],
         ).grid(row=0, column=0, sticky="w")
         tk.Label(
             title,
             text=str(self.car.get("category", "<Car Category>")).upper(),
-            font=("Arial", 9, "bold"),
-            fg=ACCENT,
-            bg=BACKGROUND,
+            font=FONTS["text_small_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["background"],
         ).grid(row=1, column=0, sticky="w", pady=(0, 4))
         tk.Label(
             title,
             text=str(self.car.get("displayPrice", format_price(self.car.get("price", "")))),
-            font=("Arial", 17, "bold"),
-            fg=INK,
-            bg=BACKGROUND,
+            font=FONTS["price"],
+            fg=COLORS["ink"],
+            bg=COLORS["background"],
         ).grid(row=1, column=1, sticky="e", padx=(12, 0))
 
         self.detail_image_box = tk.Frame(
             showcase,
-            bg=IMAGE_BACKGROUND,
+            bg=COLORS["image_background"],
             highlightthickness=1,
-            highlightbackground=LINE,
+            highlightbackground=COLORS["line"],
         )
         self.detail_image_box.grid(row=1, column=0, sticky="nsew")
         photo = load_car_image(
@@ -119,12 +110,12 @@ class CarDetailsPage(tk.Frame):
             tk.Label(
                 self.detail_image_box,
                 text="IMAGE UNAVAILABLE",
-                font=("Arial", 10, "bold"),
-                fg=MUTED,
-                bg=IMAGE_BACKGROUND,
+                font=FONTS["text_bold"],
+                fg=COLORS["muted"],
+                bg=COLORS["image_background"],
             ).pack(expand=True)
 
-        customization = tk.Frame(showcase, bg=CARD, padx=20, pady=14)
+        customization = tk.Frame(showcase, bg=COLORS["card"], padx=20, pady=14)
         customization.grid(row=2, column=0, sticky="ew", pady=(14, 0))
         customization.grid_columnconfigure(0, weight=5)
         customization.grid_columnconfigure(1, weight=3)
@@ -132,9 +123,9 @@ class CarDetailsPage(tk.Frame):
         tk.Label(
             customization,
             text="PERSONALIZE YOUR VEHICLE",
-            font=("Arial", 10, "bold"),
-            fg=INK,
-            bg=CARD,
+            font=FONTS["text_bold"],
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
         ).grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 12))
         self._add_options(
             customization,
@@ -162,22 +153,22 @@ class CarDetailsPage(tk.Frame):
             selected_value=self.selected_tyre_size,
         )
 
-        specs = tk.Frame(content, bg=CARD, padx=18, pady=18)
+        specs = tk.Frame(content, bg=COLORS["card"], padx=18, pady=18)
         specs.grid(row=0, column=1, sticky="nsew")
         specs.grid_columnconfigure(0, weight=1)
         specs.grid_rowconfigure(6, weight=1)
         self._render_specs(specs)
-        actions = tk.Frame(specs, bg=CARD)
+        actions = tk.Frame(specs, bg=COLORS["card"])
         actions.grid(row=7, column=0, sticky="ew", pady=(18, 0))
         actions.grid_columnconfigure(0, weight=1)
         tk.Button(
             actions,
             text="RESERVE THIS VEHICLE",
-            font=("Arial", 10, "bold"),
-            fg="white",
-            bg=INK,
-            activebackground="#263746",
-            activeforeground="white",
+            font=FONTS["text_bold"],
+            fg=COLORS["white"],
+            bg=COLORS["ink"],
+            activebackground=COLORS["button_active_background"],
+            activeforeground=COLORS["white"],
             relief="flat",
             bd=0,
             anchor="center",
@@ -189,11 +180,11 @@ class CarDetailsPage(tk.Frame):
         tk.Button(
             actions,
             text="ADD TO COMPARISON",
-            font=("Arial", 9, "bold"),
-            fg=ACCENT,
-            bg=CARD,
-            activebackground="#f2f7f8",
-            activeforeground=ACCENT,
+            font=FONTS["text_small_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["card"],
+            activebackground=COLORS["soft_active_background"],
+            activeforeground=COLORS["accent"],
             relief="flat",
             bd=0,
             anchor="center",
@@ -213,14 +204,14 @@ class CarDetailsPage(tk.Frame):
         on_change: Callable[[str], None] | None = None,
         selected_value: str | None = None,
     ) -> None:
-        section = tk.Frame(parent, bg=CARD)
+        section = tk.Frame(parent, bg=COLORS["card"])
         section.grid(row=1, column=column, padx=(0, 12), sticky="nw")
         tk.Label(
             section,
             text=title,
-            font=("Arial", 8, "bold"),
-            fg=MUTED,
-            bg=CARD,
+            font=FONTS["label_small"],
+            fg=COLORS["muted"],
+            bg=COLORS["card"],
         ).pack(anchor="w", pady=(0, 6))
         variable = tk.StringVar(value=selected_value or options[0])
 
@@ -232,11 +223,11 @@ class CarDetailsPage(tk.Frame):
                     text=option,
                     variable=variable,
                     value=option,
-                    font=("Arial", 9),
-                    fg=INK,
-                    bg=CARD,
-                    activebackground=CARD,
-                    selectcolor=CARD,
+                    font=FONTS["text_small"],
+                    fg=COLORS["ink"],
+                    bg=COLORS["card"],
+                    activebackground=COLORS["card"],
+                    selectcolor=COLORS["card"],
                     command=lambda value=option: self._select_option(
                         variable, value, on_change
                     ),
@@ -264,7 +255,7 @@ class CarDetailsPage(tk.Frame):
                 relief="sunken" if option == variable.get() else "flat",
                 bd=2 if option == variable.get() else 0,
                 highlightthickness=1,
-                highlightbackground=LINE,
+                highlightbackground=COLORS["line"],
                 cursor="hand2",
                 command=lambda value=option: select_colour(value),
             )
@@ -312,16 +303,16 @@ class CarDetailsPage(tk.Frame):
         tk.Label(
             parent,
             text="VEHICLE OVERVIEW",
-            font=("Arial", 12, "bold"),
-            fg=ACCENT,
-            bg=CARD,
+            font=FONTS["text_large_bold"],
+            fg=COLORS["accent"],
+            bg=COLORS["card"],
         ).grid(row=0, column=0, sticky="w")
         tk.Label(
             parent,
             text=str(self.car.get("description") or "Description not available."),
-            font=("Arial", 10),
-            fg=INK,
-            bg=CARD,
+            font=FONTS["text"],
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
             wraplength=220,
             justify="left",
             anchor="w",
@@ -334,47 +325,47 @@ class CarDetailsPage(tk.Frame):
             ("DIMENSIONS", self.car.get("dimensions", "Not listed")),
         ]
         for index, (label, value) in enumerate(rows, start=2):
-            section = tk.Frame(parent, bg=CARD)
+            section = tk.Frame(parent, bg=COLORS["card"])
             section.grid(row=index, column=0, sticky="ew", pady=(0, 12))
             section.grid_columnconfigure(0, weight=1)
             tk.Label(
                 section,
                 text=label,
-                font=("Arial", 8, "bold"),
-                fg=MUTED,
-                bg=CARD,
+                font=FONTS["label_small"],
+                fg=COLORS["muted"],
+                bg=COLORS["card"],
             ).grid(row=0, column=0, sticky="w")
             tk.Label(
                 section,
                 text=str(value),
-                font=("Arial", 10),
-                fg=INK,
-                bg=CARD,
+                font=FONTS["text"],
+                fg=COLORS["ink"],
+                bg=COLORS["card"],
                 wraplength=220,
                 justify="left",
                 anchor="w",
             ).grid(row=1, column=0, sticky="w", pady=(3, 0))
-            tk.Frame(section, bg=LINE, height=1).grid(
+            tk.Frame(section, bg=COLORS["line"], height=1).grid(
                 row=2, column=0, sticky="ew", pady=(10, 0)
             )
 
         features = self.car.get("features", [])
         if features:
-            feature_panel = tk.Frame(parent, bg=CARD)
+            feature_panel = tk.Frame(parent, bg=COLORS["card"])
             feature_panel.grid(row=6, column=0, sticky="new", pady=(2, 0))
             tk.Label(
                 feature_panel,
                 text="HIGHLIGHTS",
-                font=("Arial", 8, "bold"),
-                fg=MUTED,
-                bg=CARD,
+                font=FONTS["label_small"],
+                fg=COLORS["muted"],
+                bg=COLORS["card"],
             ).pack(anchor="w", pady=(0, 5))
             tk.Label(
                 feature_panel,
                 text="  ·  ".join(str(feature) for feature in features),
-                font=("Arial", 9),
-                fg=INK,
-                bg=CARD,
+                font=FONTS["text_small"],
+                fg=COLORS["ink"],
+                bg=COLORS["card"],
                 wraplength=220,
                 justify="left",
             ).pack(anchor="w")
@@ -382,7 +373,7 @@ class CarDetailsPage(tk.Frame):
     def _set_detail_image(self, photo: ImageTk.PhotoImage) -> None:
         for child in self.detail_image_box.winfo_children():
             child.destroy()
-        label = tk.Label(self.detail_image_box, image=photo, bg=IMAGE_BACKGROUND)
+        label = tk.Label(self.detail_image_box, image=photo, bg=COLORS["image_background"])
         label.image = photo
         label.pack(fill="both", expand=True)
 

@@ -11,7 +11,7 @@ from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.comparison_page import ComparisonPage
 from app.frontend.booking_page import BookingPage
 from app.frontend.customer_info_dialog import CustomerInfoDialog
-from app.frontend.assets.theme import ACCENT, INK
+from app.frontend.assets.theme import COLORS, FONTS
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent / "assets" / "background.jpg"
 
@@ -47,10 +47,10 @@ class MainWindow:
         self.window.resizable(False, False)
 
         self.window.title("RheaLasya Cars")
-        self.window.configure(bg="#101827")
+        self.window.configure(bg=COLORS["window_background"])
         self.window.protocol("WM_DELETE_WINDOW", self.root.destroy)
 
-        self.background = tk.Label(self.window, bg="#101827")
+        self.background = tk.Label(self.window, bg=COLORS["window_background"])
         self.background.place(x=0, y=0, relwidth=1, relheight=1)
 
         with Image.open(BACKGROUND_IMAGE) as image:
@@ -59,16 +59,44 @@ class MainWindow:
         self.background.configure(image=self.photo)
 
     def _build_header(self) -> None:
-        header = tk.Frame(self.window, bg=INK, height=58)
+        header = tk.Frame(self.window, bg=COLORS["ink"], height=58)
         header.pack(fill="x")
         header.pack_propagate(False)
-        tk.Label(header, text="RheaLasya", bg=INK, fg="white", font=("Georgia", 20, "italic"),).pack(side="left", padx=18)
-        tk.Button(header, text="Help", font=("Arial", 11, "bold"), fg="white", bg=ACCENT, activebackground="#285d68", activeforeground="white", relief="flat", padx=18, command=self._show_help,).pack(side="right", padx=8, pady=7)
-        self.customer_info_button = tk.Button(header, text="Customer Info", font=("Arial", 11, "bold"), fg="white", bg=ACCENT, activebackground="#285d68", activeforeground="white", relief="flat", padx=18, command=self._show_customer_info)
+        tk.Label(
+            header,
+            text="RheaLasya",
+            bg=COLORS["ink"],
+            fg=COLORS["white"],
+            font=FONTS["wordmark"],
+        ).pack(side="left", padx=18)
+        tk.Button(
+            header,
+            text="Help",
+            font=FONTS["text_medium_bold"],
+            fg=COLORS["white"],
+            bg=COLORS["accent"],
+            activebackground=COLORS["accent_active_background"],
+            activeforeground=COLORS["white"],
+            relief="flat",
+            padx=18,
+            command=self._show_help,
+        ).pack(side="right", padx=8, pady=7)
+        self.customer_info_button = tk.Button(
+            header,
+            text="Customer Info",
+            font=FONTS["text_medium_bold"],
+            fg=COLORS["white"],
+            bg=COLORS["accent"],
+            activebackground=COLORS["accent_active_background"],
+            activeforeground=COLORS["white"],
+            relief="flat",
+            padx=18,
+            command=self._show_customer_info,
+        )
         self.customer_info_button.pack(side="right", padx=8, pady=7)
 
     def _build_workarea(self) -> None:
-        self.workarea = tk.Frame(self.window, bg="white")
+        self.workarea = tk.Frame(self.window, bg=COLORS["white"])
         self.workarea.pack(fill="both", expand=True)
 
     def _show_catalog(self) -> None:
