@@ -9,7 +9,7 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
-from app.backend.password_utils import hash_password
+from app.backend.services.auth_service import hash_password
 
 TABLE_DEFINITIONS = {
     "cars": """

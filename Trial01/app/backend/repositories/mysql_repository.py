@@ -13,7 +13,6 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
-from app.backend.password_utils import verify_password
 
 class MySqlRepository:
     """MySQL-backed repository for showroom data."""
@@ -30,7 +29,7 @@ class MySqlRepository:
     def _connect(self):
         return mysql.connector.connect(**self.config)
 
-    def validate_login(self, username: str, password: str) -> str | None:
+    def access_logindata(self, username: str) -> tuple[str, str] | None:
         connection = self._connect()
         cursor = connection.cursor()
         try:
@@ -41,9 +40,8 @@ class MySqlRepository:
             row = cursor.fetchone()
             if row is None:
                 return None
-
             name, stored_password = row
-            return name if verify_password(password, stored_password) else None
+            return str(name), str(stored_password)
         finally:
             cursor.close()
             connection.close()

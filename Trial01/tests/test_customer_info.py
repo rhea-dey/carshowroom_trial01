@@ -3,9 +3,8 @@ import re
 import mysql.connector
 from mysql.connector import errorcode
 
-from app.backend.repositories.in_memory_repository import InMemoryRepository
 from app.backend.repositories.mysql_repository import MySqlRepository
-from app.backend.password_utils import hash_password, verify_password
+from app.backend.services.auth_service import hash_password, verify_password
 from app.frontend.customer_info_dialog import CustomerInfoDialog
 from app.frontend import main_window
 
@@ -93,21 +92,20 @@ def test_mysql_repository_persists_customer_info(monkeypatch):
     assert connection.closed
 
 
-def test_mysql_repository_verifies_hashed_login_password(monkeypatch):
+def test_mysql_repository_reads_login_information_by_username(monkeypatch):
     stored_hash = hash_password("password123")
-    cursor = FakeCursor(
-        fetch_results=[("Rhea Dey", stored_hash), ("Rhea Dey", stored_hash)]
-    )
+    cursor = FakeCursor(fetch_results=[("Rhea Dey", stored_hash)])
     connection = FakeConnection(cursor)
     repository = MySqlRepository.__new__(MySqlRepository)
     monkeypatch.setattr(repository, "_connect", lambda: connection)
 
-    assert repository.validate_login("salesrep1", "password123") == "Rhea Dey"
-    assert repository.validate_login("salesrep1", "incorrect") is None
+    assert repository.validate_login("salesrep1") == ("Rhea Dey", stored_hash)
     assert cursor.executed == [
         ("SELECT name, password FROM users WHERE username = %s", ("salesrep1",))
-    ] * 2
+    ]
     assert not connection.committed
+    assert cursor.closed
+    assert connection.closed
 
 
 def test_mysql_repository_reuses_existing_customer_info(monkeypatch):
@@ -286,83 +284,6 @@ def test_mysql_repository_handles_duplicate_update_race(monkeypatch):
     assert result[1]
     assert connection.rolled_back
     assert not connection.committed
-
-
-def test_in_memory_repository_stores_customer_info():
-    repository = InMemoryRepository()
-
-    first_result = repository.add_customer_info(
-        "Alex",
-        "Morgan",
-        "alex@example.com",
-        "555-0101",
-    )
-    duplicate_result = repository.add_customer_info(
-        "Alex",
-        "Morgan",
-        "alex@example.com",
-        "555-0101",
-    )
-
-    assert first_result == (
-        {
-            "id": 1,
-            "first_name": "Alex",
-            "last_name": "Morgan",
-            "email_id": "alex@example.com",
-            "phone_number": "555-0101",
-        },
-        False,
-    )
-    assert duplicate_result == (
-        {
-            "id": 1,
-            "first_name": "Alex",
-            "last_name": "Morgan",
-            "email_id": "alex@example.com",
-            "phone_number": "555-0101",
-        },
-        True,
-    )
-    assert repository.customer_info == [
-        {
-            "id": 1,
-            "first_name": "Alex",
-            "last_name": "Morgan",
-            "email_id": "alex@example.com",
-            "phone_number": "555-0101",
-        }
-    ]
-
-
-def test_in_memory_repository_updates_customer_info_without_changing_id():
-    repository = InMemoryRepository()
-    original, _ = repository.add_customer_info(
-        "Alex",
-        "Morgan",
-        "alex@example.com",
-        "555-0101",
-    )
-
-    updated = repository.update_customer_info(
-        int(original["id"]),
-        "Alexandra",
-        "Morgan",
-        "alex@example.com",
-        "555-0102",
-    )
-
-    assert updated == (
-        {
-            "id": original["id"],
-            "first_name": "Alexandra",
-            "last_name": "Morgan",
-            "email_id": "alex@example.com",
-            "phone_number": "555-0102",
-        },
-        False,
-    )
-    assert len(repository.customer_info) == 1
 
 
 def test_duplicate_customer_info_is_reused_for_current_session(monkeypatch):

@@ -13,7 +13,7 @@ from app.frontend.booking_page import BookingPage
 from app.frontend.customer_info_dialog import CustomerInfoDialog
 from app.frontend.assets.theme import ACCENT, INK
 
-BACKGROUND_IMAGE = Path(__file__).resolve().parent.parent / "images" / "background.jpg"
+BACKGROUND_IMAGE = Path(__file__).resolve().parent / "assets" / "background.jpg"
 
 class MainWindow:
     def __init__(self, root: tk.Tk) -> None:

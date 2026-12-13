@@ -1,5 +1,5 @@
 from app.backend.repositories.setup_repo import setup_repo
-from app.backend.password_utils import verify_password
+from app.backend.services.auth_service import verify_password
 
 
 class FakeCursor:
