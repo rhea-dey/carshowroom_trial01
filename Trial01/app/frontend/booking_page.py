@@ -1,11 +1,10 @@
 import tkinter as tk
-from decimal import Decimal, InvalidOperation
 from typing import Any, Callable
-from tkinter import messagebox
 
 from PIL import ImageTk
 
 from app.frontend.assets.catalog_assets import format_price, load_car_image
+from app.frontend.invoice import display_invoice
 from app.frontend.assets.theme import (
     ACCENT,
     BACKGROUND,
@@ -31,6 +30,7 @@ class BookingPage(tk.Frame):
         customer_id: str,
         customer_name: str,
         customer_phone: str,
+        customer_email: str = "",
         show_back_to_comparison: bool = False,
     ):
         super().__init__(parent, bg=BACKGROUND)
@@ -38,6 +38,7 @@ class BookingPage(tk.Frame):
         self.customer_id = customer_id
         self.customer_name = customer_name
         self.customer_phone = customer_phone
+        self.customer_email = customer_email
         car = selection["car"]
 
         navigation = tk.Frame(self, bg=BACKGROUND)
@@ -149,7 +150,7 @@ class BookingPage(tk.Frame):
 
         tk.Button(
             summary_details,
-            text="VIEW BILL",
+            text="VIEW INVOICE",
             font=("Arial", 10, "bold"),
             fg="white",
             bg=INK,
@@ -162,7 +163,15 @@ class BookingPage(tk.Frame):
             cursor="hand2",
             padx=12,
             pady=6,
-            command=lambda: self.show_bill(selection, booking_id),
+            command=lambda: display_invoice(
+                self,
+                selection,
+                booking_id,
+                self.customer_id,
+                self.customer_name,
+                self.customer_phone,
+                self.customer_email,
+            ),
         ).grid(row=button_row, column=0, sticky="e", pady=(8, 0))
 
         tk.Label(
@@ -308,117 +317,3 @@ class BookingPage(tk.Frame):
             ).pack(anchor="w", pady=(3, 0))
 
         return customization_heading_row + 1 + len(customization)
-
-    def show_bill(self, selection: dict[str, Any], booking_id: str) -> None:
-        """Display an itemised bill for the selected car."""
-
-        car = selection["car"]
-        try:
-            car_price = Decimal(str(car.get("price")))
-        except (InvalidOperation, ValueError):
-            messagebox.showerror("Error", "Invalid car price.")
-            return
-
-        if not car_price.is_finite() or car_price < 0:
-            messagebox.showerror("Error", "Invalid car price.")
-            return
-
-        total = car_price
-
-        bill_window = tk.Toplevel(self)
-        bill_window.title("RheaLaysa Cars - Invoice")
-        bill_window.geometry("800x750")
-        bill_window.configure(bg="white")
-        bill_window.resizable(False, False)
-
-        tk.Label(
-            bill_window,
-            text="INVOICE",
-            font=("Arial", 24, "bold"),
-            bg="white",
-            fg="#35b4ef",
-        ).pack(pady=(20, 5))
-
-        tk.Label(
-            bill_window,
-            text="RheaLaysa Cars",
-            font=("Arial", 15, "bold"),
-            bg="white",
-        ).pack(pady=5)
-
-        details = tk.Frame(bill_window, bg="white")
-        details.pack(fill="x", padx=35, pady=15)
-
-        tk.Label(
-            details, text=f"Booking ID: {booking_id}",
-            font=("Arial", 12), bg="white",
-        ).pack(anchor="w", pady=3)
-
-        tk.Label(
-            details,
-            text=(
-                f"Customer ID: {self.customer_id} "
-                f"({self.customer_name}, {self.customer_phone})"
-            ),
-            font=("Arial", 12), bg="white",
-        ).pack(anchor="w", pady=3)
-
-        tk.Label(
-            details, text=f"Car ID: {car.get('carId', 'N/A')}",
-            font=("Arial", 12), bg="white",
-        ).pack(anchor="w", pady=3)
-
-        tk.Label(
-            details, text=f"Car Model: {car.get('model', 'N/A')}",
-            font=("Arial", 12), bg="white",
-        ).pack(anchor="w", pady=3)
-
-        tk.Label(
-            bill_window,
-            text="BILLING BREAKDOWN",
-            font=("Arial", 16, "bold"),
-            bg="white",
-        ).pack(pady=12)
-
-        breakdown = tk.Frame(bill_window, bg="white")
-        breakdown.pack(fill="x", padx=35)
-
-        def bill_row(label: str, value: str) -> None:
-            row = tk.Frame(breakdown, bg="white")
-            row.pack(fill="x", pady=6)
-
-            tk.Label(
-                row, text=label, font=("Arial", 12), bg="white",
-            ).pack(side="left")
-
-            tk.Label(
-                row, text=value, font=("Arial", 12), bg="white",
-            ).pack(side="right")
-
-        bill_row("Base car price", f"₹{car_price:,.2f}")
-        bill_row("Car colour", str(selection.get("carColour", "As selected")))
-        bill_row("Seat colour", str(selection.get("seatColour", "As selected")))
-        bill_row("Tyre size", str(selection.get("tyreSize", "As selected")))
-        bill_row("Customisation charges", "Included")
-        bill_row("Taxes", "Not configured")
-
-        tk.Frame(
-            breakdown, bg="black", height=1,
-        ).pack(fill="x", pady=12)
-
-        tk.Label(
-            breakdown,
-            text=f"FINAL TOTAL: ₹{total:,.2f}",
-            font=("Arial", 18, "bold"),
-            bg="white",
-            fg="#228b22",
-        ).pack(anchor="e", pady=10)
-
-        tk.Label(
-            bill_window,
-            text="Note: Customisation charges are included in the displayed price.\nTax calculation is not configured in this demo.",
-            font=("Arial", 10),
-            bg="white",
-            fg="gray",
-            justify="center",
-        ).pack(pady=15)

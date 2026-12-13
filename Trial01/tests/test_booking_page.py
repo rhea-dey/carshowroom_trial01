@@ -1,8 +1,7 @@
 from decimal import Decimal
-from types import SimpleNamespace
+from io import BytesIO
 
-from app.frontend import booking_page
-from app.frontend.booking_page import BookingPage
+from Trial01.app.frontend import invoice
 
 
 class FakeWidget:
@@ -11,6 +10,12 @@ class FakeWidget:
 
     def pack(self, **_kwargs):
         return self
+
+    def grid(self, **_kwargs):
+        return self
+
+    def grid_columnconfigure(self, *_args, **_kwargs):
+        pass
 
     def title(self, _title):
         pass
@@ -30,22 +35,23 @@ class FakeWidget:
 
 def test_show_bill_uses_numeric_price_and_current_booking_ids(monkeypatch):
     labels = []
+    buttons = []
 
-    monkeypatch.setattr(booking_page.tk, "Toplevel", FakeWidget)
-    monkeypatch.setattr(booking_page.tk, "Frame", FakeWidget)
+    monkeypatch.setattr(invoice.tk, "Toplevel", FakeWidget)
+    monkeypatch.setattr(invoice.tk, "Frame", FakeWidget)
     monkeypatch.setattr(
-        booking_page.tk,
+        invoice.tk,
         "Label",
         lambda _parent, **options: labels.append(options) or FakeWidget(),
     )
-    monkeypatch.setattr(booking_page.tk, "Button", lambda *_args, **_kwargs: FakeWidget())
+    monkeypatch.setattr(
+        invoice.tk,
+        "Button",
+        lambda _parent, **options: buttons.append(options) or FakeWidget(),
+    )
 
-    BookingPage.show_bill(
-        SimpleNamespace(
-            customer_id="42",
-            customer_name="Alex Morgan",
-            customer_phone="555-0101",
-        ),
+    invoice.display_invoice(
+        FakeWidget(),
         {
             "car": {
                 "carId": "CR-101",
@@ -58,32 +64,119 @@ def test_show_bill_uses_numeric_price_and_current_booking_ids(monkeypatch):
             "tyreSize": "17 Inch",
         },
         "booking-007",
+        "42",
+        "Alex Morgan",
+        "555-0101",
     )
 
     rendered_text = [label.get("text") for label in labels]
-    assert "Customer ID: 42 (Alex Morgan, 555-0101)" in rendered_text
-    assert "Car ID: CR-101" in rendered_text
+    assert "Alex Morgan  ·  ID 42" in rendered_text
+    assert "Panther GLS 130  ·  CR-101" in rendered_text
     assert "Base car price" in rendered_text
     assert "₹1,234.50" in rendered_text
-    assert "FINAL TOTAL: ₹1,234.50" in rendered_text
+    assert "FINAL TOTAL" in rendered_text
+    assert [button["text"] for button in buttons] == [
+        "EMAIL INVOICE",
+        "PRINT INVOICE",
+        "DOWNLOAD INVOICE",
+    ]
 
 
 def test_show_bill_rejects_missing_or_invalid_price(monkeypatch):
     errors = []
     monkeypatch.setattr(
-        booking_page.messagebox,
+        invoice.messagebox,
         "showerror",
-        lambda title, message: errors.append((title, message)),
+        lambda title, message, **_kwargs: errors.append((title, message)),
     )
 
-    BookingPage.show_bill(
-        SimpleNamespace(
-            customer_id="42",
-            customer_name="Alex Morgan",
-            customer_phone="555-0101",
-        ),
+    invoice.display_invoice(
+        FakeWidget(),
         {"car": {"displayPrice": "₹1,234.50"}},
         "booking-007",
+        "42",
+        "Alex Morgan",
+        "555-0101",
     )
 
-    assert errors == [("Error", "Invalid car price.")]
+    assert errors == [("Invoice", "Invalid car price.")]
+
+
+def test_invoice_pdf_is_generated_for_download():
+    output = BytesIO()
+
+    invoice._write_invoice_pdf(
+        output,
+        {
+            "car": {
+                "carId": "CR-101",
+                "model": "Panther GLS 130",
+            },
+            "carColour": "Purple",
+            "seatColour": "Tan",
+            "tyreSize": "17 Inch",
+        },
+        "booking-007",
+        "42",
+        "Alex Morgan",
+        "alex@example.com",
+        "555-0101",
+        Decimal("1234.50"),
+    )
+
+    assert output.getvalue().startswith(b"%PDF-")
+
+
+def test_invoice_actions_email_save_and_print(monkeypatch, tmp_path):
+    buttons = []
+    email_links = []
+    print_paths = []
+    saved_path = tmp_path / "downloaded-invoice.pdf"
+    monkeypatch.setattr(invoice.tk, "Toplevel", FakeWidget)
+    monkeypatch.setattr(invoice.tk, "Frame", FakeWidget)
+    monkeypatch.setattr(invoice.tk, "Label", lambda *_args, **_kwargs: FakeWidget())
+    monkeypatch.setattr(
+        invoice.tk,
+        "Button",
+        lambda _parent, **options: buttons.append(options) or FakeWidget(),
+    )
+    monkeypatch.setattr(invoice.webbrowser, "open", lambda url: email_links.append(url) or True)
+    monkeypatch.setattr(
+        invoice.filedialog,
+        "asksaveasfilename",
+        lambda **_kwargs: str(saved_path),
+    )
+    monkeypatch.setattr(invoice.messagebox, "showinfo", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(invoice.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(invoice.sys, "platform", "win32")
+    monkeypatch.setattr(
+        invoice.os,
+        "startfile",
+        lambda path, action: print_paths.append((path, action)),
+        raising=False,
+    )
+
+    invoice.display_invoice(
+        FakeWidget(),
+        {
+            "car": {"carId": "CR-101", "model": "Panther GLS 130", "price": "1234.50"},
+            "carColour": "Purple",
+            "seatColour": "Tan",
+            "tyreSize": "17 Inch",
+        },
+        "booking-007",
+        "42",
+        "Alex Morgan",
+        "555-0101",
+        "alex@example.com",
+    )
+
+    commands = {button["text"]: button["command"] for button in buttons}
+    commands["EMAIL INVOICE"]()
+    commands["DOWNLOAD INVOICE"]()
+    commands["PRINT INVOICE"]()
+
+    assert email_links and email_links[0].startswith("mailto:alex@example.com?")
+    assert saved_path.read_bytes().startswith(b"%PDF-")
+    assert print_paths == [(str(tmp_path / "invoice-booking-007.pdf"), "print")]
+    assert (tmp_path / "invoice-booking-007.pdf").read_bytes().startswith(b"%PDF-")

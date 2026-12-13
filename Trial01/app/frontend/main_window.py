@@ -182,6 +182,7 @@ class MainWindow:
                     f"{self.current_customer_info['last_name']}"
                 ).strip(),
                 customer_phone=str(self.current_customer_info["phone_number"]),
+                customer_email=str(self.current_customer_info.get("email_id", "")),
                 show_back_to_comparison=len(self.selections) > 1,
             )
         )

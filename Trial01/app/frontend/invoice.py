@@ -1,0 +1,432 @@
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import tkinter as tk
+from decimal import Decimal, InvalidOperation
+from tkinter import filedialog, messagebox
+from typing import Any, BinaryIO
+from urllib.parse import quote, urlencode
+import webbrowser
+from xml.sax.saxutils import escape
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER, TA_RIGHT
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import (
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+from app.frontend.assets.theme import ACCENT, BACKGROUND, CARD, INK, LINE, MUTED
+
+
+def _invoice_price(selection: dict[str, Any]) -> Decimal:
+    try:
+        car_price = Decimal(str(selection["car"].get("price")))
+    except (InvalidOperation, ValueError, KeyError) as error:
+        raise ValueError("Invalid car price.") from error
+
+    if not car_price.is_finite() or car_price < 0:
+        raise ValueError("Invalid car price.")
+    return car_price
+
+
+def _invoice_text(
+    selection: dict[str, Any],
+    booking_id: str,
+    customer_id: str,
+    customer_name: str,
+    customer_email: str,
+    customer_phone: str,
+    car_price: Decimal,
+) -> str:
+    car = selection["car"]
+    return "\n".join(
+        (
+            "RheaLaysa Cars — Invoice",
+            f"Booking ID: {booking_id}",
+            f"Customer: {customer_name} (ID: {customer_id})",
+            f"Email: {customer_email}",
+            f"Phone: {customer_phone}",
+            f"Vehicle: {car.get('model', 'N/A')} ({car.get('carId', 'N/A')})",
+            f"Exterior: {selection.get('carColour', 'As selected')}",
+            f"Interior: {selection.get('seatColour', 'As selected')}",
+            f"Wheels: {selection.get('tyreSize', 'As selected')}",
+            f"Total: INR {car_price:,.2f}",
+            "Customisation charges are included. Tax calculation is not configured.",
+        )
+    )
+
+
+def _write_invoice_pdf(
+    destination: str | Path | BinaryIO,
+    selection: dict[str, Any],
+    booking_id: str,
+    customer_id: str,
+    customer_name: str,
+    customer_email: str,
+    customer_phone: str,
+    car_price: Decimal,
+) -> None:
+    car = selection["car"]
+    styles = getSampleStyleSheet()
+    styles.add(
+        ParagraphStyle(
+            name="InvoiceTitle",
+            parent=styles["Title"],
+            fontName="Helvetica-Bold",
+            fontSize=22,
+            textColor=colors.HexColor(INK),
+            alignment=TA_CENTER,
+            spaceAfter=4,
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InvoiceMuted",
+            parent=styles["Normal"],
+            fontSize=9,
+            textColor=colors.HexColor("#65717d"),
+        )
+    )
+    styles.add(
+        ParagraphStyle(
+            name="InvoiceTotal",
+            parent=styles["Heading2"],
+            fontSize=15,
+            alignment=TA_RIGHT,
+            textColor=colors.HexColor("#228b22"),
+            spaceBefore=12,
+        )
+    )
+    details = [
+        ["Booking ID", booking_id, "Customer ID", customer_id],
+        ["Customer", customer_name, "Email", customer_email or "Not provided"],
+        ["Phone", customer_phone or "Not provided", "Vehicle", str(car.get("model", "N/A"))],
+        ["Car ID", str(car.get("carId", "N/A")), "Exterior", str(selection.get("carColour", "As selected"))],
+        ["Interior", str(selection.get("seatColour", "As selected")), "Wheels", str(selection.get("tyreSize", "As selected"))],
+    ]
+    rows = [
+        ["Item", "Details", "Amount"],
+        ["Base car price", str(car.get("model", "Vehicle")), f"INR {car_price:,.2f}"],
+        [
+            "Customisation",
+            f"{selection.get('carColour', 'As selected')} / "
+            f"{selection.get('seatColour', 'As selected')} / "
+            f"{selection.get('tyreSize', 'As selected')}",
+            "Included",
+        ],
+        ["Taxes", "Not configured", "—"],
+    ]
+    story = [
+        Paragraph("RheaLaysa Cars", styles["InvoiceTitle"]),
+        Paragraph("INVOICE", styles["Heading2"]),
+        Spacer(1, 0.18 * inch),
+        Table(
+            [[Paragraph(f"<b>{escape(str(value))}</b>" if index % 2 == 0 else escape(str(value)), styles["Normal"])
+              for index, value in enumerate(row)] for row in details],
+            colWidths=[0.9 * inch, 2.2 * inch, 0.9 * inch, 2.3 * inch],
+            style=TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f3f5f7")),
+                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(INK)),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(LINE)),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            ),
+        ),
+        Spacer(1, 0.3 * inch),
+        Paragraph("BILLING BREAKDOWN", styles["Heading2"]),
+        Spacer(1, 0.1 * inch),
+        Table(
+            [[Paragraph(escape(str(value)), styles["Normal"]) for value in row] for row in rows],
+            colWidths=[1.6 * inch, 3.6 * inch, 1.1 * inch],
+            style=TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(INK)),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(LINE)),
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("ALIGN", (2, 1), (2, -1), "RIGHT"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+                ]
+            ),
+        ),
+        Paragraph(f"FINAL TOTAL: INR {car_price:,.2f}", styles["InvoiceTotal"]),
+        Spacer(1, 0.2 * inch),
+        Paragraph(
+            "Customisation charges are included in the displayed price. "
+            "Tax calculation is not configured in this demo.",
+            styles["InvoiceMuted"],
+        ),
+    ]
+    output = str(destination) if isinstance(destination, Path) else destination
+    SimpleDocTemplate(
+        output,
+        pagesize=letter,
+        rightMargin=0.65 * inch,
+        leftMargin=0.65 * inch,
+        topMargin=0.6 * inch,
+        bottomMargin=0.6 * inch,
+        title=f"Invoice {booking_id}",
+        author="RheaLaysa Cars",
+    ).build(story)
+
+
+def _safe_invoice_filename(booking_id: str) -> str:
+    safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", booking_id)
+    return f"invoice-{safe_id or 'booking'}.pdf"
+
+
+def display_invoice(
+    parent: tk.Misc,
+    selection: dict[str, Any],
+    booking_id: str,
+    customer_id: str,
+    customer_name: str,
+    customer_phone: str,
+    customer_email: str = "",
+) -> None:
+    """Display an itemised invoice with email, print, and download actions."""
+
+    try:
+        car_price = _invoice_price(selection)
+    except ValueError:
+        messagebox.showerror("Invoice", "Invalid car price.", parent=parent)
+        return
+
+    bill_window = tk.Toplevel(parent)
+    bill_window.title("RheaLaysa Cars | Invoice")
+    bill_window.geometry("820x760")
+    bill_window.configure(bg=BACKGROUND)
+    bill_window.resizable(False, False)
+
+    header = tk.Frame(bill_window, bg=INK, padx=30, pady=20)
+    header.pack(fill="x")
+    tk.Label(
+        header,
+        text="RheaLaysa Cars",
+        font=("Georgia", 17, "bold"),
+        bg=INK,
+        fg="white",
+    ).pack(anchor="w")
+    tk.Label(
+        header,
+        text="INVOICE",
+        font=("Arial", 10, "bold"),
+        bg=INK,
+        fg="#8bd9f5",
+    ).pack(anchor="w", pady=(5, 0))
+
+    content = tk.Frame(bill_window, bg=BACKGROUND, padx=28, pady=18)
+    content.pack(fill="both", expand=True)
+    details = tk.Frame(content, bg=CARD, padx=18, pady=14)
+    details.pack(fill="x")
+    car = selection["car"]
+    detail_rows = (
+        ("BOOKING ID", booking_id),
+        ("CUSTOMER", f"{customer_name}  ·  ID {customer_id}"),
+        ("EMAIL", customer_email or "Not provided"),
+        ("PHONE", customer_phone or "Not provided"),
+        ("VEHICLE", f"{car.get('model', 'N/A')}  ·  {car.get('carId', 'N/A')}"),
+    )
+    for label, value in detail_rows:
+        row = tk.Frame(details, bg=CARD)
+        row.pack(fill="x", pady=4)
+        tk.Label(
+            row,
+            text=label,
+            font=("Arial", 8, "bold"),
+            fg=MUTED,
+            bg=CARD,
+            width=14,
+            anchor="w",
+        ).pack(side="left")
+        tk.Label(
+            row,
+            text=value,
+            font=("Arial", 10, "bold" if label == "BOOKING ID" else "normal"),
+            fg=INK,
+            bg=CARD,
+            anchor="w",
+        ).pack(side="left", fill="x", expand=True)
+
+    tk.Label(
+        content,
+        text="BILLING BREAKDOWN",
+        font=("Arial", 10, "bold"),
+        fg=ACCENT,
+        bg=BACKGROUND,
+    ).pack(anchor="w", pady=(18, 8))
+    breakdown = tk.Frame(content, bg=CARD, padx=16, pady=8)
+    breakdown.pack(fill="x")
+
+    def bill_row(label: str, value: str, strong: bool = False) -> None:
+        row = tk.Frame(breakdown, bg=CARD)
+        row.pack(fill="x", pady=7)
+        font = ("Arial", 10, "bold" if strong else "normal")
+        tk.Label(row, text=label, font=font, fg=INK, bg=CARD).pack(side="left")
+        tk.Label(row, text=value, font=font, fg=INK, bg=CARD).pack(side="right")
+
+    bill_row("Base car price", f"₹{car_price:,.2f}")
+    bill_row("Exterior colour", str(selection.get("carColour", "As selected")))
+    bill_row("Interior colour", str(selection.get("seatColour", "As selected")))
+    bill_row("Wheels", str(selection.get("tyreSize", "As selected")))
+    bill_row("Customisation charges", "Included")
+    bill_row("Taxes", "Not configured")
+    tk.Frame(breakdown, bg=LINE, height=1).pack(fill="x", pady=(5, 8))
+    bill_row("FINAL TOTAL", f"₹{car_price:,.2f}", strong=True)
+
+    tk.Label(
+        content,
+        text="Customisation charges are included in the displayed price. Tax calculation is not configured.",
+        font=("Arial", 9),
+        bg=BACKGROUND,
+        fg=MUTED,
+        wraplength=740,
+        justify="left",
+    ).pack(anchor="w", pady=(12, 0))
+
+    footer = tk.Frame(bill_window, bg=BACKGROUND, padx=28)
+    footer.pack(fill="x", pady=(0, 20))
+
+    def email_invoice() -> None:
+        if not customer_email:
+            messagebox.showerror(
+                "Email invoice",
+                "No customer email address is available.",
+                parent=bill_window,
+            )
+            return
+        email_body = _invoice_text(
+            selection,
+            booking_id,
+            customer_id,
+            customer_name,
+            customer_email,
+            customer_phone,
+            car_price,
+        )
+        mailto = (
+            f"mailto:{quote(customer_email, safe='@')}"
+            f"?{urlencode({'subject': f'RheaLaysa Cars invoice {booking_id}', 'body': email_body})}"
+        )
+        try:
+            opened = webbrowser.open(mailto)
+        except webbrowser.Error as error:
+            messagebox.showerror(
+                "Email invoice",
+                f"Could not open an email application:\n{error}",
+                parent=bill_window,
+            )
+            return
+        if not opened:
+            messagebox.showerror(
+                "Email invoice",
+                "No email application could be opened.",
+                parent=bill_window,
+            )
+
+    def download_invoice() -> None:
+        path = filedialog.asksaveasfilename(
+            parent=bill_window,
+            title="Download invoice",
+            defaultextension=".pdf",
+            filetypes=(("PDF document", "*.pdf"),),
+            initialfile=_safe_invoice_filename(booking_id),
+        )
+        if not path:
+            return
+        try:
+            _write_invoice_pdf(
+                path,
+                selection,
+                booking_id,
+                customer_id,
+                customer_name,
+                customer_email,
+                customer_phone,
+                car_price,
+            )
+        except (OSError, ValueError) as error:
+            messagebox.showerror(
+                "Download invoice",
+                f"Could not save the invoice:\n{error}",
+                parent=bill_window,
+            )
+            return
+        messagebox.showinfo(
+            "Download invoice",
+            "Invoice saved successfully.",
+            parent=bill_window,
+        )
+
+    def print_invoice() -> None:
+        path = Path(tempfile.gettempdir()) / _safe_invoice_filename(booking_id)
+        try:
+            _write_invoice_pdf(
+                path,
+                selection,
+                booking_id,
+                customer_id,
+                customer_name,
+                customer_email,
+                customer_phone,
+                car_price,
+            )
+            if sys.platform == "win32":
+                startfile = getattr(os, "startfile", None)
+                if startfile is None:
+                    raise OSError("The system print handler is unavailable.")
+                startfile(str(path), "print")
+            else:
+                subprocess.run(["lp", str(path)], check=True)
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
+            messagebox.showerror(
+                "Print invoice",
+                f"Could not print the invoice:\n{error}",
+                parent=bill_window,
+            )
+
+    buttons = tk.Frame(footer, bg=BACKGROUND)
+    buttons.pack(fill="x")
+    for column in range(3):
+        buttons.grid_columnconfigure(column, weight=1, uniform="invoice-actions")
+    for column, (text, command) in enumerate(
+        (
+            ("EMAIL INVOICE", email_invoice),
+            ("PRINT INVOICE", print_invoice),
+            ("DOWNLOAD INVOICE", download_invoice),
+        )
+    ):
+        tk.Button(
+            buttons,
+            text=text,
+            font=("Arial", 9, "bold"),
+            fg="white",
+            bg=INK,
+            activebackground="#263746",
+            activeforeground="white",
+            relief="flat",
+            bd=0,
+            anchor="center",
+            justify="center",
+            cursor="hand2",
+            pady=12,
+            command=command,
+        ).grid(row=0, column=column, sticky="ew", padx=(0 if column == 0 else 8, 0))
