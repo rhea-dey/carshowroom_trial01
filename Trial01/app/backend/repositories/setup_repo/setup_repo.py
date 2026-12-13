@@ -152,21 +152,21 @@ ORDERS = [
 ]
 
 IMAGE_FILES = {
-    "CR-101": "images/panther-gls-130.png",
-    "CR-102": "images/rockrover-rl.png",
-    "CR-103": "images/falcon-x.png",
-    "CR-104": "images/quid-z-300.png",
-    "CR-105": "images/rlv-minora.png",
-    "CR-106": "images/fenty-500.png",
+    "CR-101": "images/01.panther-gls-130.png",
+    "CR-102": "images/02.rockrover-rl.png",
+    "CR-103": "images/03.falcon-x.png",
+    "CR-104": "images/04.quid-z-300.png",
+    "CR-105": "images/05.rlv-minora.png",
+    "CR-106": "images/06.fenty-500.png",
 }
 
 CUSTOM_IMAGE_FILES = {
-    "CR-101": "images/customization/panther-gls-130-custom.png",
-    "CR-102": "images/customization/rockrover-rl-custom.png",
-    "CR-103": "images/customization/falcon-x-custom.png",
-    "CR-104": "images/customization/custom-z-custom.png",
-    "CR-105": "images/customization/rlv-minora-custom.png",
-    "CR-106": "images/customization/fenty-500-custom.png",
+    "CR-101": "images/customization/01.panther-gls-130-colors.png",
+    "CR-102": "images/customization/02.rockrover-rl-colors.png",
+    "CR-103": "images/customization/03.falcon-x-colors.png",
+    "CR-104": "images/customization/04.quid-z-300-colors.png",
+    "CR-105": "images/customization/05.rlv-minora-colors.png",
+    "CR-106": "images/customization/06.fenty-500-colors.png",
 }
 
 def _create_missing_tables(cursor, existing_tables: set[str]) -> set[str]:

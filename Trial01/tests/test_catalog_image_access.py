@@ -63,3 +63,39 @@ def test_catalog_does_not_open_image_paths(monkeypatch):
 
     assert photo is None
     assert not image_opened
+
+
+def test_custom_car_image_crops_colour_and_fits_size(monkeypatch):
+    image = Image.new("RGB", (60, 60), "white")
+    colours = [
+        (0, 0, 0),
+        (255, 0, 0),
+        (128, 128, 128),
+        (128, 0, 128),
+        (255, 192, 203),
+        (0, 0, 255),
+    ]
+    for index, colour in enumerate(colours):
+        x, y = (index % 2) * 30, (index // 2) * 20
+        image.paste(colour, (x, y, x + 30, y + 20))
+    image_data = BytesIO()
+    image.save(image_data, format="PNG")
+
+    monkeypatch.setattr(
+        catalog_assets.ImageTk,
+        "PhotoImage",
+        lambda image, master: image,
+    )
+    image_references = []
+    photo = catalog_assets.load_car_image(
+        {"carId": "CR-101", "customImages": [image_data.getvalue()]},
+        size=(15, 10),
+        master=None,
+        image_references=image_references,
+        colour="Blue",
+    )
+
+    assert photo is not None
+    assert photo.size == (15, 10)
+    assert photo.getpixel((7, 5)) == (0, 0, 255)
+    assert image_references == [photo]
