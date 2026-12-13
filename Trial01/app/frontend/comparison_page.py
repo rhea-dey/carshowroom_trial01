@@ -1,15 +1,11 @@
 import tkinter as tk
 from typing import Any, Callable
-
 from PIL import ImageTk
 
 from app.frontend.assets.catalog_assets import format_price, load_car_image
-from app.frontend.assets.theme import COLORS, FONTS
-
+from app.frontend.assets.theme import COLORS, COMPARISON_LABELS, FONTS
 
 class ComparisonPage(tk.Frame):
-    """Side-by-side comparison of selected car configurations."""
-
     def __init__(
         self,
         parent: tk.Misc,
@@ -102,24 +98,12 @@ class ComparisonPage(tk.Frame):
         canvas.bind("<MouseWheel>", self._scroll_comparison)
         table.bind("<MouseWheel>", self._scroll_comparison)
 
-        labels = [
-            "EXTERIOR",
-            "INTERIOR",
-            "WHEELS",
-            "DIMENSIONS",
-            "HIGHLIGHTS",
-            "POWERTRAIN",
-            "EFFICIENCY",
-            "TOP SPEED",
-            "PRICE",
-            "CATEGORY",
-        ]
         table.grid_columnconfigure(0, weight=1, minsize=145)
         for column, selection in enumerate(selections, start=1):
             table.grid_columnconfigure(column, weight=2, minsize=180)
             self._render_car_header(table, column, selection)
 
-        for row_index, label in enumerate(labels, start=1):
+        for row_index, label in enumerate(COMPARISON_LABELS, start=1):
             label_cell = tk.Frame(table, bg=COLORS["soft"], padx=12, pady=12)
             label_cell.grid(row=row_index, column=0, sticky="nsew", padx=(0, 1), pady=(0, 1))
             tk.Label(
@@ -236,7 +220,6 @@ class ComparisonPage(tk.Frame):
             bg=COLORS["card"],
         ).pack(anchor="w", pady=(3, 0))
 
-    @staticmethod
     def _comparison_value(
         label: str,
         selection: dict[str, Any],

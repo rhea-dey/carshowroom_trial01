@@ -2,7 +2,6 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 from typing import Any
-
 from PIL import Image, ImageOps, ImageTk
 
 from app.backend.backend_service import backendservice
@@ -11,7 +10,7 @@ from app.frontend.car_details_page import CarDetailsPage
 from app.frontend.comparison_page import ComparisonPage
 from app.frontend.booking_page import BookingPage
 from app.frontend.customer_info_dialog import CustomerInfoDialog
-from app.frontend.assets.theme import COLORS, FONTS
+from app.frontend.assets.theme import COLORS, COMPONENT_SIZES, FONTS
 
 BACKGROUND_IMAGE = Path(__file__).resolve().parent / "assets" / "background.jpg"
 
@@ -59,7 +58,11 @@ class MainWindow:
         self.background.configure(image=self.photo)
 
     def _build_header(self) -> None:
-        header = tk.Frame(self.window, bg=COLORS["ink"], height=58)
+        header = tk.Frame(
+            self.window,
+            bg=COLORS["ink"],
+            height=COMPONENT_SIZES["main_header_height"],
+        )
         header.pack(fill="x")
         header.pack_propagate(False)
         tk.Label(
@@ -246,10 +249,7 @@ class MainWindow:
             on_save=self._save_customer_info,
         )
 
-    def _save_customer_info(
-        self,
-        saved_customer_info: tuple[dict[str, str | int], bool],
-    ) -> bool:
+    def _save_customer_info(self, saved_customer_info: tuple[dict[str, str | int], bool]) -> bool:
         customer_info, already_exists = saved_customer_info
         self.current_customer_info = customer_info
         if self.customer_info_button is not None:

@@ -1,14 +1,11 @@
 import tkinter as tk
 from tkinter import messagebox
 from typing import Callable
-
 import mysql.connector
 
 from app.backend.backend_service import backendservice
 
 class CustomerInfoDialog(tk.Toplevel):
-    """Collect and save customer contact information."""
-
     def __init__(
         self,
         parent: tk.Misc,

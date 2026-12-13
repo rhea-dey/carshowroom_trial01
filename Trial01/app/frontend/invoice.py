@@ -11,22 +11,14 @@ from typing import Any, BinaryIO
 from urllib.parse import quote, urlencode
 import webbrowser
 from xml.sax.saxutils import escape
-
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import (
-    Paragraph,
-    SimpleDocTemplate,
-    Spacer,
-    Table,
-    TableStyle,
-)
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.frontend.assets.theme import COLORS, FONTS, PDF_FONTS, PDF_FONT_SIZES
-
 
 def _invoice_price(selection: dict[str, Any]) -> Decimal:
     try:
@@ -64,7 +56,6 @@ def _invoice_text(
             "Customisation charges are included. Tax calculation is not configured.",
         )
     )
-
 
 def _write_invoice_pdf(
     destination: str | Path | BinaryIO,
@@ -213,11 +204,9 @@ def _write_invoice_pdf(
         author="RheaLaysa Cars",
     ).build(story)
 
-
 def _safe_invoice_filename(booking_id: str) -> str:
     safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", booking_id)
     return f"invoice-{safe_id or 'booking'}.pdf"
-
 
 def display_invoice(
     parent: tk.Misc,
@@ -228,7 +217,6 @@ def display_invoice(
     customer_phone: str,
     customer_email: str = "",
 ) -> None:
-    """Display an itemised invoice with email, print, and download actions."""
 
     try:
         car_price = _invoice_price(selection)

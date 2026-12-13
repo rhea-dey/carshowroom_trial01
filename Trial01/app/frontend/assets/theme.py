@@ -55,3 +55,26 @@ PDF_FONT_SIZES: dict[str, int] = {
     "note": 9,
     "total": 15,
 }
+
+WINDOW_SIZES: dict[str, tuple[int, int]] = {
+    "login": (460, 400),
+    "login_card": (380, 300),
+}
+
+COMPONENT_SIZES: dict[str, int] = {
+    "main_header_height": 58,
+    "catalog_search_entry_width": 28,
+}
+
+COMPARISON_LABELS: tuple[str, ...] = (
+    "EXTERIOR",
+    "INTERIOR",
+    "WHEELS",
+    "DIMENSIONS",
+    "HIGHLIGHTS",
+    "POWERTRAIN",
+    "EFFICIENCY",
+    "TOP SPEED",
+    "PRICE",
+    "CATEGORY",
+)

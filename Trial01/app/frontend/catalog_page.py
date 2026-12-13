@@ -1,19 +1,12 @@
 import tkinter as tk
 from typing import Any, Callable
-
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.assets.catalog_assets import (
-    default_car_colour,
-    format_price,
-    load_car_image,
-)
-from app.frontend.assets.theme import COLORS, FONTS
+from app.frontend.assets.catalog_assets import default_car_colour, format_price, load_car_image
+from app.frontend.assets.theme import COLORS, COMPONENT_SIZES, FONTS
 
 class CatalogPage(tk.Frame):
-    """Searchable catalog page with car cards."""
-
     def __init__(
         self,
         parent: tk.Misc,
@@ -67,7 +60,7 @@ class CatalogPage(tk.Frame):
             highlightthickness=1,
             highlightbackground=COLORS["line"],
             highlightcolor=COLORS["accent"],
-            width=28,
+            width=COMPONENT_SIZES["catalog_search_entry_width"],
         )
         self.search_entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
         self.search_entry.bind("<KeyRelease>", lambda _event: self._filter_catalog())
@@ -170,7 +163,12 @@ class CatalogPage(tk.Frame):
         image_box = tk.Frame(card, bg=COLORS["image_background"], width=300, height=190)
         image_box.pack(fill="x", padx=10, pady=(10, 8))
         image_box.pack_propagate(False)
-        photo = load_car_image(car, size=(300, 190), master=self.winfo_toplevel(), image_references=self.image_references)
+        photo = load_car_image(
+            car,
+            size=(300, 190),
+            master=self.winfo_toplevel(),
+            image_references=self.image_references,
+        )
         if photo:
             image_label = tk.Button(
                 image_box,
@@ -288,12 +286,31 @@ class CatalogPage(tk.Frame):
             car = selection["car"]
             icon = tk.Frame(self.selection_icons_frame, bg=COLORS["soft"])
             icon.pack(side="left", padx=8)
-            photo = load_car_image(car, size=(72, 48), master=self.winfo_toplevel(), image_references=self.selection_image_references,colour=selection.get("carColour"))
+            photo = load_car_image(
+                car,
+                size=(72, 48),
+                master=self.winfo_toplevel(),
+                image_references=self.selection_image_references,
+                colour=selection.get("carColour"),
+            )
             if photo is not None:
                 image_label = tk.Label(icon, image=photo, bg=COLORS["soft"])
                 image_label.image = photo
                 image_label.pack()
             else:
-                tk.Label(icon, text="CAR", width=9, height=2, bg=COLORS["image_background"], font=FONTS["text_bold"]).pack()
-            tk.Label(icon, text=str(car.get("model", "Car")), bg=COLORS["soft"], fg=COLORS["ink"], font=FONTS["text_small"]).pack()
+                tk.Label(
+                    icon,
+                    text="CAR",
+                    width=9,
+                    height=2,
+                    bg=COLORS["image_background"],
+                    font=FONTS["text_bold"],
+                ).pack()
+            tk.Label(
+                icon,
+                text=str(car.get("model", "Car")),
+                bg=COLORS["soft"],
+                fg=COLORS["ink"],
+                font=FONTS["text_small"],
+            ).pack()
         self.compare_frame.pack(fill="x", padx=28, pady=(0, 14))

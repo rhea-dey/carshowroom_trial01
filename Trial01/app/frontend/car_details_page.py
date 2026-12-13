@@ -1,22 +1,12 @@
 import tkinter as tk
 from typing import Any, Callable
-
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.assets.catalog_assets import (
-    car_colours,
-    colour_value,
-    default_car_colour,
-    format_price,
-    load_car_image,
-)
+from app.frontend.assets.catalog_assets import car_colours, colour_value, default_car_colour, format_price, load_car_image
 from app.frontend.assets.theme import COLORS, FONTS
 
-
 class CarDetailsPage(tk.Frame):
-    """Car specifications and customization controls."""
-
     def __init__(
         self,
         parent: tk.Misc,
@@ -263,7 +253,6 @@ class CarDetailsPage(tk.Frame):
             swatch.bind("<Enter>", lambda _event, value=option: self._show_status(value))
             swatches.append((option, swatch))
 
-    @staticmethod
     def _select_option(
         variable: tk.StringVar,
         value: str,

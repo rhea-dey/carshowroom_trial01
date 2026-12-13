@@ -1,16 +1,12 @@
 import tkinter as tk
 from typing import Any, Callable
-
 from PIL import ImageTk
 
 from app.frontend.assets.catalog_assets import format_price, load_car_image
 from app.frontend.invoice import display_invoice
 from app.frontend.assets.theme import COLORS, FONTS
 
-
 class BookingPage(tk.Frame):
-    """Booking confirmation and selected-car summary."""
-
     def __init__(
         self,
         parent: tk.Misc,
@@ -135,9 +131,7 @@ class BookingPage(tk.Frame):
         summary_details = tk.Frame(summary, bg=COLORS["card"])
         summary_details.grid(row=0, column=0, sticky="nsew")
         summary_details.grid_columnconfigure(0, weight=1)
-        button_row = self._render_configuration_table(
-            summary_details, selection, booking_id
-        )
+        button_row = self._render_configuration_table(summary_details, selection, booking_id)
 
         tk.Button(
             summary_details,
@@ -176,7 +170,6 @@ class BookingPage(tk.Frame):
             anchor="w",
         ).pack(fill="x", padx=28, pady=(0, 12))
 
-    @staticmethod
     def _navigation_button(
         parent: tk.Frame,
         text: str,
@@ -198,7 +191,6 @@ class BookingPage(tk.Frame):
             command=command,
         )
 
-    @staticmethod
     def _render_configuration_table(
         parent: tk.Frame,
         selection: dict[str, Any],

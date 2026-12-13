@@ -1,27 +1,38 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 from PIL import ImageTk
+from pathlib import Path
+from PIL import Image, ImageTk
 
 from app.backend.backend_service import backendservice
 from app.frontend.main_window import MainWindow
-from app.frontend.assets.theme import COLORS, FONTS
+from app.frontend.assets.theme import COLORS, FONTS, WINDOW_SIZES
+
+ICON_PATH = Path(__file__).resolve().parent / "app" / "frontend" / "assets" / "rl.ico"
 
 class LoginWindow:
-    def __init__(self, root: tk.Tk, icon: ImageTk.PhotoImage) -> None:
+    def __init__(self, root: tk.Tk) -> None:
         self.root = root
         
-        WIDTH, HEIGHT = 460, 400
+        WIDTH, HEIGHT = WINDOW_SIZES["login"]
         x = (root.winfo_screenwidth() - WIDTH) // 2
         y = (root.winfo_screenheight() - HEIGHT) // 2
         root.geometry(f"{WIDTH}x{HEIGHT}+{x}+{y}")
         root.resizable(False, False)
-        
-        root.iconphoto(True, icon)
+
+        root.iconphoto(True, ImageTk.PhotoImage(Image.open(ICON_PATH)))
         root.title("Login")
         root.configure(bg=COLORS["window_background"])
 
+        frame_width, frame_height = WINDOW_SIZES["login_card"]
         frame = tk.Frame(root, bg=COLORS["card"], padx=34, pady=30)
-        frame.place(relx=0.5, rely=0.5, anchor="center", width=380, height=300)
+        frame.place(
+            relx=0.5,
+            rely=0.5,
+            anchor="center",
+            width=frame_width,
+            height=frame_height,
+        )
 
         tk.Label(
             frame,
@@ -62,13 +73,21 @@ class LoginWindow:
 
         buttons = tk.Frame(frame, bg=COLORS["card"])
         buttons.pack(fill="x")
-        ttk.Button(buttons, text="Sign in", command=self.open_mainwindow).pack(side="left", fill="x", expand=True, ipady=5)
-        ttk.Button(buttons, text="Cancel", command=root.destroy).pack(side="left", fill="x", expand=True, ipady=5, padx=(8, 0))
+        ttk.Button(
+            buttons,
+            text="Sign in",
+            command=self._open_mainwindow,
+        ).pack(side="left", fill="x", expand=True, ipady=5)
+        ttk.Button(
+            buttons,
+            text="Cancel",
+            command=root.destroy,
+        ).pack(side="left", fill="x", expand=True, ipady=5, padx=(8, 0))
 
         self.username.focus_set()
 
 
-    def open_mainwindow(self) -> None:
+    def _open_mainwindow(self) -> None:
         if not self.username.get().strip() or not self.password.get():
             messagebox.showwarning("Sign in", "Enter a username and password to continue.", parent=self.root)
             return
