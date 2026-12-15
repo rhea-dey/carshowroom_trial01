@@ -109,12 +109,12 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
         3,
         "car_images",
         {
-            "panther-gls-130.png",
-            "rockrover-rl.png",
-            "falcon-x.png",
-            "quid-z-300.png",
-            "rlv-minora.png",
-            "fenty-500.png",
+            "01.panther-gls-130.png",
+            "02.rockrover-rl.png",
+            "03.falcon-x.png",
+            "04.quid-z-300.png",
+            "05.rlv-minora.png",
+            "06.fenty-500.png",
         },
     )
     _assert_image_rows(
@@ -122,12 +122,12 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
         4,
         "car_custom_images",
         {
-            "panther-gls-130-custom.png",
-            "rockrover-rl-custom.png",
-            "falcon-x-custom.png",
-            "custom-z-custom.png",
-            "rlv-minora-custom.png",
-            "fenty-500-custom.png",
+            "01.panther-gls-130-colors.png",
+            "02.rockrover-rl-colors.png",
+            "03.falcon-x-colors.png",
+            "04.quid-z-300-colors.png",
+            "05.rlv-minora-colors.png",
+            "06.fenty-500-colors.png",
         },
     )
     assert server_connection.closed
@@ -166,12 +166,12 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
         4,
         "car_images",
         {
-            "panther-gls-130.png",
-            "rockrover-rl.png",
-            "falcon-x.png",
-            "quid-z-300.png",
-            "rlv-minora.png",
-            "fenty-500.png",
+            "01.panther-gls-130.png",
+            "02.rockrover-rl.png",
+            "03.falcon-x.png",
+            "04.quid-z-300.png",
+            "05.rlv-minora.png",
+            "06.fenty-500.png",
         },
     )
     _assert_image_rows(
@@ -179,12 +179,12 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
         5,
         "car_custom_images",
         {
-            "panther-gls-130-custom.png",
-            "rockrover-rl-custom.png",
-            "falcon-x-custom.png",
-            "custom-z-custom.png",
-            "rlv-minora-custom.png",
-            "fenty-500-custom.png",
+            "01.panther-gls-130-colors.png",
+            "02.rockrover-rl-colors.png",
+            "03.falcon-x-colors.png",
+            "04.quid-z-300-colors.png",
+            "05.rlv-minora-colors.png",
+            "06.fenty-500-colors.png",
         },
     )
     assert server_connection.closed

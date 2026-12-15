@@ -8,7 +8,7 @@ class FakeAuthRepository:
         self.login_info = login_info
         self.requested_username = None
 
-    def validate_login(self, username):
+    def access_logindata(self, username):
         self.requested_username = username
         return self.login_info
 

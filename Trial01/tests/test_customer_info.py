@@ -99,7 +99,7 @@ def test_mysql_repository_reads_login_information_by_username(monkeypatch):
     repository = MySqlRepository.__new__(MySqlRepository)
     monkeypatch.setattr(repository, "_connect", lambda: connection)
 
-    assert repository.validate_login("salesrep1") == ("Rhea Dey", stored_hash)
+    assert repository.access_logindata("salesrep1") == ("Rhea Dey", stored_hash)
     assert cursor.executed == [
         ("SELECT name, password FROM users WHERE username = %s", ("salesrep1",))
     ]
