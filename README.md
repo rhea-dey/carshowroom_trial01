@@ -88,7 +88,29 @@ If PowerShell script execution is disabled, activate the environment by invoking
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 3. Configure MySQL
+### 3. Download and install MySQL Server
+
+The Python package `mysql-connector-python` lets this project connect to MySQL; it does **not** install the MySQL database server. Install and start MySQL Server separately:
+
+1. Open the official [MySQL Community Server downloads](https://dev.mysql.com/downloads/mysql/) page and select a supported MySQL 8.x release for Microsoft Windows. Follow the [official Windows installation guide](https://dev.mysql.com/doc/refman/8.4/en/windows-installation.html).
+2. Download and run the Windows installer package offered for that release. If the download page offers MySQL Installer, you can use it to install **MySQL Server**; MySQL Workbench is optional and provides a graphical database client.
+3. During setup, choose a development/local computer configuration, keep TCP/IP enabled on port `3306`, and configure MySQL Server to run as a Windows service. Enable starting the service with Windows if you want the database available whenever you use the app.
+4. Set a strong password for the MySQL `root` account and keep it available for the next step. Do not commit it to the repository.
+5. Finish setup and confirm the MySQL service is running. You can check Windows **Services** for a service named similar to `MySQL80`, or inspect MySQL services in PowerShell:
+
+   ```powershell
+   Get-Service *MySQL*
+   ```
+
+   If the service is installed but stopped, start it from the Services app or PowerShell (replace `MySQL80` if your service has a different name):
+
+   ```powershell
+   Start-Service MySQL80
+   ```
+
+For a local development/demo setup, you can use the configured `root` account below. For a shared or production database, create a dedicated MySQL account with only the permissions the application needs instead of using `root`.
+
+### 4. Configure the project connection
 
 Create the local environment file:
 
@@ -108,7 +130,7 @@ CARSHOWROOM_DB_NAME=car_showroom
 
 Environment variables already set in Windows take precedence over values in `.env`. Keep `.env` private; it is ignored by Git.
 
-### 4. Initialize the database
+### 5. Initialize the project database
 
 Run the repository setup script from the `Trial01` directory:
 
