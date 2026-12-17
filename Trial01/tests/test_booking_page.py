@@ -1,7 +1,7 @@
 from decimal import Decimal
 from io import BytesIO
 
-from Trial01.app.frontend import invoice
+from app.frontend import invoice
 
 
 class FakeWidget:
