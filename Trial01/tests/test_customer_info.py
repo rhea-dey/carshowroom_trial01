@@ -5,6 +5,7 @@ from mysql.connector import errorcode
 
 from app.backend.repositories.mysql_repository import MySqlRepository
 from app.backend.services.auth_service import hash_password, verify_password
+from app.backend.services.customer_info_service import CustomerInfoService
 from app.frontend.customer_info_dialog import CustomerInfoDialog
 from app.frontend import customer_info_dialog, main_window
 
@@ -90,6 +91,32 @@ def test_mysql_repository_persists_customer_info(monkeypatch):
     assert connection.committed
     assert cursor.closed
     assert connection.closed
+
+
+def test_customer_info_service_delegates_add_and_update_to_repository(monkeypatch):
+    repository = MySqlRepository.__new__(MySqlRepository)
+    calls = []
+    add_result = ({"id": 12, "first_name": "Alex"}, False)
+    update_result = ({"id": 12, "first_name": "Alexandra"}, False)
+    monkeypatch.setattr(
+        repository,
+        "add_customer_info",
+        lambda *values: calls.append(("add", values)) or add_result,
+    )
+    monkeypatch.setattr(
+        repository,
+        "update_customer_info",
+        lambda *values: calls.append(("update", values)) or update_result,
+    )
+    service = CustomerInfoService(repository)
+    values = ("Alex", "Morgan", "alex@example.com", "555-0101")
+
+    assert service.add_customer_info(*values) == add_result
+    assert service.update_customer_info(12, *values) == update_result
+    assert calls == [
+        ("add", values),
+        ("update", (12, *values)),
+    ]
 
 
 def test_mysql_repository_reads_login_information_by_username(monkeypatch):

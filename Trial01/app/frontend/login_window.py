@@ -41,6 +41,7 @@ class LoginWindow:
             fg=COLORS["login_title_text"],
             font=FONTS["login_brand"],
         ).pack(anchor="w")
+
         tk.Label(
             frame,
             text="Sign in to continue",
@@ -87,10 +88,10 @@ class LoginWindow:
         self.username.focus_set()
 
     def _open_mainwindow(self) -> None:
-        if not self.username.get().strip() or not self.password.get():
+        if not self.username.get().strip() or not self.password.get().strip():
             messagebox.showwarning(
                 "Sign in",
-                "Enter a username and password to continue.",
+                "Enter a username and password to continue",
                 parent=self.root,
             )
             return
@@ -98,7 +99,7 @@ class LoginWindow:
         try:
             backendservice.login(
                 self.username.get().strip(),
-                self.password.get(),
+                self.password.get().strip(),
             )
         except ValueError:
             messagebox.showerror(

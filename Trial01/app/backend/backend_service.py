@@ -9,15 +9,9 @@ from app.backend.repositories.mysql_repository import MySqlRepository
 from app.backend.services.auth_service import AuthService
 from app.backend.services.booking_service import BookingService
 from app.backend.services.catalog_service import CatalogService
+from app.backend.services.customer_info_service import CustomerInfoService
 
 class CarShowroomBackend:
-    """Pure Python backend service for Tkinter or other local frontends.
-
-    This class exposes the PRD-defined functional endpoints as methods
-    instead of HTTP routes, so it can be called directly from a desktop
-    application.
-    """
-
     def __init__(self, repository: MySqlRepository | None = None):
         self.repository = (
             repository if repository is not None else MySqlRepository()
@@ -25,6 +19,7 @@ class CarShowroomBackend:
         self.auth_service = AuthService(self.repository)
         self.catalog_service = CatalogService(self.repository)
         self.booking_service = BookingService(self.repository)
+        self.customer_info_service = CustomerInfoService(self.repository)
 
     def login(self, username: str, password: str) -> dict[str, bool | str]:
         return self.auth_service.login(username, password)
@@ -36,7 +31,7 @@ class CarShowroomBackend:
         email_id: str,
         phone_number: str,
     ) -> tuple[dict[str, str | int], bool]:
-        return self.repository.add_customer_info(
+        return self.customer_info_service.add_customer_info(
             first_name,
             last_name,
             email_id,
@@ -51,7 +46,7 @@ class CarShowroomBackend:
         email_id: str,
         phone_number: str,
     ) -> tuple[dict[str, str | int], bool]:
-        return self.repository.update_customer_info(
+        return self.customer_info_service.update_customer_info(
             customer_info_id,
             first_name,
             last_name,

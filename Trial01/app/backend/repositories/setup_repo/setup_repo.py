@@ -1,7 +1,6 @@
 import mimetypes
 import sys
 from pathlib import Path
-
 import mysql.connector
 
 project_root = Path(__file__).resolve().parents[4]

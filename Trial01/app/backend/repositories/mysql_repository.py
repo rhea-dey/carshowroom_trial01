@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
-
 import mysql.connector
 from mysql.connector import errorcode
 
@@ -21,8 +20,6 @@ from app.backend.repositories.config import (
 )
 
 class MySqlRepository:
-    """MySQL-backed repository for showroom data."""
-
     def __init__(self) -> None:
         self.config = {
             "host": DB_HOST,

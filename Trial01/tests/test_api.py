@@ -1,6 +1,7 @@
 from app.backend.backend_service import backendservice
 from app.backend.backend_service import CarShowroomBackend
 from app.backend.services.auth_service import AuthService
+from app.backend.services.customer_info_service import CustomerInfoService
 
 def test_login_function():
     payload = backendservice.login("salesrep1", "password123")
@@ -49,3 +50,7 @@ def test_backend_imports():
     backend_instance = CarShowroomBackend()
     assert backend_instance is not None
     assert isinstance(backend_instance.auth_service, AuthService)
+    assert isinstance(
+        backend_instance.customer_info_service,
+        CustomerInfoService,
+    )

@@ -36,7 +36,6 @@ def _invoice_price(selection: dict[str, Any]) -> Decimal:
         raise ValueError("Invalid car price.")
     return car_price
 
-
 def _invoice_text(
     selection: dict[str, Any],
     booking_id: str,
@@ -292,7 +291,6 @@ def display_invoice(
     customer_phone: str,
     customer_email: str = "",
 ) -> None:
-
     try:
         car_price = _invoice_price(selection)
     except ValueError:

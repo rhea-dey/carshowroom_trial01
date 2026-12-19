@@ -9,7 +9,6 @@ _ITERATIONS = 600_000
 _SALT_BYTES = 16
 _HASH_BYTES = 32
 
-
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(_SALT_BYTES)
     password_hash = hashlib.pbkdf2_hmac(
@@ -20,7 +19,6 @@ def hash_password(password: str) -> str:
         dklen=_HASH_BYTES,
     )
     return f"{_ALGORITHM}${_ITERATIONS}${salt.hex()}${password_hash.hex()}"
-
 
 def verify_password(password: str, stored_hash: str) -> bool:
     try:
