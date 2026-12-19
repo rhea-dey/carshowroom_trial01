@@ -19,10 +19,17 @@ def _load_environment_file(path: Path) -> None:
                 or key[0].isdigit()
             )
             if not separator or invalid_key:
-                raise ValueError(f"Invalid environment entry in {path} at line {line_number}")
+                raise ValueError(
+                    f"Invalid environment entry in {path} "
+                    f"at line {line_number}"
+                )
 
             value = value.strip()
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+            if (
+                len(value) >= 2
+                and value[0] == value[-1]
+                and value[0] in {"'", '"'}
+            ):
                 value = value[1:-1]
             os.environ.setdefault(key, value)
 

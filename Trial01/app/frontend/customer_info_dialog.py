@@ -11,7 +11,10 @@ class CustomerInfoDialog(tk.Toplevel):
         self,
         parent: tk.Misc,
         initial_values: dict[str, str | int] | None = None,
-        on_save: Callable[[tuple[dict[str, str | int], bool]], bool] | None = None,
+        on_save: Callable[
+            [tuple[dict[str, str | int], bool]],
+            bool,
+        ] | None = None,
     ):
         super().__init__(parent)
         self.on_save = on_save
@@ -31,7 +34,13 @@ class CustomerInfoDialog(tk.Toplevel):
             for field in ("first_name", "last_name", "email_id", "phone_number")
         }
 
-        tk.Label(form, text="First name", anchor="w").grid(row=0, column=0, sticky="w", padx=(0, 12), pady=6)
+        tk.Label(form, text="First name", anchor="w").grid(
+            row=0,
+            column=0,
+            sticky="w",
+            padx=(0, 12),
+            pady=6,
+        )
         self.entries["first_name"] = tk.Entry(
             form,
             width=34,
@@ -39,7 +48,13 @@ class CustomerInfoDialog(tk.Toplevel):
         )
         self.entries["first_name"].grid(row=0, column=1, sticky="ew", pady=6)
 
-        tk.Label(form, text="Last name", anchor="w").grid(row=1, column=0, sticky="w", padx=(0, 12), pady=6)
+        tk.Label(form, text="Last name", anchor="w").grid(
+            row=1,
+            column=0,
+            sticky="w",
+            padx=(0, 12),
+            pady=6,
+        )
         self.entries["last_name"] = tk.Entry(
             form,
             width=34,
@@ -47,7 +62,13 @@ class CustomerInfoDialog(tk.Toplevel):
         )
         self.entries["last_name"].grid(row=1, column=1, sticky="ew", pady=6)
 
-        tk.Label(form, text="Email ID", anchor="w").grid(row=2, column=0, sticky="w", padx=(0, 12), pady=6)
+        tk.Label(form, text="Email ID", anchor="w").grid(
+            row=2,
+            column=0,
+            sticky="w",
+            padx=(0, 12),
+            pady=6,
+        )
         self.entries["email_id"] = tk.Entry(
             form,
             width=34,
@@ -55,7 +76,13 @@ class CustomerInfoDialog(tk.Toplevel):
         )
         self.entries["email_id"].grid(row=2, column=1, sticky="ew", pady=6)
 
-        tk.Label(form, text="Phone number", anchor="w").grid(row=3, column=0, sticky="w", padx=(0, 12), pady=6)
+        tk.Label(form, text="Phone number", anchor="w").grid(
+            row=3,
+            column=0,
+            sticky="w",
+            padx=(0, 12),
+            pady=6,
+        )
         self.entries["phone_number"] = tk.Entry(
             form,
             width=34,
@@ -64,10 +91,22 @@ class CustomerInfoDialog(tk.Toplevel):
         self.entries["phone_number"].grid(row=3, column=1, sticky="ew", pady=6)
 
         if initial_values is not None:
-            self.entries["first_name"].insert(0, str(initial_values.get("first_name", "")))
-            self.entries["last_name"].insert(0, str(initial_values.get("last_name", "")))
-            self.entries["email_id"].insert(0, str(initial_values.get("email_id", "")))
-            self.entries["phone_number"].insert(0, str(initial_values.get("phone_number", "")))
+            self.entries["first_name"].insert(
+                0,
+                str(initial_values.get("first_name", "")),
+            )
+            self.entries["last_name"].insert(
+                0,
+                str(initial_values.get("last_name", "")),
+            )
+            self.entries["email_id"].insert(
+                0,
+                str(initial_values.get("email_id", "")),
+            )
+            self.entries["phone_number"].insert(
+                0,
+                str(initial_values.get("phone_number", "")),
+            )
 
         self.entries["phone_number"].configure(
             validate="key",
@@ -77,7 +116,10 @@ class CustomerInfoDialog(tk.Toplevel):
             ),
         )
         self.entries["email_id"].bind("<FocusOut>", self._validate_email_id)
-        self.entries["phone_number"].bind("<FocusOut>", self._validate_phone_number)
+        self.entries["phone_number"].bind(
+            "<FocusOut>",
+            self._validate_phone_number,
+        )
         self.entries["email_id"].bind(
             "<FocusIn>",
             lambda _event: self._clear_field_after_error("email_id"),
@@ -97,7 +139,12 @@ class CustomerInfoDialog(tk.Toplevel):
             state="disabled",
         )
         self.ok_button.pack(side="left", padx=(0, 8))
-        tk.Button(buttons, text="Cancel", width=10, command=self._cancel).pack(side="left")
+        tk.Button(
+            buttons,
+            text="Cancel",
+            width=10,
+            command=self._cancel,
+        ).pack(side="left")
 
         form.grid_columnconfigure(1, weight=1)
         for field_var in self._field_vars.values():
@@ -125,7 +172,10 @@ class CustomerInfoDialog(tk.Toplevel):
 
     @staticmethod
     def _is_valid_email(email_id: str) -> bool:
-        return re.fullmatch(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+", email_id) is not None
+        return (
+            re.fullmatch(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+", email_id)
+            is not None
+        )
 
     @staticmethod
     def _is_valid_phone_number(phone_number: str) -> bool:
@@ -188,8 +238,11 @@ class CustomerInfoDialog(tk.Toplevel):
                 )
             return
 
-        if not self._is_valid_email(values[2]) or not self._is_valid_phone_number(
-            self.entries["phone_number"].get()
+        if (
+            not self._is_valid_email(values[2])
+            or not self._is_valid_phone_number(
+                self.entries["phone_number"].get()
+            )
         ):
             return
 
@@ -210,7 +263,10 @@ class CustomerInfoDialog(tk.Toplevel):
         if on_save(saved_customer_info):
             self.destroy()
 
-    def _persist_customer_info(self, values: tuple[str, str, str, str]) -> tuple[dict[str, str | int], bool]:
+    def _persist_customer_info(
+        self,
+        values: tuple[str, str, str, str],
+    ) -> tuple[dict[str, str | int], bool]:
         if self.initial_values is None:
             return backendservice.add_customer_info(*values)
 

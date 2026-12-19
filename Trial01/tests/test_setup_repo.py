@@ -90,14 +90,26 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
     customer_info_definition = setup_repo.TABLE_DEFINITIONS["customer_info"]
     assert all(
         column in customer_info_definition
-        for column in ("id", "first_name", "last_name", "email_id", "phone_number")
+        for column in (
+            "id",
+            "first_name",
+            "last_name",
+            "email_id",
+            "phone_number",
+        )
     )
     assert "id INT AUTO_INCREMENT PRIMARY KEY" in customer_info_definition
     assert "UNIQUE KEY uq_customer_info_record" in customer_info_definition
-    assert "customizations TEXT NOT NULL" in setup_repo.TABLE_DEFINITIONS["orders"]
+    assert (
+        "customizations TEXT NOT NULL"
+        in setup_repo.TABLE_DEFINITIONS["orders"]
+    )
     assert len(database_cursor.executemany_calls) == 5
     assert "users" in database_cursor.executemany_calls[0][0]
-    customer_info_insert, customer_info_rows = database_cursor.executemany_calls[1]
+    (
+        customer_info_insert,
+        customer_info_rows,
+    ) = database_cursor.executemany_calls[1]
     assert "INSERT INTO customer_info" in customer_info_insert
     assert customer_info_rows == setup_repo.CUSTOMER_INFO
     order_insert, order_rows = database_cursor.executemany_calls[2]
@@ -158,7 +170,10 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
             (row[1] for row in user_rows),
         )
     )
-    assert all(row[1] not in ("password123", "password456") for row in user_rows)
+    assert all(
+        row[1] not in ("password123", "password456")
+        for row in user_rows
+    )
     assert database_cursor.executemany_calls[2][1] == setup_repo.CUSTOMER_INFO
     assert "orders" in database_cursor.executemany_calls[3][0]
     _assert_image_rows(

@@ -223,7 +223,9 @@ def test_mysql_repository_generates_formatted_booking_id(monkeypatch):
     assert connection.committed
 
 
-def test_mysql_repository_reuses_another_record_when_update_would_duplicate(monkeypatch):
+def test_mysql_repository_reuses_matching_record_on_duplicate_update(
+    monkeypatch,
+):
     cursor = FakeCursor(
         fetch_results=[
             (12, "Alex", "Morgan", "alex@example.com", "555-0101"),
@@ -292,10 +294,13 @@ def test_duplicate_customer_info_is_reused_for_current_session(monkeypatch):
     main.window = object()
     main.current_customer_info = None
     main.pending_booking_selection = None
+    def configure_button(self, **kwargs):
+        self.text = kwargs["text"]
+
     main.customer_info_button = type(
         "Button",
         (),
-        {"configure": lambda self, **kwargs: setattr(self, "text", kwargs["text"])},
+        {"configure": configure_button},
     )()
     notifications = []
     monkeypatch.setattr(
@@ -342,10 +347,13 @@ def test_existing_customer_is_updated_and_button_name_changes():
         "email_id": "alex@example.com",
         "phone_number": "555-0101",
     }
+    def configure_button(self, **kwargs):
+        self.text = kwargs["text"]
+
     main.customer_info_button = type(
         "Button",
         (),
-        {"configure": lambda self, **kwargs: setattr(self, "text", kwargs["text"])},
+        {"configure": configure_button},
     )()
     updated_record = {
         "id": 12,
@@ -378,7 +386,13 @@ def test_customer_info_dialog_opens_with_current_values(monkeypatch):
     captured = {}
 
     class DialogStub:
-        def __init__(self, parent, on_save, initial_values=None, on_cancel=None):
+        def __init__(
+            self,
+            parent,
+            on_save,
+            initial_values=None,
+            on_cancel=None,
+        ):
             captured["initial_values"] = initial_values
 
     monkeypatch.setattr(main_window, "CustomerInfoDialog", DialogStub)
@@ -415,7 +429,13 @@ def test_booking_collects_customer_info_then_uses_its_id(monkeypatch):
     captured_dialog = {}
 
     class DialogStub:
-        def __init__(self, parent, on_save, initial_values=None, on_cancel=None):
+        def __init__(
+            self,
+            parent,
+            on_save,
+            initial_values=None,
+            on_cancel=None,
+        ):
             captured_dialog["on_save"] = on_save
             captured_dialog["on_cancel"] = on_cancel
 
@@ -652,7 +672,7 @@ def test_customer_info_dialog_keeps_ok_disabled_for_invalid_contact_values():
     assert dialog.ok_button.options["state"] == "disabled"
 
 
-def test_customer_info_dialog_shows_email_popup_and_clears_value_on_focus_in(monkeypatch):
+def test_email_error_popup_clears_value_on_focus_in(monkeypatch):
     dialog = _dialog_for_submit(lambda *_values: True)
     dialog.entries["email_id"].value = "invalid-email"
     warnings = []
@@ -673,7 +693,7 @@ def test_customer_info_dialog_shows_email_popup_and_clears_value_on_focus_in(mon
     assert dialog.entries["email_id"].get() == ""
 
 
-def test_customer_info_dialog_shows_phone_popup_and_clears_value_on_focus_in(monkeypatch):
+def test_phone_error_popup_clears_value_on_focus_in(monkeypatch):
     dialog = _dialog_for_submit(lambda *_values: True)
     dialog.entries["phone_number"].value = "123456789"
     warnings = []

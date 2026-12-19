@@ -40,7 +40,10 @@ def car_colours(car: dict[str, Any]) -> list[str]:
         "CR-104": ["Black", "Orange", "Blue", "Silver", "White", "Brown"],
         "CR-105": ["Black", "Red", "White", "Blue", "Silver", "Pink"],
         "CR-106": ["Black", "Green", "Red", "Blue", "Silver", "Yellow"],
-    }.get(str(car.get("carId", "")), ["Black", "Red", "Blue", "White", "Silver", "Yellow"])
+    }.get(
+        str(car.get("carId", "")),
+        ["Black", "Red", "Blue", "White", "Silver", "Yellow"],
+    )
 
 
 def default_car_colour(car: dict[str, Any]) -> str:

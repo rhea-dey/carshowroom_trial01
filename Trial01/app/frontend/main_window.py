@@ -53,7 +53,11 @@ class MainWindow:
         self.background.place(x=0, y=0, relwidth=1, relheight=1)
 
         with Image.open(BACKGROUND_IMAGE) as image:
-            fitted = ImageOps.fit(image, (width, height), method=Image.Resampling.LANCZOS)
+            fitted = ImageOps.fit(
+                image,
+                (width, height),
+                method=Image.Resampling.LANCZOS,
+            )
         self.photo = ImageTk.PhotoImage(fitted)
         self.background.configure(image=self.photo)
 
@@ -108,8 +112,14 @@ class MainWindow:
                 self.workarea,
                 self.selections,
                 on_car_selected=self._show_car_details,
-                on_add_selection=lambda selection: self._add_selection(selection, show_comparison=False),
-                on_remove_selection=lambda selection: self._remove_selection(selection, show_comparison=False),
+                on_add_selection=lambda selection: self._add_selection(
+                    selection,
+                    show_comparison=False,
+                ),
+                on_remove_selection=lambda selection: self._remove_selection(
+                    selection,
+                    show_comparison=False,
+                ),
                 on_compare_selections=self._show_comparison,
             )
         )
@@ -136,7 +146,11 @@ class MainWindow:
             )
         )
 
-    def _add_selection(self, selection: dict[str, Any], show_comparison: bool = True) -> None:
+    def _add_selection(
+        self,
+        selection: dict[str, Any],
+        show_comparison: bool = True,
+    ) -> None:
         car_id = selection["car"].get("carId")
         if any(item["car"].get("carId") == car_id for item in self.selections):
             messagebox.showinfo(
@@ -148,7 +162,10 @@ class MainWindow:
         if len(self.selections) >= 3:
             messagebox.showinfo(
                 "Selection full",
-                "You can compare up to 3 cars. Remove one before adding another.",
+                (
+                    "You can compare up to 3 cars. "
+                    "Remove one before adding another."
+                ),
                 parent=self.window,
             )
             return
@@ -158,7 +175,11 @@ class MainWindow:
         if show_comparison:
             self._show_comparison()
 
-    def _remove_selection(self, selection: dict[str, Any], show_comparison: bool = True) -> None:
+    def _remove_selection(
+        self,
+        selection: dict[str, Any],
+        show_comparison: bool = True,
+    ) -> None:
         self.selections.remove(selection)
         if show_comparison:
             self._show_comparison()
@@ -198,7 +219,11 @@ class MainWindow:
                 },
             )
         except ValueError as error:
-            messagebox.showerror("Booking failed", str(error), parent=self.window)
+            messagebox.showerror(
+                "Booking failed",
+                str(error),
+                parent=self.window,
+            )
             return
         self._display_page(
             BookingPage(
@@ -213,7 +238,9 @@ class MainWindow:
                     f"{self.current_customer_info['last_name']}"
                 ).strip(),
                 customer_phone=str(self.current_customer_info["phone_number"]),
-                customer_email=str(self.current_customer_info.get("email_id", "")),
+                customer_email=str(
+                    self.current_customer_info.get("email_id", "")
+                ),
                 show_back_to_comparison=len(self.selections) > 1,
             )
         )
@@ -249,7 +276,10 @@ class MainWindow:
             on_save=self._save_customer_info,
         )
 
-    def _save_customer_info(self, saved_customer_info: tuple[dict[str, str | int], bool]) -> bool:
+    def _save_customer_info(
+        self,
+        saved_customer_info: tuple[dict[str, str | int], bool],
+    ) -> bool:
         customer_info, already_exists = saved_customer_info
         self.current_customer_info = customer_info
         if self.customer_info_button is not None:
@@ -259,7 +289,10 @@ class MainWindow:
         if already_exists:
             messagebox.showinfo(
                 "Customer Info",
-                "This customer record already exists. The existing record will be used for this session.",
+                (
+                    "This customer record already exists. The existing "
+                    "record will be used for this session."
+                ),
                 parent=self.customer_info_dialog or self.window,
             )
         pending_selection = self.pending_booking_selection

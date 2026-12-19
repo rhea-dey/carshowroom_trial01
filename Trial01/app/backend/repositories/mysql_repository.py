@@ -12,7 +12,13 @@ project_root = Path(__file__).resolve().parents[3]
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
-from app.backend.repositories.config import DB_HOST, DB_NAME, DB_PASSWORD, DB_PORT, DB_USER
+from app.backend.repositories.config import (
+    DB_HOST,
+    DB_NAME,
+    DB_PASSWORD,
+    DB_PORT,
+    DB_USER,
+)
 
 class MySqlRepository:
     """MySQL-backed repository for showroom data."""
@@ -46,7 +52,13 @@ class MySqlRepository:
             cursor.close()
             connection.close()
 
-    def add_customer_info(self, first_name: str, last_name: str, email_id: str, phone_number: str) -> tuple[dict[str, str | int], bool]:
+    def add_customer_info(
+        self,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
         connection = self._connect()
         cursor = connection.cursor()
         values = (first_name, last_name, email_id, phone_number)
@@ -88,7 +100,14 @@ class MySqlRepository:
             cursor.close()
             connection.close()
 
-    def update_customer_info(self, customer_info_id: int, first_name: str, last_name: str, email_id: str, phone_number: str) -> tuple[dict[str, str | int], bool]:
+    def update_customer_info(
+        self,
+        customer_info_id: int,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
         connection = self._connect()
         cursor = connection.cursor()
         values = (first_name, last_name, email_id, phone_number)
@@ -145,7 +164,10 @@ class MySqlRepository:
                     raise
                 connection.rollback()
                 existing_record = self._find_customer_info(cursor, values)
-                if existing_record is None or existing_record["id"] == customer_info_id:
+                if (
+                    existing_record is None
+                    or existing_record["id"] == customer_info_id
+                ):
                     raise
                 return existing_record, True
 
@@ -161,7 +183,10 @@ class MySqlRepository:
             connection.close()
 
     @staticmethod
-    def _find_customer_info(cursor, values: tuple[str, str, str, str]) -> dict[str, str | int] | None:
+    def _find_customer_info(
+        cursor,
+        values: tuple[str, str, str, str],
+    ) -> dict[str, str | int] | None:
         cursor.execute(
             """
             SELECT id, first_name, last_name, email_id, phone_number
@@ -198,7 +223,10 @@ class MySqlRepository:
             )
             rows = cursor.fetchall()
             cursor.execute("SELECT car_id, image_data FROM car_images")
-            images = {row["car_id"]: row["image_data"] for row in cursor.fetchall()}
+            images = {
+                row["car_id"]: row["image_data"]
+                for row in cursor.fetchall()
+            }
         finally:
             cursor.close()
             connection.close()
@@ -213,7 +241,11 @@ class MySqlRepository:
                     "price": row["price"],
                     "displayPrice": self._format_price(row["price"]),
                     "category": row["category"],
-                    "images": [images[row["car_id"]]] if row["car_id"] in images else [],
+                    "images": (
+                        [images[row["car_id"]]]
+                        if row["car_id"] in images
+                        else []
+                    ),
                 },
             )
         return list(catalog.values())
@@ -236,7 +268,9 @@ class MySqlRepository:
                 f"{booking_token[:4]}-{booking_token[4:8]}-{booking_token[8:]}"
             )
             confirmation_date = (
-                datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+                datetime.now(timezone.utc)
+                .isoformat(timespec="seconds")
+                .replace("+00:00", "Z")
             )
             cursor.execute(
                 """
@@ -289,7 +323,8 @@ class MySqlRepository:
             cursor.execute(
                 """
                 SELECT car_id, model, price, category, engine, description,
-                       fuel_capacity, dimensions, features, mileage, highest_speed
+                       fuel_capacity, dimensions, features, mileage,
+                       highest_speed
                 FROM cars
                 WHERE car_id = %s
                 """,
@@ -328,5 +363,7 @@ class MySqlRepository:
             "mileage": row["mileage"],
             "highestSpeed": row["highest_speed"],
             "images": [image["image_data"] for image in image_rows],
-            "customImages": [image["image_data"] for image in custom_image_rows],
+            "customImages": [
+                image["image_data"] for image in custom_image_rows
+            ],
         }

@@ -13,12 +13,15 @@ from app.backend.services.catalog_service import CatalogService
 class CarShowroomBackend:
     """Pure Python backend service for Tkinter or other local frontends.
 
-    This class exposes the PRD-defined functional endpoints as methods instead of
-    HTTP routes, so it can be called directly from a desktop application.
+    This class exposes the PRD-defined functional endpoints as methods
+    instead of HTTP routes, so it can be called directly from a desktop
+    application.
     """
 
     def __init__(self, repository: MySqlRepository | None = None):
-        self.repository = repository if repository is not None else MySqlRepository()
+        self.repository = (
+            repository if repository is not None else MySqlRepository()
+        )
         self.auth_service = AuthService(self.repository)
         self.catalog_service = CatalogService(self.repository)
         self.booking_service = BookingService(self.repository)
@@ -26,11 +29,35 @@ class CarShowroomBackend:
     def login(self, username: str, password: str) -> dict[str, bool | str]:
         return self.auth_service.login(username, password)
 
-    def add_customer_info(self, first_name: str, last_name: str, email_id: str, phone_number: str, ) -> tuple[dict[str, str | int], bool]:
-        return self.repository.add_customer_info(first_name, last_name, email_id, phone_number)
+    def add_customer_info(
+        self,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
+        return self.repository.add_customer_info(
+            first_name,
+            last_name,
+            email_id,
+            phone_number,
+        )
 
-    def update_customer_info(self, customer_info_id: int, first_name: str, last_name: str, email_id: str, phone_number: str, ) -> tuple[dict[str, str | int], bool]:
-        return self.repository.update_customer_info(customer_info_id, first_name, last_name, email_id, phone_number)
+    def update_customer_info(
+        self,
+        customer_info_id: int,
+        first_name: str,
+        last_name: str,
+        email_id: str,
+        phone_number: str,
+    ) -> tuple[dict[str, str | int], bool]:
+        return self.repository.update_customer_info(
+            customer_info_id,
+            first_name,
+            last_name,
+            email_id,
+            phone_number,
+        )
 
     def fetch_catalog(self) -> dict[str, list[dict[str, object]]]:
         return {"cars": self.catalog_service.get_catalog()}
@@ -38,8 +65,17 @@ class CarShowroomBackend:
     def fetch_car_detail(self, car_id: str) -> dict[str, object]:
         return self.catalog_service.get_car_detail(car_id)
 
-    def trigger_booking(self, customer_id: str, car_id: str, customizations: dict[str, str] | None = None) -> dict[str, str]:
-        booking_id = self.booking_service.trigger_booking(customer_id, car_id, customizations)
+    def trigger_booking(
+        self,
+        customer_id: str,
+        car_id: str,
+        customizations: dict[str, str] | None = None,
+    ) -> dict[str, str]:
+        booking_id = self.booking_service.trigger_booking(
+            customer_id,
+            car_id,
+            customizations,
+        )
         return {"bookingId": booking_id}
 
 backendservice = CarShowroomBackend()

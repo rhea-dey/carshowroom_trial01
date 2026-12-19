@@ -6,7 +6,11 @@ class BookingService:
     def __init__(self, repository: MySqlRepository):
         self.repository = repository
 
-    def trigger_booking(self, customer_id: str, car_id: str, customizations: dict[str, str] | None = None,
+    def trigger_booking(
+        self,
+        customer_id: str,
+        car_id: str,
+        customizations: dict[str, str] | None = None,
     ) -> str:
         if self.repository.get_car_detail(car_id) is None:
             raise ValueError("Car not found")

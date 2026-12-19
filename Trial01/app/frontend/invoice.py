@@ -16,7 +16,13 @@ from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import (
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 from app.frontend.assets.theme import COLORS, FONTS, PDF_FONTS, PDF_FONT_SIZES
 
@@ -53,7 +59,10 @@ def _invoice_text(
             f"Interior: {selection.get('seatColour', 'As selected')}",
             f"Wheels: {selection.get('tyreSize', 'As selected')}",
             f"Total: INR {car_price:,.2f}",
-            "Customisation charges are included. Tax calculation is not configured.",
+            (
+                "Customisation charges are included. "
+                "Tax calculation is not configured."
+            ),
         )
     )
 
@@ -124,13 +133,32 @@ def _write_invoice_pdf(
     details = [
         ["Booking ID", booking_id, "Customer ID", customer_id],
         ["Customer", customer_name, "Email", customer_email or "Not provided"],
-        ["Phone", customer_phone or "Not provided", "Vehicle", str(car.get("model", "N/A"))],
-        ["Car ID", str(car.get("carId", "N/A")), "Exterior", str(selection.get("carColour", "As selected"))],
-        ["Interior", str(selection.get("seatColour", "As selected")), "Wheels", str(selection.get("tyreSize", "As selected"))],
+        [
+            "Phone",
+            customer_phone or "Not provided",
+            "Vehicle",
+            str(car.get("model", "N/A")),
+        ],
+        [
+            "Car ID",
+            str(car.get("carId", "N/A")),
+            "Exterior",
+            str(selection.get("carColour", "As selected")),
+        ],
+        [
+            "Interior",
+            str(selection.get("seatColour", "As selected")),
+            "Wheels",
+            str(selection.get("tyreSize", "As selected")),
+        ],
     ]
     rows = [
         ["Item", "Details", "Amount"],
-        ["Base car price", str(car.get("model", "Vehicle")), f"INR {car_price:,.2f}"],
+        [
+            "Base car price",
+            str(car.get("model", "Vehicle")),
+            f"INR {car_price:,.2f}",
+        ],
         [
             "Customisation",
             f"{selection.get('carColour', 'As selected')} / "
@@ -145,17 +173,42 @@ def _write_invoice_pdf(
         Paragraph("INVOICE", styles["InvoiceHeading"]),
         Spacer(1, 0.18 * inch),
         Table(
-            [[Paragraph(
-                escape(str(value)),
-                styles["InvoiceBodyBold"] if index % 2 == 0 else styles["InvoiceBody"],
-            )
-              for index, value in enumerate(row)] for row in details],
+            [
+                [
+                    Paragraph(
+                        escape(str(value)),
+                        (
+                            styles["InvoiceBodyBold"]
+                            if index % 2 == 0
+                            else styles["InvoiceBody"]
+                        ),
+                    )
+                    for index, value in enumerate(row)
+                ]
+                for row in details
+            ],
             colWidths=[0.9 * inch, 2.2 * inch, 0.9 * inch, 2.3 * inch],
             style=TableStyle(
                 [
-                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(COLORS["background"])),
-                    ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(COLORS["ink"])),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(COLORS["line"])),
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, -1),
+                        colors.HexColor(COLORS["background"]),
+                    ),
+                    (
+                        "TEXTCOLOR",
+                        (0, 0),
+                        (-1, -1),
+                        colors.HexColor(COLORS["ink"]),
+                    ),
+                    (
+                        "GRID",
+                        (0, 0),
+                        (-1, -1),
+                        0.4,
+                        colors.HexColor(COLORS["line"]),
+                    ),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                     ("LEFTPADDING", (0, 0), (-1, -1), 8),
                     ("RIGHTPADDING", (0, 0), (-1, -1), 8),
@@ -168,13 +221,35 @@ def _write_invoice_pdf(
         Paragraph("BILLING BREAKDOWN", styles["InvoiceHeading"]),
         Spacer(1, 0.1 * inch),
         Table(
-            [[Paragraph(escape(str(value)), styles["InvoiceBody"]) for value in row] for row in rows],
+            [
+                [
+                    Paragraph(escape(str(value)), styles["InvoiceBody"])
+                    for value in row
+                ]
+                for row in rows
+            ],
             colWidths=[1.6 * inch, 3.6 * inch, 1.1 * inch],
             style=TableStyle(
                 [
-                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(COLORS["ink"])),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor(COLORS["white"])),
-                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(COLORS["line"])),
+                    (
+                        "BACKGROUND",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(COLORS["ink"]),
+                    ),
+                    (
+                        "TEXTCOLOR",
+                        (0, 0),
+                        (-1, 0),
+                        colors.HexColor(COLORS["white"]),
+                    ),
+                    (
+                        "GRID",
+                        (0, 0),
+                        (-1, -1),
+                        0.4,
+                        colors.HexColor(COLORS["line"]),
+                    ),
                     ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                     ("ALIGN", (2, 1), (2, -1), "RIGHT"),
                     ("LEFTPADDING", (0, 0), (-1, -1), 8),
@@ -294,8 +369,20 @@ def display_invoice(
         row = tk.Frame(breakdown, bg=COLORS["card"])
         row.pack(fill="x", pady=7)
         font = FONTS["text_bold"] if strong else FONTS["text"]
-        tk.Label(row, text=label, font=font, fg=COLORS["ink"], bg=COLORS["card"]).pack(side="left")
-        tk.Label(row, text=value, font=font, fg=COLORS["ink"], bg=COLORS["card"]).pack(side="right")
+        tk.Label(
+            row,
+            text=label,
+            font=font,
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
+        ).pack(side="left")
+        tk.Label(
+            row,
+            text=value,
+            font=font,
+            fg=COLORS["ink"],
+            bg=COLORS["card"],
+        ).pack(side="right")
 
     bill_row("Base car price", f"₹{car_price:,.2f}")
     bill_row("Exterior colour", str(selection.get("carColour", "As selected")))
@@ -308,7 +395,10 @@ def display_invoice(
 
     tk.Label(
         content,
-        text="Customisation charges are included in the displayed price. Tax calculation is not configured.",
+        text=(
+            "Customisation charges are included in the displayed price. "
+            "Tax calculation is not configured."
+        ),
         font=FONTS["text_small"],
         bg=COLORS["background"],
         fg=COLORS["muted"],
@@ -336,10 +426,9 @@ def display_invoice(
             customer_phone,
             car_price,
         )
-        mailto = (
-            f"mailto:{quote(customer_email, safe='@')}"
-            f"?{urlencode({'subject': f'RheaLaysa Cars invoice {booking_id}', 'body': email_body})}"
-        )
+        email_subject = f"RheaLaysa Cars invoice {booking_id}"
+        query = urlencode({"subject": email_subject, "body": email_body})
+        mailto = f"mailto:{quote(customer_email, safe='@')}?{query}"
         try:
             opened = webbrowser.open(mailto)
         except webbrowser.Error as error:
@@ -420,7 +509,11 @@ def display_invoice(
     buttons = tk.Frame(footer, bg=COLORS["background"])
     buttons.pack(fill="x")
     for column in range(3):
-        buttons.grid_columnconfigure(column, weight=1, uniform="invoice-actions")
+        buttons.grid_columnconfigure(
+            column,
+            weight=1,
+            uniform="invoice-actions",
+        )
     for column, (text, command) in enumerate(
         (
             ("EMAIL INVOICE", email_invoice),
@@ -443,4 +536,9 @@ def display_invoice(
             cursor="hand2",
             pady=12,
             command=command,
-        ).grid(row=0, column=column, sticky="ew", padx=(0 if column == 0 else 8, 0))
+        ).grid(
+            row=0,
+            column=column,
+            sticky="ew",
+            padx=(0 if column == 0 else 8, 0),
+        )

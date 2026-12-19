@@ -88,13 +88,24 @@ class LoginWindow:
 
     def _open_mainwindow(self) -> None:
         if not self.username.get().strip() or not self.password.get():
-            messagebox.showwarning("Sign in", "Enter a username and password to continue.", parent=self.root)
+            messagebox.showwarning(
+                "Sign in",
+                "Enter a username and password to continue.",
+                parent=self.root,
+            )
             return
         
         try:
-            backendservice.login(self.username.get().strip(), self.password.get())
+            backendservice.login(
+                self.username.get().strip(),
+                self.password.get(),
+            )
         except ValueError:
-            messagebox.showerror("Login failed", "Invalid username or password.", parent=self.root)
+            messagebox.showerror(
+                "Login failed",
+                "Invalid username or password.",
+                parent=self.root,
+            )
             return
 
         self.main_window = MainWindow(self.root)

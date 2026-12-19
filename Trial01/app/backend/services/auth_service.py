@@ -24,7 +24,12 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, stored_hash: str) -> bool:
     try:
-        algorithm, iteration_text, salt_text, expected_hash_text = stored_hash.split("$")
+        (
+            algorithm,
+            iteration_text,
+            salt_text,
+            expected_hash_text,
+        ) = stored_hash.split("$")
         iterations = int(iteration_text)
         salt = bytes.fromhex(salt_text)
         expected_hash = bytes.fromhex(expected_hash_text)

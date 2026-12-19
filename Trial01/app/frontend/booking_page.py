@@ -65,7 +65,12 @@ class BookingPage(tk.Frame):
         content = tk.Frame(self, bg=COLORS["background"])
         content.pack(fill="both", expand=True, padx=28, pady=(0, 10))
         content.grid_columnconfigure(0, weight=8, uniform="booking")
-        content.grid_columnconfigure(1, weight=2, minsize=280, uniform="booking")
+        content.grid_columnconfigure(
+            1,
+            weight=2,
+            minsize=280,
+            uniform="booking",
+        )
         content.grid_rowconfigure(0, weight=1)
 
         vehicle_card = tk.Frame(content, bg=COLORS["card"], padx=16, pady=16)
@@ -88,7 +93,11 @@ class BookingPage(tk.Frame):
             colour=selection["carColour"],
         )
         if photo:
-            image_label = tk.Label(image_box, image=photo, bg=COLORS["image_background"])
+            image_label = tk.Label(
+                image_box,
+                image=photo,
+                bg=COLORS["image_background"],
+            )
             image_label.image = photo
             image_label.pack(fill="both", expand=True)
         else:
@@ -119,7 +128,12 @@ class BookingPage(tk.Frame):
         ).grid(row=1, column=0, sticky="w")
         tk.Label(
             vehicle_info,
-            text=str(car.get("displayPrice", format_price(car.get("price", "")))),
+            text=str(
+                car.get(
+                    "displayPrice",
+                    format_price(car.get("price", "")),
+                )
+            ),
             font=FONTS["price_large"],
             fg=COLORS["ink"],
             bg=COLORS["card"],
@@ -131,7 +145,11 @@ class BookingPage(tk.Frame):
         summary_details = tk.Frame(summary, bg=COLORS["card"])
         summary_details.grid(row=0, column=0, sticky="nsew")
         summary_details.grid_columnconfigure(0, weight=1)
-        button_row = self._render_configuration_table(summary_details, selection, booking_id)
+        button_row = self._render_configuration_table(
+            summary_details,
+            selection,
+            booking_id,
+        )
 
         tk.Button(
             summary_details,
@@ -161,7 +179,10 @@ class BookingPage(tk.Frame):
 
         tk.Label(
             self,
-            text="Booking request recorded. Payment processing is not configured in this demo.",
+            text=(
+                "Booking request recorded. Payment processing is not "
+                "configured in this demo."
+            ),
             font=FONTS["text_small"],
             fg=COLORS["muted"],
             bg=COLORS["background"],
@@ -214,7 +235,12 @@ class BookingPage(tk.Frame):
             bg=COLORS["card"],
         ).grid(row=1, column=0, sticky="w", pady=(4, 14))
 
-        id_panel = tk.Frame(parent, bg=COLORS["booking_reference_background"], padx=12, pady=10)
+        id_panel = tk.Frame(
+            parent,
+            bg=COLORS["booking_reference_background"],
+            padx=12,
+            pady=10,
+        )
         id_panel.grid(row=2, column=0, sticky="ew", pady=(0, 16))
         tk.Label(
             id_panel,
@@ -245,7 +271,10 @@ class BookingPage(tk.Frame):
             ),
         ]
         specification_start_row = 3
-        for index, (label, value) in enumerate(rows, start=specification_start_row):
+        for index, (label, value) in enumerate(
+            rows,
+            start=specification_start_row,
+        ):
             row = tk.Frame(parent, bg=COLORS["card"])
             row.grid(row=index, column=0, sticky="ew", pady=(0, 11))
             tk.Label(

@@ -134,19 +134,31 @@ def test_invoice_actions_email_save_and_print(monkeypatch, tmp_path):
     saved_path = tmp_path / "downloaded-invoice.pdf"
     monkeypatch.setattr(invoice.tk, "Toplevel", FakeWidget)
     monkeypatch.setattr(invoice.tk, "Frame", FakeWidget)
-    monkeypatch.setattr(invoice.tk, "Label", lambda *_args, **_kwargs: FakeWidget())
+    monkeypatch.setattr(
+        invoice.tk,
+        "Label",
+        lambda *_args, **_kwargs: FakeWidget(),
+    )
     monkeypatch.setattr(
         invoice.tk,
         "Button",
         lambda _parent, **options: buttons.append(options) or FakeWidget(),
     )
-    monkeypatch.setattr(invoice.webbrowser, "open", lambda url: email_links.append(url) or True)
+    monkeypatch.setattr(
+        invoice.webbrowser,
+        "open",
+        lambda url: email_links.append(url) or True,
+    )
     monkeypatch.setattr(
         invoice.filedialog,
         "asksaveasfilename",
         lambda **_kwargs: str(saved_path),
     )
-    monkeypatch.setattr(invoice.messagebox, "showinfo", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(
+        invoice.messagebox,
+        "showinfo",
+        lambda *_args, **_kwargs: None,
+    )
     monkeypatch.setattr(invoice.tempfile, "gettempdir", lambda: str(tmp_path))
     monkeypatch.setattr(invoice.sys, "platform", "win32")
     monkeypatch.setattr(
@@ -159,7 +171,11 @@ def test_invoice_actions_email_save_and_print(monkeypatch, tmp_path):
     invoice.display_invoice(
         FakeWidget(),
         {
-            "car": {"carId": "CR-101", "model": "Panther GLS 130", "price": "1234.50"},
+            "car": {
+                "carId": "CR-101",
+                "model": "Panther GLS 130",
+                "price": "1234.50",
+            },
             "carColour": "Purple",
             "seatColour": "Tan",
             "tyreSize": "17 Inch",
@@ -179,4 +195,6 @@ def test_invoice_actions_email_save_and_print(monkeypatch, tmp_path):
     assert email_links and email_links[0].startswith("mailto:alex@example.com?")
     assert saved_path.read_bytes().startswith(b"%PDF-")
     assert print_paths == [(str(tmp_path / "invoice-booking-007.pdf"), "print")]
-    assert (tmp_path / "invoice-booking-007.pdf").read_bytes().startswith(b"%PDF-")
+    assert (
+        tmp_path / "invoice-booking-007.pdf"
+    ).read_bytes().startswith(b"%PDF-")

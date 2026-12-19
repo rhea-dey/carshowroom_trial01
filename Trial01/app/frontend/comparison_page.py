@@ -53,7 +53,11 @@ class ComparisonPage(tk.Frame):
         ).pack(anchor="w")
         tk.Label(
             heading,
-            text=f"Review up to three vehicles and their selected configurations  ·  {len(selections)}/3 selected",
+            text=(
+                "Review up to three vehicles and their "
+                "selected configurations  "
+                f"·  {len(selections)}/3 selected"
+            ),
             font=FONTS["text"],
             fg=COLORS["muted"],
             bg=COLORS["background"],
@@ -71,7 +75,10 @@ class ComparisonPage(tk.Frame):
             ).pack(anchor="w")
             tk.Label(
                 empty_state,
-                text="Return to the collection and add vehicles to compare their details.",
+                text=(
+                    "Return to the collection and add vehicles to compare "
+                    "their details."
+                ),
                 font=FONTS["text"],
                 fg=COLORS["muted"],
                 bg=COLORS["card"],
@@ -80,8 +87,16 @@ class ComparisonPage(tk.Frame):
 
         table_frame = tk.Frame(self, bg=COLORS["background"])
         table_frame.pack(fill="both", expand=True, padx=28, pady=(0, 22))
-        canvas = tk.Canvas(table_frame, bg=COLORS["background"], highlightthickness=0)
-        scrollbar = tk.Scrollbar(table_frame, orient="vertical", command=canvas.yview)
+        canvas = tk.Canvas(
+            table_frame,
+            bg=COLORS["background"],
+            highlightthickness=0,
+        )
+        scrollbar = tk.Scrollbar(
+            table_frame,
+            orient="vertical",
+            command=canvas.yview,
+        )
         table = tk.Frame(canvas, bg=COLORS["background"])
         window_id = canvas.create_window((0, 0), window=table, anchor="nw")
         canvas.configure(yscrollcommand=scrollbar.set)
@@ -105,7 +120,13 @@ class ComparisonPage(tk.Frame):
 
         for row_index, label in enumerate(COMPARISON_LABELS, start=1):
             label_cell = tk.Frame(table, bg=COLORS["soft"], padx=12, pady=12)
-            label_cell.grid(row=row_index, column=0, sticky="nsew", padx=(0, 1), pady=(0, 1))
+            label_cell.grid(
+                row=row_index,
+                column=0,
+                sticky="nsew",
+                padx=(0, 1),
+                pady=(0, 1),
+            )
             tk.Label(
                 label_cell,
                 text=label,
@@ -129,7 +150,11 @@ class ComparisonPage(tk.Frame):
                 tk.Label(
                     cell,
                     text=value,
-                    font=FONTS["text_small_bold"] if label == "PRICE" else FONTS["text_small"],
+                    font=(
+                        FONTS["text_small_bold"]
+                        if label == "PRICE"
+                        else FONTS["text_small"]
+                    ),
                     fg=COLORS["ink"],
                     bg=COLORS["card"],
                     wraplength=240,
@@ -142,7 +167,12 @@ class ComparisonPage(tk.Frame):
         empty_label.grid(row=action_row, column=0)
         for column, selection in enumerate(selections, start=1):
             actions = tk.Frame(table, bg=COLORS["background"], pady=10)
-            actions.grid(row=action_row, column=column, sticky="ew", padx=(0, 12))
+            actions.grid(
+                row=action_row,
+                column=column,
+                sticky="ew",
+                padx=(0, 12),
+            )
             actions.grid_columnconfigure(0, weight=1)
             tk.Button(
                 actions,
@@ -181,7 +211,13 @@ class ComparisonPage(tk.Frame):
     ) -> None:
         car = selection["car"]
         header = tk.Frame(table, bg=COLORS["card"], padx=12, pady=12)
-        header.grid(row=0, column=column, sticky="nsew", padx=(0, 1), pady=(0, 1))
+        header.grid(
+            row=0,
+            column=column,
+            sticky="nsew",
+            padx=(0, 1),
+            pady=(0, 1),
+        )
         header.grid_columnconfigure(0, weight=1)
         photo = load_car_image(
             car,
@@ -214,7 +250,12 @@ class ComparisonPage(tk.Frame):
         ).pack(anchor="w")
         tk.Label(
             header,
-            text=str(car.get("displayPrice", format_price(car.get("price", "")))),
+            text=str(
+                car.get(
+                    "displayPrice",
+                    format_price(car.get("price", "")),
+                )
+            ),
             font=FONTS["text_bold"],
             fg=COLORS["accent"],
             bg=COLORS["card"],
@@ -236,7 +277,10 @@ class ComparisonPage(tk.Frame):
             return str(car.get("dimensions", "Not listed"))
         if label == "HIGHLIGHTS":
             features = car.get("features", [])
-            return " · ".join(str(feature) for feature in features) or "Not listed"
+            return (
+                " · ".join(str(feature) for feature in features)
+                or "Not listed"
+            )
         if label == "POWERTRAIN":
             return str(car.get("engine", "Not listed"))
         if label == "EFFICIENCY":
@@ -244,7 +288,12 @@ class ComparisonPage(tk.Frame):
         if label == "TOP SPEED":
             return str(car.get("highestSpeed", "Not listed"))
         if label == "PRICE":
-            return str(car.get("displayPrice", format_price(car.get("price", ""))))
+            return str(
+                car.get(
+                    "displayPrice",
+                    format_price(car.get("price", "")),
+                )
+            )
         return str(car.get("category", "Not listed"))
 
     def _scroll_comparison(self, event: tk.Event) -> None:

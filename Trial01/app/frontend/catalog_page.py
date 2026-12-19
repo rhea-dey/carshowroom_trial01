@@ -3,7 +3,11 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.assets.catalog_assets import default_car_colour, format_price, load_car_image
+from app.frontend.assets.catalog_assets import (
+    default_car_colour,
+    format_price,
+    load_car_image,
+)
 from app.frontend.assets.theme import COLORS, COMPONENT_SIZES, FONTS
 
 class CatalogPage(tk.Frame):
@@ -62,8 +66,17 @@ class CatalogPage(tk.Frame):
             highlightcolor=COLORS["accent"],
             width=COMPONENT_SIZES["catalog_search_entry_width"],
         )
-        self.search_entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 8))
-        self.search_entry.bind("<KeyRelease>", lambda _event: self._filter_catalog())
+        self.search_entry.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            ipady=8,
+            padx=(0, 8),
+        )
+        self.search_entry.bind(
+            "<KeyRelease>",
+            lambda _event: self._filter_catalog(),
+        )
         tk.Button(
             self.search_frame,
             text="SEARCH",
@@ -81,10 +94,22 @@ class CatalogPage(tk.Frame):
 
         self.canvas_frame = tk.Frame(view, bg=COLORS["background"])
         self.canvas_frame.pack(fill="both", expand=True, padx=28, pady=(0, 12))
-        canvas = tk.Canvas(self.canvas_frame, bg=COLORS["background"], highlightthickness=0)
-        scrollbar = tk.Scrollbar(self.canvas_frame, orient="vertical", command=canvas.yview)
+        canvas = tk.Canvas(
+            self.canvas_frame,
+            bg=COLORS["background"],
+            highlightthickness=0,
+        )
+        scrollbar = tk.Scrollbar(
+            self.canvas_frame,
+            orient="vertical",
+            command=canvas.yview,
+        )
         self.cards_frame = tk.Frame(canvas, bg=COLORS["background"])
-        window_id = canvas.create_window((0, 0), window=self.cards_frame, anchor="nw")
+        window_id = canvas.create_window(
+            (0, 0),
+            window=self.cards_frame,
+            anchor="nw",
+        )
         canvas.configure(yscrollcommand=scrollbar.set)
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
@@ -100,7 +125,10 @@ class CatalogPage(tk.Frame):
         self.cards_frame.bind("<MouseWheel>", self._scroll_catalog)
 
         self.compare_frame = tk.Frame(view, bg=COLORS["soft"], padx=14, pady=8)
-        self.selection_icons_frame = tk.Frame(self.compare_frame, bg=COLORS["soft"])
+        self.selection_icons_frame = tk.Frame(
+            self.compare_frame,
+            bg=COLORS["soft"],
+        )
         self.selection_icons_frame.pack(fill="x", expand=True, pady=2)
         self.selection_button = tk.Button(
             self.selection_icons_frame,
@@ -160,7 +188,12 @@ class CatalogPage(tk.Frame):
         )
         card.configure(width=310, height=350)
 
-        image_box = tk.Frame(card, bg=COLORS["image_background"], width=300, height=190)
+        image_box = tk.Frame(
+            card,
+            bg=COLORS["image_background"],
+            width=300,
+            height=190,
+        )
         image_box.pack(fill="x", padx=10, pady=(10, 8))
         image_box.pack_propagate(False)
         photo = load_car_image(
@@ -207,7 +240,10 @@ class CatalogPage(tk.Frame):
             font=FONTS["label_small"],
         ).pack(fill="x", padx=14, pady=(2, 12))
 
-        self._bind_click(card, lambda selected=car: self.on_car_selected(selected))
+        self._bind_click(
+            card,
+            lambda selected=car: self.on_car_selected(selected),
+        )
         selected = self._find_selection(car)
         selection_var = tk.BooleanVar(value=selected is not None)
         selection_checkbox = tk.Checkbutton(
@@ -222,7 +258,10 @@ class CatalogPage(tk.Frame):
         selection_checkbox.place(relx=1.0, x=-12, y=12, anchor="ne")
         selection_checkbox.bind("<MouseWheel>", self._scroll_catalog)
 
-    def _toggle_selection(self, car: dict[str, Any], selection_var: tk.BooleanVar
+    def _toggle_selection(
+        self,
+        car: dict[str, Any],
+        selection_var: tk.BooleanVar,
     ) -> None:
         selection = self._find_selection(car)
         if selection_var.get() and selection is None:
@@ -251,7 +290,11 @@ class CatalogPage(tk.Frame):
             None,
         )
 
-    def _bind_click(self, widget: tk.Widget, callback: Callable[[], None]) -> None:
+    def _bind_click(
+        self,
+        widget: tk.Widget,
+        callback: Callable[[], None],
+    ) -> None:
         if isinstance(widget, (tk.Button, tk.Checkbutton)):
             widget.bind("<MouseWheel>", self._scroll_catalog)
             return

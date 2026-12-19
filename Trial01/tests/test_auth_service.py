@@ -30,7 +30,10 @@ def test_auth_service_validates_password_after_loading_user():
         (("Sales representative", hash_password("password123")), "incorrect"),
     ],
 )
-def test_auth_service_rejects_missing_user_or_incorrect_password(login_info, password):
+def test_auth_service_rejects_missing_user_or_incorrect_password(
+    login_info,
+    password,
+):
     service = AuthService(FakeAuthRepository(login_info))
 
     with pytest.raises(ValueError, match="Login Failure"):

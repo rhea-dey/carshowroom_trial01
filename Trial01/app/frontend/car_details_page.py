@@ -3,7 +3,13 @@ from typing import Any, Callable
 from PIL import ImageTk
 
 from app.backend.backend_service import backendservice
-from app.frontend.assets.catalog_assets import car_colours, colour_value, default_car_colour, format_price, load_car_image
+from app.frontend.assets.catalog_assets import (
+    car_colours,
+    colour_value,
+    default_car_colour,
+    format_price,
+    load_car_image,
+)
 from app.frontend.assets.theme import COLORS, FONTS
 
 class CarDetailsPage(tk.Frame):
@@ -74,7 +80,12 @@ class CarDetailsPage(tk.Frame):
         ).grid(row=1, column=0, sticky="w", pady=(0, 4))
         tk.Label(
             title,
-            text=str(self.car.get("displayPrice", format_price(self.car.get("price", "")))),
+            text=str(
+                self.car.get(
+                    "displayPrice",
+                    format_price(self.car.get("price", "")),
+                )
+            ),
             font=FONTS["price"],
             fg=COLORS["ink"],
             bg=COLORS["background"],
@@ -181,7 +192,9 @@ class CarDetailsPage(tk.Frame):
             justify="center",
             cursor="hand2",
             pady=10,
-            command=lambda: self.on_add_selection(self._current_configuration()),
+            command=lambda: self.on_add_selection(
+                self._current_configuration()
+            ),
         ).grid(row=1, column=0, sticky="ew", pady=(4, 0))
 
     def _add_options(
@@ -261,7 +274,10 @@ class CarDetailsPage(tk.Frame):
                 command=lambda value=option: select_colour(value),
             )
             swatch.pack(side="left", padx=(0, 5), pady=2)
-            swatch.bind("<Enter>", lambda _event, value=option: self._show_status(value))
+            swatch.bind(
+                "<Enter>",
+                lambda _event, value=option: self._show_status(value),
+            )
             swatches.append((option, swatch))
 
     def _select_option(
@@ -310,7 +326,9 @@ class CarDetailsPage(tk.Frame):
         ).grid(row=0, column=0, sticky="w")
         tk.Label(
             parent,
-            text=str(self.car.get("description") or "Description not available."),
+            text=str(
+                self.car.get("description") or "Description not available."
+            ),
             font=FONTS["text"],
             fg=COLORS["ink"],
             bg=COLORS["card"],
@@ -374,7 +392,11 @@ class CarDetailsPage(tk.Frame):
     def _set_detail_image(self, photo: ImageTk.PhotoImage) -> None:
         for child in self.detail_image_box.winfo_children():
             child.destroy()
-        label = tk.Label(self.detail_image_box, image=photo, bg=COLORS["image_background"])
+        label = tk.Label(
+            self.detail_image_box,
+            image=photo,
+            bg=COLORS["image_background"],
+        )
         label.image = photo
         label.pack(fill="both", expand=True)
 
