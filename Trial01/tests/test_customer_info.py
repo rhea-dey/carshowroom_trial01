@@ -6,7 +6,7 @@ from mysql.connector import errorcode
 from app.backend.repositories.mysql_repository import MySqlRepository
 from app.backend.services.auth_service import hash_password, verify_password
 from app.frontend.customer_info_dialog import CustomerInfoDialog
-from app.frontend import main_window
+from app.frontend import customer_info_dialog, main_window
 
 
 class FakeCursor:
@@ -526,15 +526,28 @@ class FakeEntry:
     def get(self):
         return self.value
 
+    def delete(self, _first, _last):
+        self.value = ""
+
+
+class FakeWidget:
+    def __init__(self):
+        self.options = {}
+
+    def configure(self, **options):
+        self.options.update(options)
+
 
 def _dialog_for_submit(on_save):
     dialog = CustomerInfoDialog.__new__(CustomerInfoDialog)
+    dialog._clear_after_error = set()
     dialog.entries = {
         "first_name": FakeEntry("Alex"),
         "last_name": FakeEntry("Morgan"),
         "email_id": FakeEntry("alex@example.com"),
-        "phone_number": FakeEntry("555-0101"),
+        "phone_number": FakeEntry("5550101234"),
     }
+    dialog.ok_button = FakeWidget()
     dialog.on_save = on_save
     dialog._persist_customer_info = lambda _values: (
         {
@@ -542,7 +555,7 @@ def _dialog_for_submit(on_save):
             "first_name": "Alex",
             "last_name": "Morgan",
             "email_id": "alex@example.com",
-            "phone_number": "555-0101",
+            "phone_number": "5550101234",
         },
         False,
     )
@@ -615,3 +628,74 @@ def test_customer_info_dialog_stays_open_if_save_fails():
     dialog._submit()
 
     assert not dialog.destroyed
+
+
+def test_customer_info_dialog_starts_disabled_and_enables_for_valid_values():
+    dialog = _dialog_for_submit(lambda *_values: True)
+    dialog.ok_button.configure(state="disabled")
+
+    assert dialog._update_ok_button()
+    assert dialog.ok_button.options["state"] == "normal"
+
+
+def test_customer_info_dialog_keeps_ok_disabled_for_invalid_contact_values():
+    dialog = _dialog_for_submit(lambda *_values: True)
+    dialog.entries["email_id"].value = "invalid-email"
+
+    assert not dialog._update_ok_button()
+    assert dialog.ok_button.options["state"] == "disabled"
+
+    dialog.entries["email_id"].value = "alex@example.com"
+    dialog.entries["phone_number"].value = "123456789"
+
+    assert not dialog._update_ok_button()
+    assert dialog.ok_button.options["state"] == "disabled"
+
+
+def test_customer_info_dialog_shows_email_popup_and_clears_value_on_focus_in(monkeypatch):
+    dialog = _dialog_for_submit(lambda *_values: True)
+    dialog.entries["email_id"].value = "invalid-email"
+    warnings = []
+    monkeypatch.setattr(
+        customer_info_dialog.messagebox,
+        "showwarning",
+        lambda *args, **kwargs: warnings.append((args, kwargs)),
+    )
+
+    dialog._validate_email_id()
+
+    assert len(warnings) == 1
+    assert "Email format is incorrect" in warnings[0][0][1]
+    assert "email_id" in dialog._clear_after_error
+
+    dialog._clear_field_after_error("email_id")
+
+    assert dialog.entries["email_id"].get() == ""
+
+
+def test_customer_info_dialog_shows_phone_popup_and_clears_value_on_focus_in(monkeypatch):
+    dialog = _dialog_for_submit(lambda *_values: True)
+    dialog.entries["phone_number"].value = "123456789"
+    warnings = []
+    monkeypatch.setattr(
+        customer_info_dialog.messagebox,
+        "showwarning",
+        lambda *args, **kwargs: warnings.append((args, kwargs)),
+    )
+
+    dialog._validate_phone_number()
+
+    assert len(warnings) == 1
+    assert "10 digits" in warnings[0][0][1]
+    assert "phone_number" in dialog._clear_after_error
+
+    dialog._clear_field_after_error("phone_number")
+
+    assert dialog.entries["phone_number"].get() == ""
+
+
+def test_customer_info_dialog_phone_entry_allows_only_ten_ascii_digits():
+    assert CustomerInfoDialog._is_allowed_phone_edit("")
+    assert CustomerInfoDialog._is_allowed_phone_edit("0123456789")
+    assert not CustomerInfoDialog._is_allowed_phone_edit("12345678901")
+    assert not CustomerInfoDialog._is_allowed_phone_edit("123456789a")

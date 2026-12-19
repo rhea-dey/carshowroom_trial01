@@ -1,3 +1,4 @@
+import re
 import tkinter as tk
 from tkinter import messagebox
 from typing import Callable
@@ -15,6 +16,7 @@ class CustomerInfoDialog(tk.Toplevel):
         super().__init__(parent)
         self.on_save = on_save
         self.initial_values = initial_values
+        self._clear_after_error: set[str] = set()
 
         self.title("Customer Info")
         self.resizable(False, False)
@@ -24,21 +26,41 @@ class CustomerInfoDialog(tk.Toplevel):
         form = tk.Frame(self, padx=22, pady=18)
         form.pack(fill="both", expand=True)
         self.entries: dict[str, tk.Entry] = {}
+        self._field_vars = {
+            field: tk.StringVar(self)
+            for field in ("first_name", "last_name", "email_id", "phone_number")
+        }
 
         tk.Label(form, text="First name", anchor="w").grid(row=0, column=0, sticky="w", padx=(0, 12), pady=6)
-        self.entries["first_name"] = tk.Entry(form, width=34)
+        self.entries["first_name"] = tk.Entry(
+            form,
+            width=34,
+            textvariable=self._field_vars["first_name"],
+        )
         self.entries["first_name"].grid(row=0, column=1, sticky="ew", pady=6)
 
         tk.Label(form, text="Last name", anchor="w").grid(row=1, column=0, sticky="w", padx=(0, 12), pady=6)
-        self.entries["last_name"] = tk.Entry(form, width=34)
+        self.entries["last_name"] = tk.Entry(
+            form,
+            width=34,
+            textvariable=self._field_vars["last_name"],
+        )
         self.entries["last_name"].grid(row=1, column=1, sticky="ew", pady=6)
 
         tk.Label(form, text="Email ID", anchor="w").grid(row=2, column=0, sticky="w", padx=(0, 12), pady=6)
-        self.entries["email_id"] = tk.Entry(form, width=34)
+        self.entries["email_id"] = tk.Entry(
+            form,
+            width=34,
+            textvariable=self._field_vars["email_id"],
+        )
         self.entries["email_id"].grid(row=2, column=1, sticky="ew", pady=6)
 
         tk.Label(form, text="Phone number", anchor="w").grid(row=3, column=0, sticky="w", padx=(0, 12), pady=6)
-        self.entries["phone_number"] = tk.Entry(form, width=34)
+        self.entries["phone_number"] = tk.Entry(
+            form,
+            width=34,
+            textvariable=self._field_vars["phone_number"],
+        )
         self.entries["phone_number"].grid(row=3, column=1, sticky="ew", pady=6)
 
         if initial_values is not None:
@@ -47,12 +69,41 @@ class CustomerInfoDialog(tk.Toplevel):
             self.entries["email_id"].insert(0, str(initial_values.get("email_id", "")))
             self.entries["phone_number"].insert(0, str(initial_values.get("phone_number", "")))
 
+        self.entries["phone_number"].configure(
+            validate="key",
+            validatecommand=(
+                self.register(self._is_allowed_phone_edit),
+                "%P",
+            ),
+        )
+        self.entries["email_id"].bind("<FocusOut>", self._validate_email_id)
+        self.entries["phone_number"].bind("<FocusOut>", self._validate_phone_number)
+        self.entries["email_id"].bind(
+            "<FocusIn>",
+            lambda _event: self._clear_field_after_error("email_id"),
+        )
+        self.entries["phone_number"].bind(
+            "<FocusIn>",
+            lambda _event: self._clear_field_after_error("phone_number"),
+        )
+
         buttons = tk.Frame(form)
         buttons.grid(row=4, column=0, columnspan=2, sticky="e", pady=(16, 0))
-        tk.Button(buttons, text="OK", width=10, command=self._submit).pack(side="left",padx=(0, 8),)
+        self.ok_button = tk.Button(
+            buttons,
+            text="OK",
+            width=10,
+            command=self._submit,
+            state="disabled",
+        )
+        self.ok_button.pack(side="left", padx=(0, 8))
         tk.Button(buttons, text="Cancel", width=10, command=self._cancel).pack(side="left")
 
         form.grid_columnconfigure(1, weight=1)
+        for field_var in self._field_vars.values():
+            field_var.trace_add("write", self._on_fields_changed)
+        self._update_ok_button()
+
         self.bind("<Return>", self._submit)
         self.update_idletasks()
 
@@ -68,6 +119,59 @@ class CustomerInfoDialog(tk.Toplevel):
     def _cancel(self) -> None:
         self.destroy()
 
+    @staticmethod
+    def _is_allowed_phone_edit(proposed_value: str) -> bool:
+        return re.fullmatch(r"[0-9]{0,10}", proposed_value) is not None
+
+    @staticmethod
+    def _is_valid_email(email_id: str) -> bool:
+        return re.fullmatch(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+", email_id) is not None
+
+    @staticmethod
+    def _is_valid_phone_number(phone_number: str) -> bool:
+        return re.fullmatch(r"[0-9]{10}", phone_number) is not None
+
+    def _on_fields_changed(self, *_args: str) -> None:
+        self._update_ok_button()
+
+    def _update_ok_button(self) -> bool:
+        values = {
+            field: entry.get().strip()
+            for field, entry in self.entries.items()
+        }
+        form_valid = (
+            all(values.values())
+            and self._is_valid_email(values["email_id"])
+            and self._is_valid_phone_number(self.entries["phone_number"].get())
+        )
+        self.ok_button.configure(state="normal" if form_valid else "disabled")
+        return form_valid
+
+    def _clear_field_after_error(self, field: str) -> None:
+        if field in self._clear_after_error:
+            self._clear_after_error.discard(field)
+            self.entries[field].delete(0, tk.END)
+
+    def _validate_email_id(self, _event: tk.Event | None = None) -> None:
+        email_id = self.entries["email_id"].get().strip()
+        if email_id and not self._is_valid_email(email_id):
+            self._clear_after_error.add("email_id")
+            messagebox.showwarning(
+                "Customer Info",
+                "Email format is incorrect. Use XXX@XXX.XXX.",
+                parent=self,
+            )
+
+    def _validate_phone_number(self, _event: tk.Event | None = None) -> None:
+        phone_number = self.entries["phone_number"].get()
+        if phone_number and not self._is_valid_phone_number(phone_number):
+            self._clear_after_error.add("phone_number")
+            messagebox.showwarning(
+                "Customer Info",
+                "Phone number should be exactly 10 digits long.",
+                parent=self,
+            )
+
     def _submit(self, _event: tk.Event | None = None) -> None:
         values = (
             self.entries["first_name"].get().strip(),
@@ -75,12 +179,18 @@ class CustomerInfoDialog(tk.Toplevel):
             self.entries["email_id"].get().strip(),
             self.entries["phone_number"].get().strip(),
         )
-        if not all(values):
-            messagebox.showwarning(
-                "Customer Info",
-                "Fill in all fields before saving.",
-                parent=self,
-            )
+        if not self._update_ok_button():
+            if not all(values):
+                messagebox.showwarning(
+                    "Customer Info",
+                    "Fill in all fields before saving.",
+                    parent=self,
+                )
+            return
+
+        if not self._is_valid_email(values[2]) or not self._is_valid_phone_number(
+            self.entries["phone_number"].get()
+        ):
             return
 
         on_save = self.on_save
