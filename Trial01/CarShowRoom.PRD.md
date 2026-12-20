@@ -15,7 +15,7 @@ RheaLasya Car Showroom is a desktop sales-assistance application that allows a l
 The application is a local two-tier desktop system:
 
 - the Tkinter frontend provides the user interface;
-- Python backend services coordinate authentication, catalog access, and booking operations;
+- Python backend services coordinate authentication, catalog access, customer information, and booking operations;
 - the MySQL repository persists users, vehicles, images, customer records, and orders.
 
 The current design does not expose an HTTP API or provide a browser-based interface.
@@ -44,13 +44,13 @@ The application opens a login window where the sales representative enters a use
 
 Implemented behavior:
 
-- both fields are required;
+- both fields are required, and a warning is shown if either is empty;
 - authentication is performed by the backend service;
 - the repository reads the matching user record from MySQL;
-- passwords are verified using PBKDF2-SHA256;
-- password verification uses constant-time comparison;
-- invalid credentials display a login failure message;
-- successful authentication opens the main showroom window.
+- passwords are verified by hashing the typed password with the stored salt (PBKDF2-SHA256) and comparing it with the stored hash;
+- a missing user and a wrong password produce the same login failure;
+- invalid credentials display the message "Invalid username or password.";
+- successful authentication opens the main showroom window, which shows its header (with Customer Info and Help buttons) and background for about three seconds before the catalog appears.
 
 The account response used by the desktop UI is:
 
@@ -68,18 +68,20 @@ The collection page loads all vehicles from MySQL.
 
 Each catalog card displays:
 
-- vehicle model;
-- category;
-- display price;
 - one primary image;
-- actions for viewing details and adding the vehicle to comparison.
+- vehicle model;
+- display price;
+- category;
+- a checkbox for adding the vehicle to, or removing it from, the comparison shortlist.
 
 Implemented behavior:
 
-- catalog records are ordered by database ID;
-- search filters the in-memory catalog;
-- search text is matched against catalog model and other available card text;
-- vehicles can be opened by selecting their card;
+- cards are shown in a scrollable grid of three columns, ordered by database ID;
+- selecting a card or its image opens the vehicle details page;
+- a vehicle added from the catalog uses its default exterior colour, Black interior, and 16 Inch wheels;
+- once at least one vehicle is shortlisted, a bar shows its thumbnails and a "Compare Selection (n/3)" button that opens the comparison page;
+- search filters the in-memory catalog while typing and when the Search button is selected;
+- search text is matched against all catalog fields of a vehicle (car ID, model, price, display price, and category);
 - the shortlist supports a maximum of three vehicles;
 - duplicate vehicles cannot be added to the shortlist.
 
@@ -91,22 +93,25 @@ The page shows:
 
 - model and category;
 - formatted price;
-- engine;
 - description;
-- fuel capacity;
+- engine (shown as powertrain);
+- mileage (shown as efficiency);
+- highest speed (shown as top speed);
 - dimensions;
-- features;
-- mileage;
-- highest speed;
+- features (shown as highlights);
 - standard and customization preview images.
+
+Fuel capacity is stored in the database and returned by the backend, but it is not displayed on any screen.
 
 The details page allows customization of:
 
 | Option | Available values |
 | --- | --- |
-| Exterior | The vehicle-specific options defined in the frontend asset configuration |
+| Exterior | Six vehicle-specific colours defined in `app/frontend/assets/catalog_assets.py` |
 | Interior/seat | Black, White, Tan |
 | Wheels | 16 Inch, 17 Inch |
+
+The page offers three actions: Reserve This Vehicle, Add to Comparison, and Back to Collection.
 
 The selected configuration is carried into comparison and booking flows.
 
@@ -114,24 +119,23 @@ The selected configuration is carried into comparison and booking flows.
 
 The comparison page displays up to three shortlisted vehicles side by side.
 
-Comparison content includes:
+Comparison content includes, for each vehicle:
 
 - selected vehicle image;
 - model;
 - price;
-- category;
-- engine;
-- fuel capacity;
+- exterior, interior, and wheel selections;
 - dimensions;
-- features;
-- mileage;
-- highest speed;
-- exterior, interior, and wheel selections.
+- features (shown as highlights);
+- engine (shown as powertrain);
+- mileage (shown as efficiency);
+- highest speed (shown as top speed);
+- category.
 
 Implemented behavior:
 
-- a vehicle can be removed from the comparison;
-- a vehicle can be reserved directly from the comparison page;
+- each vehicle has Reserve Vehicle and Remove actions;
+- an empty comparison shows a message asking the representative to add vehicles from the collection;
 - a fourth unique vehicle is rejected with an in-application message;
 - adding an already-selected vehicle is rejected with an in-application message.
 
@@ -147,8 +151,14 @@ Before a booking is created, the representative must enter or update:
 Implemented behavior:
 
 - all four fields are required;
-- data can be added once and reused for a later step;
-- existing matching customer records are reused;
+- the email address must have the form `name@domain.extension`;
+- the phone number must be exactly 10 digits, and only digits can be typed;
+- the OK button stays disabled until all fields are filled and valid;
+- leaving an invalid email or phone field shows a warning, and the field is cleared when it is selected again;
+- the dialog is opened from the Customer Info button in the header or automatically when a vehicle is reserved and no customer is active;
+- after saving, the header button shows the active customer's first name;
+- data can be added once and reused for later bookings in the same session;
+- existing matching customer records are reused, with a message saying so;
 - an existing record can be edited;
 - edits that match another customer record reuse the existing record;
 - successful saving updates the active booking customer;
@@ -163,53 +173,56 @@ Customer records are unique by the combination of:
 
 ### 4.6 Booking
 
-Selecting Reserve Vehicle:
+Selecting Reserve This Vehicle (details page) or Reserve Vehicle (comparison page):
 
 1. opens the customer information dialog when no customer is active;
 2. creates an order after customer information is saved;
-3. generates a 12-character alphanumeric booking reference;
+3. generates a booking reference made of 12 uppercase hexadecimal characters, formatted `XXXX-XXXX-XXXX`;
 4. stores the confirmation date in UTC ISO-8601 format;
 5. stores the exterior, interior, and wheel configuration as JSON;
-6. displays the booking summary page.
+6. stores the customer record ID (as text) as the order's customer ID;
+7. displays the booking summary page.
 
 The booking state is currently represented as `pending` and is visible through the persisted order record.
 
 The displayed booking summary includes:
 
-- booking ID;
-- customer ID and name;
-- customer email and phone;
-- vehicle model and car ID;
+- booking reference;
+- vehicle image in the selected exterior colour;
+- vehicle model, category, and price;
+- powertrain, efficiency, top speed, dimensions, and highlights;
 - exterior, interior, and wheel selections;
-- vehicle price;
-- invoice action.
+- a View Invoice button;
+- navigation back to the collection, and back to the comparison when more than one vehicle is shortlisted;
+- a note that the booking request is recorded and payment processing is not configured in this demo.
+
+Customer details are not shown on the summary page; they appear on the invoice.
 
 Payment collection and live inventory allocation are not implemented.
 
 ### 4.7 Invoice
 
-The booking summary provides a View Invoice action.
+The booking summary provides a View Invoice action, which opens an invoice window.
 
-The invoice supports:
-
-- previewing invoice text;
-- saving an invoice as a PDF;
-- opening the saved PDF;
-- creating a mail draft containing the booking and vehicle details.
-
-The invoice includes:
+The invoice window shows:
 
 - RheaLasya/RheaLaysa branding as implemented by the frontend;
 - booking ID;
-- customer ID, name, email, and phone;
+- customer name and ID, email, and phone;
 - vehicle model and car ID;
-- exterior, interior, and wheel selections;
-- base vehicle price;
-- displayed final total;
-- a note that customisation is included;
-- a note that tax calculation is not configured.
+- a billing breakdown with the base vehicle price, exterior, interior, and wheel selections, customisation charges shown as included, and taxes shown as not configured;
+- the final total, equal to the base vehicle price;
+- a note that customisation is included and tax calculation is not configured.
 
-PDF output is generated with ReportLab. The application does not calculate taxes or additional customisation charges.
+If the vehicle price is missing or invalid, an error message is shown instead of the invoice.
+
+The invoice window provides three actions:
+
+- Email Invoice: opens the default email application with a draft, addressed to the customer's email address, containing the invoice text (nothing is sent automatically);
+- Print Invoice: generates the PDF in the system temporary folder and sends it to the operating system print handler;
+- Download Invoice: saves the invoice as a PDF at a location chosen by the representative.
+
+PDF output is generated with ReportLab and contains the booking and customer details, the billing breakdown, and the final total. The application does not calculate taxes or additional customisation charges.
 
 ## 5. Backend Design
 
@@ -234,32 +247,36 @@ Implemented operations:
 | `fetch_car_detail(car_id)` | Return details for one vehicle |
 | `trigger_booking(...)` | Create an order and return its booking ID |
 
-The services are invoked directly from the Tkinter frontend. There is no HTTP routing layer in the current implementation.
+The services are invoked directly from the Tkinter frontend through a shared `backendservice` instance (created from `CarShowroomBackend` when the module is imported). There is no HTTP routing layer in the current implementation.
 
 ### 5.3 Authentication Service
 
-`AuthService`:
+`AuthService` in `app/backend/services/auth_service.py`:
 
 - loads user credentials through the repository;
-- verifies the supplied password with `verify_password`;
+- verifies the supplied password with its `_verify_password` method;
 - returns `{"success": True}` for valid credentials;
 - raises `ValueError("Login Failure")` for invalid credentials.
+
+Password hashing is provided by two helpers in the same file: `hash_password` (used by the database setup script and tests) creates a salted hash, and `_hash_with_salt` applies PBKDF2-SHA256 to a password and a salt.
 
 Passwords are stored with the format:
 
 ```text
-pbkdf2_sha256$<iterations>$<salt-hex>$<hash-hex>
+<salt>$<hash>
 ```
 
-The implementation uses 600,000 PBKDF2 iterations and a 16-byte random salt for newly seeded passwords.
+The salt is 32 random hexadecimal characters (16 random bytes) generated for every password. The hash is the hexadecimal PBKDF2-SHA256 result of the password and salt using 100,000 iterations. Databases created with the earlier `pbkdf2_sha256$<iterations>$<salt-hex>$<hash-hex>` format must be re-seeded, because those hashes are no longer accepted.
 
-### 5.4 Catalog and Booking Services
+### 5.4 Catalog, Customer Information, and Booking Services
 
-`CatalogService` delegates catalog and vehicle detail reads to the MySQL repository.
+`CatalogService` delegates catalog and vehicle detail reads to the MySQL repository and raises `ValueError` when a requested car does not exist.
+
+`CustomerInfoService` delegates adding and updating customer records to the MySQL repository.
 
 `BookingService`:
 
-- verifies that the car exists;
+- verifies that the car exists and raises `ValueError("Car not found")` otherwise;
 - delegates order creation to the MySQL repository;
 - returns the generated booking ID.
 
@@ -274,7 +291,7 @@ Stores sales-representative login credentials.
 | Column | Description |
 | --- | --- |
 | `username` | Primary key and login name |
-| `password` | PBKDF2-SHA256 encoded password |
+| `password` | Salted PBKDF2-SHA256 hash stored as `<salt>$<hash>` |
 | `name` | Sales representative name |
 
 ### 6.2 `cars`
@@ -329,9 +346,9 @@ Stores persisted booking requests.
 | Column | Description |
 | --- | --- |
 | `booking_id` | Primary-key booking reference |
-| `customer_id` | Customer record identifier |
+| `customer_id` | `customer_info.id` stored as text (no foreign key) |
 | `car_id` | Foreign key to `cars.car_id` |
-| `status` | Current order status |
+| `status` | Current order status (`pending` for new bookings and for the seeded example order) |
 | `confirmation_date` | UTC confirmation timestamp |
 | `customizations` | JSON text containing selected options |
 
@@ -421,14 +438,14 @@ Tests requiring live MySQL require a running server and configured database cred
 - new passwords are salted and hashed before database storage;
 - parameterized SQL is used for repository queries;
 - local environment values are kept outside version control;
-- password comparison is performed without exposing timing differences;
-- the application does not store invoice content outside its generated PDF.
+- login failures show one generic message, so they do not reveal whether the username or the password was wrong;
+- the application does not store invoice content in the database; a PDF is written only when the representative downloads or prints an invoice (printing leaves a temporary PDF in the system temporary folder).
 
 ### 11.4 Maintainability
 
 - frontend, backend, repositories, and setup code are separated;
 - shared theming and catalog asset helpers centralize UI behavior;
-- typed Python dictionaries and dataless service classes make operations explicit;
+- type hints are used on service and repository methods to make operations explicit;
 - setup and repository behavior is covered by unit tests.
 
 ## 12. Current Limitations
@@ -461,7 +478,7 @@ The following items are not implemented in the current design:
 - tax and finance calculation;
 - multi-item carts;
 - order history and status updates;
-- email delivery for invoices;
+- automatic email delivery for invoices (the application only opens a draft in the default email application);
 - reporting and sales analytics;
 - installer and automatic application updates;
 - automated UI testing;
@@ -482,5 +499,5 @@ The current implementation is considered complete when:
 8. customer information is saved or reused correctly;
 9. booking creation persists an order and returns a booking ID;
 10. booking customizations are stored in the order record;
-11. an invoice can be previewed, saved, opened, or drafted by email;
+11. an invoice can be viewed, downloaded as a PDF, printed, or drafted by email;
 12. the test suite passes in the configured environment.

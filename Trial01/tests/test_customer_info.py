@@ -4,7 +4,7 @@ import mysql.connector
 from mysql.connector import errorcode
 
 from app.backend.repositories.mysql_repository import MySqlRepository
-from app.backend.services.auth_service import hash_password, verify_password
+from app.backend.services.auth_service import hash_password
 from app.backend.services.customer_info_service import CustomerInfoService
 from app.frontend.customer_info_dialog import CustomerInfoDialog
 from app.frontend import customer_info_dialog, main_window

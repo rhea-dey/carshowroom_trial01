@@ -1,3 +1,4 @@
+import json
 import mimetypes
 import sys
 from pathlib import Path
@@ -208,17 +209,26 @@ USERS = [
 ]
 
 CUSTOMER_INFO = [
-    ("Alex", "Morgan", "alex.morgan@example.com", "+1-202-555-0101"),
+    ("Alex", "Morgan", "alex.morgan@example.com", "2025550101"),
 ]
 
+# Matches what the app saves for a new booking: an XXXX-XXXX-XXXX reference,
+# the customer_info id (as text), a "pending" status, a UTC timestamp, and
+# the exterior/interior/wheel choices stored as JSON.
 ORDERS = [
     (
-        "booking-001",
-        "CUST-1001",
+        "7F3A-9C21-B84E",
+        "1",
         "CR-101",
-        "confirmed",
-        "2026-08-16T00:00:00Z",
-        "{}",
+        "pending",
+        "2026-08-16T10:30:00Z",
+        json.dumps(
+            {
+                "carColour": "Purple",
+                "seatColour": "Black",
+                "tyreSize": "16 Inch",
+            }
+        ),
     ),
 ]
 

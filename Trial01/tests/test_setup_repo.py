@@ -1,5 +1,7 @@
+from unittest.mock import Mock
+
 from app.backend.repositories.setup_repo import setup_repo
-from app.backend.services.auth_service import verify_password
+from app.backend.services.auth_service import AuthService
 
 
 class FakeCursor:
@@ -163,8 +165,9 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
     assert all(row[4] and len(row[4]) <= 255 for row in car_rows)
     user_rows = database_cursor.executemany_calls[1][1]
     assert len(user_rows) == 2
+    auth_service = AuthService(Mock())
     assert all(
-        verify_password(plain_text, stored_hash)
+        auth_service._verify_password(plain_text, stored_hash)
         for plain_text, stored_hash in zip(
             ("password123", "password456"),
             (row[1] for row in user_rows),

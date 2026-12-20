@@ -5,14 +5,14 @@ RheaLasya Car Showroom is a desktop vehicle sales and booking application built 
 ## Features
 
 - **Sales-representative login** with PBKDF2-SHA256 password hashing
-- **Vehicle catalog** with images, prices, categories, specifications, and descriptions
-- **Vehicle details** for engine, fuel capacity, dimensions, mileage, top speed, and features
+- **Vehicle catalog** with images, prices, categories, and search
+- **Vehicle details** for description, engine, dimensions, mileage, top speed, and features
 - **Customisation preview** for exterior colour, interior/seat colour, and tyre size
 - **Side-by-side comparison** for up to three selected vehicles
 - **Customer information** capture and updating
 - **Booking creation** with a generated booking reference and UTC confirmation date
-- **PDF invoices** containing vehicle, customer, configuration, and billing details
-- **Automatic database setup** for the first run, including sample users, vehicles, customer data, bookings, and image assets
+- **PDF invoices** containing vehicle, customer, configuration, and billing details, which can be downloaded, printed, or emailed (opens your default email application)
+- **Database setup script** that creates the database, tables, sample users, vehicles, customer data, a booking, and image assets (run once before the first launch)
 
 ## Technology Stack
 
@@ -41,8 +41,12 @@ carshowroom_trial01/
     |   |-- backend/
     |   |   |-- backend_service.py
     |   |   |-- repositories/
-    |   |   |   `-- setup_repo/
+    |   |   |   |-- mysql_repository.py
+    |   |   |   |-- setup_repo/
+    |   |   |   `-- ...
     |   |   `-- services/
+    |   |       |-- auth_service.py
+    |   |       `-- ...
     |   `-- frontend/
     |       |-- assets/
     |       |-- login_window.py
@@ -52,7 +56,7 @@ carshowroom_trial01/
         `-- test_*.py
 ```
 
-The backend is exposed through `CarShowroomBackend`, with separate service classes for authentication, catalog access, and booking. The MySQL repository manages database reads and writes, while the Tkinter frontend contains the login, catalog, comparison, reservation, customer, and invoice screens.
+The backend is exposed through the `backendservice` object (an instance of `CarShowroomBackend`), with separate service classes for authentication, catalog access, customer information, and booking. The MySQL repository manages database reads and writes, while the Tkinter frontend contains the login, catalog, comparison, reservation, customer, and invoice screens.
 
 ## Requirements
 
@@ -70,7 +74,9 @@ git clone https://github.com/rhea-dey/carshowroom_trial01.git
 cd carshowroom_trial01
 ```
 
-### 2. Create a virtual environment
+### 2. Install Python and create a virtual environment
+
+Download Python for Windows from [python.org/downloads](https://www.python.org/downloads/windows/) and run the installer. Keep **tcl/tk and IDLE** selected (this provides Tkinter) and the **py launcher** option enabled. Optionally tick **Add python.exe to PATH**.
 
 From the repository root:
 
@@ -80,12 +86,6 @@ py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-```
-
-If PowerShell script execution is disabled, activate the environment by invoking its Python executable directly in every command below:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### 3. Download and install MySQL Server
@@ -101,14 +101,6 @@ The Python package `mysql-connector-python` lets this project connect to MySQL; 
    ```powershell
    Get-Service *MySQL*
    ```
-
-   If the service is installed but stopped, start it from the Services app or PowerShell (replace `MySQL80` if your service has a different name):
-
-   ```powershell
-   Start-Service MySQL80
-   ```
-
-For a local development/demo setup, you can use the configured `root` account below. For a shared or production database, create a dedicated MySQL account with only the permissions the application needs instead of using `root`.
 
 ### 4. Configure the project connection
 
@@ -157,12 +149,6 @@ With the virtual environment activated:
 python main.py
 ```
 
-Or use the virtual environment Python directly:
-
-```powershell
-.\.venv\Scripts\python.exe main.py
-```
-
 ## Demo Login
 
 The database setup script creates two demo sales-representative accounts:
@@ -184,7 +170,7 @@ These credentials are intended for local demonstration and testing. Replace or r
 6. Compare the shortlisted vehicles and select a vehicle to reserve.
 7. Enter or update customer details.
 8. Confirm the booking to create an order with a unique booking reference.
-9. Open the invoice to view or save the booking as a PDF.
+9. Open the invoice to view the booking, then download it as a PDF, print it, or email it.
 
 ## Database
 
@@ -197,7 +183,7 @@ The application uses the following core tables:
 | `car_images` | Standard vehicle image assets stored as binary data |
 | `car_custom_images` | Customisation preview image assets |
 | `customer_info` | Customer contact records |
-| `orders` | Booking references, status, confirmation date, vehicle, and customisations |
+| `orders` | Booking references, customer, vehicle, status, confirmation date, and customisations |
 
 Customer records are deduplicated by name, email, and phone number. Creating an order records the selected customisations as JSON and generates a booking reference in the `XXXX-XXXX-XXXX` format.
 
@@ -209,7 +195,7 @@ Run the test suite from the `Trial01` directory:
 python -m pytest
 ```
 
-Tests cover backend access, authentication and password verification, catalog and vehicle details, booking behaviour, customer information, database setup, image handling, and invoice-related functionality. Test database setup and UI actions may require MySQL to be running and configured.
+Tests cover backend access, authentication and password verification, catalog and vehicle details, booking behaviour, customer information, database setup, image handling, and invoice generation. Most tests use fake database connections and do not need MySQL. The tests in `tests/test_api.py` call the real backend, so MySQL must be running and the database must be initialized (and the demo users created) before they pass.
 
 ## Troubleshooting
 
@@ -228,13 +214,17 @@ Run the database setup command again:
 python -m app.backend.repositories.setup_repo.setup_repo
 ```
 
-The setup script creates missing tables and seeds missing data, but it does not migrate or overwrite existing tables.
+The setup script creates missing tables and seeds sample data only for the tables it creates. It does not migrate or overwrite existing tables.
 
 ### Login fails
 
 - Use the demo credentials listed above after initializing the database.
 - Confirm the `users` table contains the expected account.
-- Passwords are stored as PBKDF2-SHA256 hashes, not plain text.
+- Passwords are stored as salted PBKDF2-SHA256 hashes in the format `<salt>$<hash>`, not plain text.
+
+### `py` is not recognized
+
+Python is not installed, is not on the `PATH`, or was installed without the `py` launcher (for example, when Python was installed by a tool such as `uv`). Follow step 2 of the installation to install Python from python.org, then reopen PowerShell. If Python is installed and `python --version` works, use `python -m venv .venv` instead of `py -3 -m venv .venv`.
 
 ### Tkinter or Pillow fails to load
 
@@ -250,7 +240,7 @@ The setup script creates missing tables and seeds missing data, but it does not 
 
 ## Current Scope and Limitations
 
-- Authentication is local desktop authentication and does not use JWT or OAuth.
+- Authentication is local to the desktop application and does not use advanced mechanisms.
 - The application does not provide an HTTP API or web interface.
 - A booking is recorded as an order in MySQL; it does not process payment or inventory.
 - Invoice customisation charges are included in the displayed vehicle price.
