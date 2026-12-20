@@ -27,6 +27,7 @@ from reportlab.platypus import (
 from app.frontend.assets.theme import COLORS, FONTS, PDF_FONTS, PDF_FONT_SIZES
 
 def _invoice_price(selection: dict[str, Any]) -> Decimal:
+    '''Returns the car price as a Decimal, or raises an error if invalid.'''
     try:
         car_price = Decimal(str(selection["car"].get("price")))
     except (InvalidOperation, ValueError, KeyError) as error:
@@ -45,6 +46,7 @@ def _invoice_text(
     customer_phone: str,
     car_price: Decimal,
 ) -> str:
+    '''Builds the plain-text invoice that is used as the email body.'''
     car = selection["car"]
     return "\n".join(
         (
@@ -75,6 +77,7 @@ def _write_invoice_pdf(
     customer_phone: str,
     car_price: Decimal,
 ) -> None:
+    '''Writes the invoice as a PDF file or stream using the booking details.'''
     car = selection["car"]
     styles = getSampleStyleSheet()
     styles.add(
@@ -279,6 +282,7 @@ def _write_invoice_pdf(
     ).build(story)
 
 def _safe_invoice_filename(booking_id: str) -> str:
+    '''Returns a PDF file name for the booking with unsafe characters removed.'''
     safe_id = re.sub(r"[^A-Za-z0-9._-]", "_", booking_id)
     return f"invoice-{safe_id or 'booking'}.pdf"
 
@@ -291,6 +295,7 @@ def display_invoice(
     customer_phone: str,
     customer_email: str = "",
 ) -> None:
+    '''Shows the invoice window with email, print and download buttons.'''
     try:
         car_price = _invoice_price(selection)
     except ValueError:
@@ -364,6 +369,7 @@ def display_invoice(
     breakdown.pack(fill="x")
 
     def bill_row(label: str, value: str, strong: bool = False) -> None:
+        '''Adds one label and value line to the billing breakdown.'''
         row = tk.Frame(breakdown, bg=COLORS["card"])
         row.pack(fill="x", pady=7)
         font = FONTS["text_bold"] if strong else FONTS["text"]
@@ -408,6 +414,7 @@ def display_invoice(
     footer.pack(fill="x", pady=(0, 20))
 
     def email_invoice() -> None:
+        '''Opens the email app with the invoice text, or shows an error.'''
         if not customer_email:
             messagebox.showerror(
                 "Email invoice",
@@ -444,6 +451,7 @@ def display_invoice(
             )
 
     def download_invoice() -> None:
+        '''Asks where to save the invoice and writes it there as a PDF.'''
         path = filedialog.asksaveasfilename(
             parent=bill_window,
             title="Download invoice",
@@ -478,6 +486,7 @@ def display_invoice(
         )
 
     def print_invoice() -> None:
+        '''Saves the invoice as a temporary PDF and sends it to the printer.'''
         path = Path(tempfile.gettempdir()) / _safe_invoice_filename(booking_id)
         try:
             _write_invoice_pdf(

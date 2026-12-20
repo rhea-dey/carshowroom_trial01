@@ -15,7 +15,13 @@ from app.frontend.assets.theme import COLORS, COMPONENT_SIZES, FONTS
 BACKGROUND_IMAGE = Path(__file__).resolve().parent / "assets" / "background.jpg"
 
 class MainWindow:
+    '''MainWindow is the big window shown after login, with a header and a
+    changing work area. It switches between the catalog, car details,
+    comparison and booking pages and keeps track of the customer and the
+    selected cars.'''
+
     def __init__(self, root: tk.Tk) -> None:
+        '''Sets up the starting values and builds the window and header.'''
         self.root = root
         self.customer_info_dialog: CustomerInfoDialog | None = None
         self.current_customer_info: dict[str, str | int] | None = None
@@ -29,10 +35,12 @@ class MainWindow:
         self.window.after(3000, self._show_main_content)
 
     def _show_main_content(self) -> None:
+        '''Builds the work area and shows the catalog page inside it.'''
         self._build_workarea()
         self._show_catalog()
 
     def _load_window(self) -> None:
+        '''Hides the login window and opens the main window with a background.'''
         self.root.withdraw()
         self.window = tk.Toplevel(self.root)
 
@@ -62,6 +70,7 @@ class MainWindow:
         self.background.configure(image=self.photo)
 
     def _build_header(self) -> None:
+        '''Builds the top bar with the brand name and two buttons.'''
         header = tk.Frame(
             self.window,
             bg=COLORS["ink"],
@@ -103,10 +112,12 @@ class MainWindow:
         self.customer_info_button.pack(side="right", padx=8, pady=7)
 
     def _build_workarea(self) -> None:
+        '''Builds the empty area below the header where pages are shown.'''
         self.workarea = tk.Frame(self.window, bg=COLORS["white"])
         self.workarea.pack(fill="both", expand=True)
 
     def _show_catalog(self) -> None:
+        '''Shows the catalog page and links its buttons to the selection actions.'''
         self._display_page(
             CatalogPage(
                 self.workarea,
@@ -125,6 +136,7 @@ class MainWindow:
         )
 
     def _show_car_details(self, car: dict[str, Any]) -> None:
+        '''Shows the details page for the chosen car.'''
         self._display_page(
             CarDetailsPage(
                 self.workarea,
@@ -136,6 +148,7 @@ class MainWindow:
         )
 
     def _show_comparison(self) -> None:
+        '''Shows the page that compares the cars selected so far.'''
         self._display_page(
             ComparisonPage(
                 self.workarea,
@@ -151,6 +164,7 @@ class MainWindow:
         selection: dict[str, Any],
         show_comparison: bool = True,
     ) -> None:
+        '''Adds a car to the selections unless it is a duplicate or 3 are chosen.'''
         car_id = selection["car"].get("carId")
         if any(item["car"].get("carId") == car_id for item in self.selections):
             messagebox.showinfo(
@@ -180,11 +194,13 @@ class MainWindow:
         selection: dict[str, Any],
         show_comparison: bool = True,
     ) -> None:
+        '''Removes a car from the selections and can show the comparison page.'''
         self.selections.remove(selection)
         if show_comparison:
             self._show_comparison()
 
     def _book_selection(self, selection: dict[str, Any]) -> None:
+        '''Books the car, or asks for customer info first if it is missing.'''
         if self.current_customer_info is None:
             self.pending_booking_selection = selection
             self._show_customer_info()
@@ -192,6 +208,7 @@ class MainWindow:
         self._create_booking(selection)
 
     def _create_booking(self, selection: dict[str, Any]) -> None:
+        '''Saves the booking and shows the booking page, or shows an error.'''
         car = selection["car"]
         if self.current_customer_info is None:
             messagebox.showerror(
@@ -246,12 +263,14 @@ class MainWindow:
         )
 
     def _display_page(self, page: tk.Frame) -> None:
+        '''Removes the current page and shows the new page in the work area.'''
         if self.current_page is not None:
             self.current_page.destroy()
         self.current_page = page
         page.pack(fill="both", expand=True)
 
     def _show_help(self) -> None:
+        '''Shows a message box explaining the steps to buy a car.'''
         messagebox.showinfo(
             "Help",
             "Welcome to RheaLasya Cars!\n"
@@ -263,6 +282,7 @@ class MainWindow:
         )
 
     def _show_customer_info(self) -> None:
+        '''Opens the customer info dialog, or brings it forward if already open.'''
         if (
             self.customer_info_dialog is not None
             and self.customer_info_dialog.winfo_exists()
@@ -280,6 +300,7 @@ class MainWindow:
         self,
         saved_customer_info: tuple[dict[str, str | int], bool],
     ) -> bool:
+        '''Keeps the saved customer info and finishes any waiting booking.'''
         customer_info, already_exists = saved_customer_info
         self.current_customer_info = customer_info
         if self.customer_info_button is not None:

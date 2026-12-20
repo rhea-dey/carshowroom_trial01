@@ -6,6 +6,9 @@ from app.frontend.assets.catalog_assets import format_price, load_car_image
 from app.frontend.assets.theme import COLORS, COMPARISON_LABELS, FONTS
 
 class ComparisonPage(tk.Frame):
+    '''ComparisonPage shows the chosen cars side by side in a table. It uses
+    the selection data and the theme settings to build each column.'''
+
     def __init__(
         self,
         parent: tk.Misc,
@@ -14,6 +17,7 @@ class ComparisonPage(tk.Frame):
         on_book: Callable[[dict[str, Any]], None],
         on_remove: Callable[[dict[str, Any]], None],
     ):
+        '''Builds the comparison page with a table of cars and action buttons.'''
         super().__init__(parent, bg=COLORS["background"])
         self.image_references: list[ImageTk.PhotoImage] = []
 
@@ -105,6 +109,7 @@ class ComparisonPage(tk.Frame):
         self.comparison_canvas = canvas
 
         def resize_table(_event: tk.Event) -> None:
+            '''Updates the scroll area and table width when the size changes.'''
             canvas.configure(scrollregion=canvas.bbox("all"))
             canvas.itemconfigure(window_id, width=canvas.winfo_width())
 
@@ -209,6 +214,7 @@ class ComparisonPage(tk.Frame):
         column: int,
         selection: dict[str, Any],
     ) -> None:
+        '''Builds the top cell of a column with the car image, name and price.'''
         car = selection["car"]
         header = tk.Frame(table, bg=COLORS["card"], padx=12, pady=12)
         header.grid(
@@ -267,6 +273,7 @@ class ComparisonPage(tk.Frame):
         selection: dict[str, Any],
         car: dict[str, Any],
     ) -> str:
+        '''Returns the text to show in the table for the given row label.'''
         if label == "EXTERIOR":
             return str(selection["carColour"])
         if label == "INTERIOR":
@@ -297,4 +304,5 @@ class ComparisonPage(tk.Frame):
         return str(car.get("category", "Not listed"))
 
     def _scroll_comparison(self, event: tk.Event) -> None:
+        '''Scrolls the comparison table up or down with the mouse wheel.'''
         self.comparison_canvas.yview_scroll(-int(event.delta / 120), "units")

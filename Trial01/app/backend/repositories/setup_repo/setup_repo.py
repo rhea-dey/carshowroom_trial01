@@ -251,6 +251,7 @@ CUSTOM_IMAGE_FILES = {
 }
 
 def _create_missing_tables(cursor, existing_tables: set[str]) -> set[str]:
+    '''Creates the tables that do not exist yet and returns their names.'''
     missing_tables = {
         table_name
         for table_name in TABLE_DEFINITIONS
@@ -262,6 +263,7 @@ def _create_missing_tables(cursor, existing_tables: set[str]) -> set[str]:
     return missing_tables
 
 def _seed_cars(cursor) -> None:
+    '''Adds the starting list of cars to the cars table.'''
     cursor.executemany(
         """
         INSERT INTO cars
@@ -273,6 +275,7 @@ def _seed_cars(cursor) -> None:
     )
 
 def _seed_users(cursor) -> None:
+    '''Adds the starting sales reps to the users table, passwords hashed.'''
     users = [
         (username, hash_password(password), name)
         for username, password, name in USERS
@@ -283,6 +286,7 @@ def _seed_users(cursor) -> None:
     )
 
 def _seed_customer_info(cursor) -> None:
+    '''Adds the starting customer to the customer_info table.'''
     cursor.executemany(
         """
         INSERT INTO customer_info
@@ -293,6 +297,7 @@ def _seed_customer_info(cursor) -> None:
     )
 
 def _seed_order(cursor) -> None:
+    '''Adds the starting booking to the orders table if it is not there.'''
     cursor.executemany(
         """
         INSERT IGNORE INTO orders
@@ -308,6 +313,7 @@ def _seed_order(cursor) -> None:
 def _load_image_rows(
     image_files: dict[str, str],
 ) -> list[tuple[str, str, str, bytes]]:
+    '''Reads each image file and returns its car ID, name, type and bytes.'''
     image_directory = Path(__file__).resolve().parent
     image_rows = []
     for car_id, relative_path in image_files.items():
@@ -325,6 +331,7 @@ def _load_image_rows(
     return image_rows
 
 def _seed_images(cursor, table_name: str, image_files: dict[str, str]) -> None:
+    '''Saves the car image files into the given image table.'''
     image_rows = _load_image_rows(image_files)
 
     cursor.executemany(
@@ -336,8 +343,8 @@ def _seed_images(cursor, table_name: str, image_files: dict[str, str]) -> None:
     )
 
 def setup_repository() -> bool:
-    """Create missing database objects and seed defaults for newly created
-    tables."""
+    '''Creates the missing database and tables, and fills new ones with data.
+    Returns True if anything was created.'''
     server_config = {
         "host": DB_HOST,
         "port": DB_PORT,

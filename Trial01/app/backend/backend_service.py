@@ -12,7 +12,12 @@ from app.backend.services.catalog_service import CatalogService
 from app.backend.services.customer_info_service import CustomerInfoService
 
 class CarShowroomBackend:
+    '''CarShowroomBackend is the single entry point the screens use to talk to
+    the backend. It creates the database repository and passes it to the login,
+    catalog, booking and customer info services.'''
+
     def __init__(self, repository: MySqlRepository | None = None):
+        '''Saves the repository (or makes one) and builds each service.'''
         self.repository = (
             repository if repository is not None else MySqlRepository()
         )
@@ -22,6 +27,7 @@ class CarShowroomBackend:
         self.customer_info_service = CustomerInfoService(self.repository)
 
     def login(self, username: str, password: str) -> dict[str, bool | str]:
+        '''Passes the username and password to the auth service to log in.'''
         return self.auth_service.login(username, password)
 
     def add_customer_info(
@@ -31,6 +37,7 @@ class CarShowroomBackend:
         email_id: str,
         phone_number: str,
     ) -> tuple[dict[str, str | int], bool]:
+        '''Asks the customer info service to save a new customer's details.'''
         return self.customer_info_service.add_customer_info(
             first_name,
             last_name,
@@ -46,6 +53,7 @@ class CarShowroomBackend:
         email_id: str,
         phone_number: str,
     ) -> tuple[dict[str, str | int], bool]:
+        '''Asks the customer info service to change a customer's details.'''
         return self.customer_info_service.update_customer_info(
             customer_info_id,
             first_name,
@@ -55,9 +63,11 @@ class CarShowroomBackend:
         )
 
     def fetch_catalog(self) -> dict[str, list[dict[str, object]]]:
+        '''Returns all cars in a dictionary under the key "cars".'''
         return {"cars": self.catalog_service.get_catalog()}
 
     def fetch_car_detail(self, car_id: str) -> dict[str, object]:
+        '''Returns the full details of one car from the catalog service.'''
         return self.catalog_service.get_car_detail(car_id)
 
     def trigger_booking(
@@ -66,6 +76,7 @@ class CarShowroomBackend:
         car_id: str,
         customizations: dict[str, str] | None = None,
     ) -> dict[str, str]:
+        '''Books a car with the booking service and returns the bookingId.'''
         booking_id = self.booking_service.trigger_booking(
             customer_id,
             car_id,

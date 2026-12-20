@@ -6,6 +6,7 @@ from app.frontend.assets import catalog_assets
 
 
 def test_default_car_colours_match_each_car():
+    '''Checks that each car id has its expected default colour.'''
     assert catalog_assets.DEFAULT_CAR_COLOURS == {
         "CR-101": "Purple",
         "CR-102": "Red",
@@ -17,6 +18,8 @@ def test_default_car_colours_match_each_car():
 
 
 def _load_image(monkeypatch, car):
+    '''Loads a car image using a fake photo maker and returns it with the saved
+       references.'''
     image_references = []
     monkeypatch.setattr(
         catalog_assets.ImageTk,
@@ -33,6 +36,7 @@ def _load_image(monkeypatch, car):
 
 
 def test_catalog_loads_images_from_bytes(monkeypatch):
+    '''Checks that an image is built from raw image bytes.'''
     image = Image.new("RGB", (4, 4), "red")
     image_data = BytesIO()
     image.save(image_data, format="PNG")
@@ -48,9 +52,11 @@ def test_catalog_loads_images_from_bytes(monkeypatch):
 
 
 def test_catalog_does_not_open_image_paths(monkeypatch):
+    '''Checks that the catalog does not try to open image file paths.'''
     image_opened = False
 
     def fail_if_opened(*_args, **_kwargs):
+        '''Records that it was called and raises an error to fail the test.'''
         nonlocal image_opened
         image_opened = True
         raise AssertionError("Catalog must not open image paths")
@@ -66,6 +72,8 @@ def test_catalog_does_not_open_image_paths(monkeypatch):
 
 
 def test_custom_car_image_crops_colour_and_fits_size(monkeypatch):
+    '''Checks that the custom image is cropped to the chosen colour and
+       resized.'''
     image = Image.new("RGB", (60, 60), "white")
     colours = [
         (0, 0, 0),

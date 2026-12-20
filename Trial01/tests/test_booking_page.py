@@ -5,35 +5,48 @@ from app.frontend import invoice
 
 
 class FakeWidget:
+    '''FakeWidget is a pretend Tkinter widget. It accepts any layout or window
+       call and does nothing, so tests can run without a real window.'''
+
     def __init__(self, *_args, **_kwargs):
+        '''Accepts any arguments and does nothing.'''
         pass
 
     def pack(self, **_kwargs):
+        '''Pretends to place the widget and returns itself.'''
         return self
 
     def grid(self, **_kwargs):
+        '''Pretends to place the widget in a grid and returns itself.'''
         return self
 
     def grid_columnconfigure(self, *_args, **_kwargs):
+        '''Pretends to set up grid column sizing and does nothing.'''
         pass
 
     def title(self, _title):
+        '''Pretends to set the window title and does nothing.'''
         pass
 
     def geometry(self, _geometry):
+        '''Pretends to set the window size and does nothing.'''
         pass
 
     def configure(self, **_kwargs):
+        '''Pretends to change widget options and does nothing.'''
         pass
 
     def resizable(self, _width, _height):
+        '''Pretends to set whether the window can be resized and does nothing.'''
         pass
 
     def destroy(self):
+        '''Pretends to close the widget and does nothing.'''
         pass
 
 
 def test_show_bill_uses_numeric_price_and_current_booking_ids(monkeypatch):
+    '''Checks that the invoice shows the right details and has three buttons.'''
     labels = []
     buttons = []
 
@@ -83,6 +96,7 @@ def test_show_bill_uses_numeric_price_and_current_booking_ids(monkeypatch):
 
 
 def test_show_bill_rejects_missing_or_invalid_price(monkeypatch):
+    '''Checks that an invoice with no usable car price shows an error message.'''
     errors = []
     monkeypatch.setattr(
         invoice.messagebox,
@@ -103,6 +117,7 @@ def test_show_bill_rejects_missing_or_invalid_price(monkeypatch):
 
 
 def test_invoice_pdf_is_generated_for_download():
+    '''Checks that the invoice PDF is written with a proper PDF header.'''
     output = BytesIO()
 
     invoice._write_invoice_pdf(
@@ -128,6 +143,7 @@ def test_invoice_pdf_is_generated_for_download():
 
 
 def test_invoice_actions_email_save_and_print(monkeypatch, tmp_path):
+    '''Checks that the email, download and print buttons each do their job.'''
     buttons = []
     email_links = []
     print_paths = []

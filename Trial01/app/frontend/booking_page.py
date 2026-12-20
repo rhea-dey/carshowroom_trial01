@@ -7,6 +7,10 @@ from app.frontend.invoice import display_invoice
 from app.frontend.assets.theme import COLORS, FONTS
 
 class BookingPage(tk.Frame):
+    '''BookingPage shows the booking summary after a car is reserved. It
+    displays the car image, specs, chosen options and booking reference,
+    and offers buttons to go back or view the invoice.'''
+
     def __init__(
         self,
         parent: tk.Misc,
@@ -20,6 +24,7 @@ class BookingPage(tk.Frame):
         customer_email: str = "",
         show_back_to_comparison: bool = False,
     ):
+        '''Saves the customer details and builds the whole booking page.'''
         super().__init__(parent, bg=COLORS["background"])
         self.image_references: list[ImageTk.PhotoImage] = []
         self.customer_id = customer_id
@@ -197,6 +202,7 @@ class BookingPage(tk.Frame):
         text: str,
         command: Callable[[], None],
     ) -> tk.Button:
+        '''Returns a styled back button with the given text and action.'''
         return tk.Button(
             parent,
             text=text,
@@ -219,6 +225,7 @@ class BookingPage(tk.Frame):
         selection: dict[str, Any],
         booking_id: str,
     ) -> int:
+        '''Draws the booking details and returns the next free row number.'''
         car = selection["car"]
         tk.Label(
             parent,

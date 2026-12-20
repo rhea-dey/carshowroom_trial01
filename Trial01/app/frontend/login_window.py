@@ -11,7 +11,12 @@ from app.frontend.assets.theme import COLORS, FONTS, WINDOW_SIZES
 ICON_PATH = Path(__file__).resolve().parent / "assets" / "rl.ico"
 
 class LoginWindow:
+    '''LoginWindow shows the sign-in screen and opens the main window after a
+    successful login. It uses the backend service to check the username and
+    password.'''
+
     def __init__(self, root: tk.Tk) -> None:
+        '''Builds the login screen with username and password boxes and buttons.'''
         self.root = root
         
         WIDTH, HEIGHT = WINDOW_SIZES["login"]
@@ -88,6 +93,7 @@ class LoginWindow:
         self.username.focus_set()
 
     def _open_mainwindow(self) -> None:
+        '''Checks the typed login and opens the main window, or shows an error.'''
         if not self.username.get().strip() or not self.password.get().strip():
             messagebox.showwarning(
                 "Sign in",

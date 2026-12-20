@@ -13,6 +13,10 @@ from app.frontend.assets.catalog_assets import (
 from app.frontend.assets.theme import COLORS, FONTS
 
 class CarDetailsPage(tk.Frame):
+    '''CarDetailsPage shows one car with its image, specs and options. It
+    loads extra details from the backend service and lets the user pick
+    colours and wheels before reserving or comparing.'''
+
     def __init__(
         self,
         parent: tk.Misc,
@@ -21,6 +25,7 @@ class CarDetailsPage(tk.Frame):
         on_add_selection: Callable[[dict[str, Any]], None],
         on_book: Callable[[dict[str, Any]], None],
     ):
+        '''Fetches the car details, sets default options and builds the page.'''
         super().__init__(parent, bg=COLORS["background"])
         car_detail = backendservice.fetch_car_detail(str(car.get("carId", "")))
         self.car = {**car, **car_detail}
@@ -207,6 +212,7 @@ class CarDetailsPage(tk.Frame):
         on_change: Callable[[str], None] | None = None,
         selected_value: str | None = None,
     ) -> None:
+        '''Adds a titled group of radio buttons or colour swatches.'''
         section = tk.Frame(parent, bg=COLORS["card"])
         section.grid(row=1, column=column, padx=(0, 12), sticky="nw")
         tk.Label(
@@ -250,6 +256,7 @@ class CarDetailsPage(tk.Frame):
         selected_label.pack(anchor="w", pady=(4, 0))
 
         def select_colour(value: str) -> None:
+            '''Selects a swatch, highlights it and shows its name.'''
             self._select_option(variable, value, on_change)
             for swatch_value, button in swatches:
                 button.configure(
@@ -286,11 +293,13 @@ class CarDetailsPage(tk.Frame):
         value: str,
         on_change: Callable[[str], None] | None,
     ) -> None:
+        '''Stores the chosen value and calls the change handler if given.'''
         variable.set(value)
         if on_change:
             on_change(value)
 
     def _change_car_colour(self, colour: str) -> None:
+        '''Saves the new car colour and swaps the picture to match it.'''
         self.selected_colour = colour
         photo = load_car_image(
             self.car,
@@ -303,12 +312,15 @@ class CarDetailsPage(tk.Frame):
             self._set_detail_image(photo)
 
     def _change_seat_colour(self, colour: str) -> None:
+        '''Saves the chosen seat colour.'''
         self.selected_seat_colour = colour
 
     def _change_tyre_size(self, size: str) -> None:
+        '''Saves the chosen tyre size.'''
         self.selected_tyre_size = size
 
     def _current_configuration(self) -> dict[str, Any]:
+        '''Returns the car with the colours and tyre size picked so far.'''
         return {
             "car": self.car,
             "carColour": self.selected_colour,
@@ -317,6 +329,7 @@ class CarDetailsPage(tk.Frame):
         }
 
     def _render_specs(self, parent: tk.Frame) -> None:
+        '''Draws the car description, spec rows and highlights in the panel.'''
         tk.Label(
             parent,
             text="VEHICLE OVERVIEW",
@@ -390,6 +403,7 @@ class CarDetailsPage(tk.Frame):
             ).pack(anchor="w")
 
     def _set_detail_image(self, photo: ImageTk.PhotoImage) -> None:
+        '''Replaces whatever is in the image box with the given photo.'''
         for child in self.detail_image_box.winfo_children():
             child.destroy()
         label = tk.Label(
@@ -401,4 +415,5 @@ class CarDetailsPage(tk.Frame):
         label.pack(fill="both", expand=True)
 
     def _show_status(self, _value: str) -> None:
+        '''Sets the mouse pointer to a normal arrow when hovering a swatch.'''
         self.configure(cursor="arrow")

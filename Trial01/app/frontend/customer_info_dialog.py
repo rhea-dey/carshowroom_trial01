@@ -7,6 +7,10 @@ import mysql.connector
 from app.backend.backend_service import backendservice
 
 class CustomerInfoDialog(tk.Toplevel):
+    '''CustomerInfoDialog is a pop-up form for adding or editing customer
+    details. It checks the email and phone number and saves them through the
+    backend service.'''
+
     def __init__(
         self,
         parent: tk.Misc,
@@ -16,6 +20,7 @@ class CustomerInfoDialog(tk.Toplevel):
             bool,
         ] | None = None,
     ):
+        '''Builds the form fields and buttons, then shows the dialog centered.'''
         super().__init__(parent)
         self.on_save = on_save
         self.initial_values = initial_values
@@ -164,14 +169,17 @@ class CustomerInfoDialog(tk.Toplevel):
         self.entries["first_name"].focus_set()
 
     def _cancel(self) -> None:
+        '''Closes the dialog without saving anything.'''
         self.destroy()
 
     @staticmethod
     def _is_allowed_phone_edit(proposed_value: str) -> bool:
+        '''Returns True if the typed phone text has only digits, up to 10.'''
         return re.fullmatch(r"[0-9]{0,10}", proposed_value) is not None
 
     @staticmethod
     def _is_valid_email(email_id: str) -> bool:
+        '''Returns True if the email looks like XXX@XXX.XXX.'''
         return (
             re.fullmatch(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+", email_id)
             is not None
@@ -179,12 +187,15 @@ class CustomerInfoDialog(tk.Toplevel):
 
     @staticmethod
     def _is_valid_phone_number(phone_number: str) -> bool:
+        '''Returns True if the phone number is exactly 10 digits.'''
         return re.fullmatch(r"[0-9]{10}", phone_number) is not None
 
     def _on_fields_changed(self, *_args: str) -> None:
+        '''Refreshes the OK button whenever any field text changes.'''
         self._update_ok_button()
 
     def _update_ok_button(self) -> bool:
+        '''Enables OK only if all fields are valid, and returns that result.'''
         values = {
             field: entry.get().strip()
             for field, entry in self.entries.items()
@@ -198,11 +209,13 @@ class CustomerInfoDialog(tk.Toplevel):
         return form_valid
 
     def _clear_field_after_error(self, field: str) -> None:
+        '''Empties a field that failed validation when the user clicks into it.'''
         if field in self._clear_after_error:
             self._clear_after_error.discard(field)
             self.entries[field].delete(0, tk.END)
 
     def _validate_email_id(self, _event: tk.Event | None = None) -> None:
+        '''Warns the user if the typed email is not in a valid format.'''
         email_id = self.entries["email_id"].get().strip()
         if email_id and not self._is_valid_email(email_id):
             self._clear_after_error.add("email_id")
@@ -213,6 +226,7 @@ class CustomerInfoDialog(tk.Toplevel):
             )
 
     def _validate_phone_number(self, _event: tk.Event | None = None) -> None:
+        '''Warns the user if the phone number is not exactly 10 digits.'''
         phone_number = self.entries["phone_number"].get()
         if phone_number and not self._is_valid_phone_number(phone_number):
             self._clear_after_error.add("phone_number")
@@ -223,6 +237,7 @@ class CustomerInfoDialog(tk.Toplevel):
             )
 
     def _submit(self, _event: tk.Event | None = None) -> None:
+        '''Saves the customer info if valid, and raises an error if no handler.'''
         values = (
             self.entries["first_name"].get().strip(),
             self.entries["last_name"].get().strip(),
@@ -267,6 +282,7 @@ class CustomerInfoDialog(tk.Toplevel):
         self,
         values: tuple[str, str, str, str],
     ) -> tuple[dict[str, str | int], bool]:
+        '''Adds a new customer or updates the saved one, and returns the result.'''
         if self.initial_values is None:
             return backendservice.add_customer_info(*values)
 

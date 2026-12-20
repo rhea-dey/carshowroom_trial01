@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 def _load_environment_file(path: Path) -> None:
+    '''Reads KEY=VALUE lines from the .env file into the environment.'''
     if not path.is_file():
         return
 

@@ -33,6 +33,7 @@ CAR_COLOUR_SWATCHES = {
 CAR_COLOUR_FALLBACK = "#dddddd"
 
 def car_colours(car: dict[str, Any]) -> list[str]:
+    '''Returns the list of colour names offered for the given car.'''
     return {
         "CR-101": ["Black", "Red", "Silver", "Purple", "Pink", "Blue"],
         "CR-102": ["Black", "Red", "Blue", "Silver", "Yellow", "Turquoise"],
@@ -47,14 +48,17 @@ def car_colours(car: dict[str, Any]) -> list[str]:
 
 
 def default_car_colour(car: dict[str, Any]) -> str:
+    '''Returns the colour a car starts with, or Black if it is not listed.'''
     return DEFAULT_CAR_COLOURS.get(str(car.get("carId", "")), "Black")
 
 
 def colour_value(value: str) -> str:
+    '''Returns the hex code for a colour name, or a grey if it is unknown.'''
     return CAR_COLOUR_SWATCHES.get(value, CAR_COLOUR_FALLBACK)
 
 
 def format_price(price: object) -> str:
+    '''Returns a price as rupee text with Indian-style commas, e.g. ₹12,50,000.'''
     if isinstance(price, str) and price:
         return price
     if isinstance(price, (int, float)):
@@ -78,6 +82,7 @@ def load_car_image(
     image_references: list[ImageTk.PhotoImage],
     colour: str | None = None,
 ) -> ImageTk.PhotoImage | None:
+    '''Loads a car picture resized to fit, or returns None if none can be read.'''
     image_candidates = []
     if colour and car.get("customImages"):
         image_candidates.append((car["customImages"][0], True))

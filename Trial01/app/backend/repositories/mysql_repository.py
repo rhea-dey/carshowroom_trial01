@@ -2,7 +2,7 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 import mysql.connector
 from mysql.connector import errorcode
@@ -20,7 +20,11 @@ from app.backend.repositories.config import (
 )
 
 class MySqlRepository:
+    '''MySqlRepository reads and writes all showroom data in the MySQL
+    database. It uses the connection settings from config.py to run queries.'''
+
     def __init__(self) -> None:
+        '''Saves the database connection settings from the config file.'''
         self.config = {
             "host": DB_HOST,
             "port": DB_PORT,
@@ -30,9 +34,11 @@ class MySqlRepository:
         }
 
     def _connect(self):
+        '''Opens and returns a new connection to the database.'''
         return mysql.connector.connect(**self.config)
 
     def access_logindata(self, username: str) -> tuple[str, str] | None:
+        '''Returns a user's name and password hash, or None if not found.'''
         connection = self._connect()
         cursor = connection.cursor()
         try:
@@ -56,6 +62,7 @@ class MySqlRepository:
         email_id: str,
         phone_number: str,
     ) -> tuple[dict[str, str | int], bool]:
+        '''Saves a new customer, or returns the existing one and True.'''
         connection = self._connect()
         cursor = connection.cursor()
         values = (first_name, last_name, email_id, phone_number)
@@ -105,6 +112,7 @@ class MySqlRepository:
         email_id: str,
         phone_number: str,
     ) -> tuple[dict[str, str | int], bool]:
+        '''Updates a customer, or returns the clashing one and True.'''
         connection = self._connect()
         cursor = connection.cursor()
         values = (first_name, last_name, email_id, phone_number)
@@ -120,12 +128,13 @@ class MySqlRepository:
             row = cursor.fetchone()
             if row is None:
                 raise LookupError("Customer record no longer exists.")
+            _, current_first, current_last, current_email, current_phone = row
             current_record = {
-                "id": int(row[0]),
-                "first_name": row[1],
-                "last_name": row[2],
-                "email_id": row[3],
-                "phone_number": row[4],
+                "id": customer_info_id,
+                "first_name": current_first,
+                "last_name": current_last,
+                "email_id": current_email,
+                "phone_number": current_phone,
             }
             current_values = (
                 current_record["first_name"],
@@ -184,6 +193,7 @@ class MySqlRepository:
         cursor,
         values: tuple[str, str, str, str],
     ) -> dict[str, str | int] | None:
+        '''Returns the saved customer matching all four details, or None.'''
         cursor.execute(
             """
             SELECT id, first_name, last_name, email_id, phone_number
@@ -208,6 +218,7 @@ class MySqlRepository:
         }
 
     def get_catalog(self) -> list[dict[str, Any]]:
+        '''Returns every car with its price and first image for the catalog.'''
         connection = self._connect()
         cursor = connection.cursor(dictionary=True)
         try:
@@ -218,12 +229,10 @@ class MySqlRepository:
                 ORDER BY cars.id
                 """
             )
-            rows = cursor.fetchall()
+            rows = cast(list[dict[str, Any]], cursor.fetchall())
             cursor.execute("SELECT car_id, image_data FROM car_images")
-            images = {
-                row["car_id"]: row["image_data"]
-                for row in cursor.fetchall()
-            }
+            image_rows = cast(list[dict[str, Any]], cursor.fetchall())
+            images = {row["car_id"]: row["image_data"] for row in image_rows}
         finally:
             cursor.close()
             connection.close()
@@ -253,6 +262,7 @@ class MySqlRepository:
         car_id: str,
         customizations: dict[str, str] | None = None,
     ) -> str:
+        '''Saves a pending booking and returns its ID, or raises if no car.'''
         connection = self._connect()
         cursor = connection.cursor()
         try:
@@ -299,6 +309,7 @@ class MySqlRepository:
 
     @staticmethod
     def _format_price(price: Any) -> str:
+        '''Turns a price into rupees with Indian commas, e.g. ₹12,50,000.'''
         if price is None:
             return "Price unavailable"
         numeric_price = float(price)
@@ -314,6 +325,7 @@ class MySqlRepository:
         return f"₹{','.join(groups + [last_three])}"
 
     def get_car_detail(self, car_id: str) -> dict[str, Any] | None:
+        '''Returns the details and images of one car, or None if missing.'''
         connection = self._connect()
         cursor = connection.cursor(dictionary=True)
         try:
@@ -327,7 +339,7 @@ class MySqlRepository:
                 """,
                 (car_id,),
             )
-            row = cursor.fetchone()
+            row = cast(dict[str, Any] | None, cursor.fetchone())
             if row is None:
                 return None
 
@@ -335,12 +347,12 @@ class MySqlRepository:
                 "SELECT image_data FROM car_images WHERE car_id = %s",
                 (car_id,),
             )
-            image_rows = cursor.fetchall()
+            image_rows = cast(list[dict[str, Any]], cursor.fetchall())
             cursor.execute(
                 "SELECT image_data FROM car_custom_images WHERE car_id = %s",
                 (car_id,),
             )
-            custom_image_rows = cursor.fetchall()
+            custom_image_rows = cast(list[dict[str, Any]], cursor.fetchall())
         finally:
             cursor.close()
             connection.close()

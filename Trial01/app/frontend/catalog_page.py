@@ -11,6 +11,10 @@ from app.frontend.assets.catalog_assets import (
 from app.frontend.assets.theme import COLORS, COMPONENT_SIZES, FONTS
 
 class CatalogPage(tk.Frame):
+    '''CatalogPage shows all cars as clickable cards with a search box. It
+    loads the cars from the backend service and keeps track of the cars
+    ticked for comparison.'''
+
     def __init__(
         self,
         parent: tk.Misc,
@@ -20,6 +24,7 @@ class CatalogPage(tk.Frame):
         on_remove_selection: Callable[[dict[str, Any]], None],
         on_compare_selections: Callable[[], None],
     ):
+        '''Saves the callbacks, builds the page and loads the car cards.'''
         super().__init__(parent, bg=COLORS["background"])
         self.image_references: list[ImageTk.PhotoImage] = []
         self.selection_image_references: list[ImageTk.PhotoImage] = []
@@ -116,6 +121,7 @@ class CatalogPage(tk.Frame):
         self.catalog_canvas = canvas
 
         def resize_cards(_event: tk.Event) -> None:
+            '''Updates the scroll area and card width to fit the canvas.'''
             canvas.configure(scrollregion=canvas.bbox("all"))
             canvas.itemconfigure(window_id, width=canvas.winfo_width())
 
@@ -152,6 +158,7 @@ class CatalogPage(tk.Frame):
         self._render_cards(self.catalog)
 
     def _filter_catalog(self) -> None:
+        '''Shows only the cars whose details contain the search text.'''
         query = self.search_var.get().strip().lower()
         visible_cars = [
             car for car in self.catalog if query in self._car_text(car).lower()
@@ -159,6 +166,7 @@ class CatalogPage(tk.Frame):
         self._render_cards(visible_cars)
 
     def _render_cards(self, cars: list[dict[str, Any]]) -> None:
+        '''Clears the old cards and lays out the given cars in a grid of 3.'''
         for child in self.cards_frame.winfo_children():
             child.destroy()
         self.image_references.clear()
@@ -171,6 +179,7 @@ class CatalogPage(tk.Frame):
             self.cards_frame.grid_columnconfigure(column, weight=1)
 
     def _create_card(self, car: dict[str, Any], row: int, column: int) -> None:
+        '''Builds one car card with its image, details and compare checkbox.'''
         card = tk.Frame(
             self.cards_frame,
             bg=COLORS["card"],
@@ -263,6 +272,7 @@ class CatalogPage(tk.Frame):
         car: dict[str, Any],
         selection_var: tk.BooleanVar,
     ) -> None:
+        '''Adds or removes the car from the comparison when ticked.'''
         selection = self._find_selection(car)
         if selection_var.get() and selection is None:
             self.on_add_selection(
@@ -280,6 +290,7 @@ class CatalogPage(tk.Frame):
         self._update_selection_button()
 
     def _find_selection(self, car: dict[str, Any]) -> dict[str, Any] | None:
+        '''Returns the saved selection for this car, or None if missing.'''
         car_id = car.get("carId")
         return next(
             (
@@ -295,6 +306,7 @@ class CatalogPage(tk.Frame):
         widget: tk.Widget,
         callback: Callable[[], None],
     ) -> None:
+        '''Makes a widget and its children run the callback when clicked.'''
         if isinstance(widget, (tk.Button, tk.Checkbutton)):
             widget.bind("<MouseWheel>", self._scroll_catalog)
             return
@@ -304,13 +316,16 @@ class CatalogPage(tk.Frame):
             self._bind_click(child, callback)
 
     def _scroll_catalog(self, event: tk.Event) -> None:
+        '''Scrolls the catalog up or down when the mouse wheel moves.'''
         self.catalog_canvas.yview_scroll(-int(event.delta / 120), "units")
 
     @staticmethod
     def _car_text(car: dict[str, Any]) -> str:
+        '''Returns all the values of a car joined into one search text.'''
         return " ".join(str(value) for value in car.values())
 
     def _update_selection_button(self) -> None:
+        '''Refreshes the compare button and the icons of selected cars.'''
         selection_count = len(self.selections)
         self.selection_button.configure(
             text=f"COMPARE SELECTION ({selection_count}/3)",
