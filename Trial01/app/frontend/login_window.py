@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from PIL import ImageTk
 from pathlib import Path
+from typing import Any
 from PIL import Image, ImageTk
 
 from app.backend.backend_service import backendservice
@@ -25,7 +26,8 @@ class LoginWindow:
         root.geometry(f"{WIDTH}x{HEIGHT}+{x}+{y}")
         root.resizable(False, False)
 
-        root.iconphoto(True, ImageTk.PhotoImage(Image.open(ICON_PATH)))
+        icon_image: Any = ImageTk.PhotoImage(Image.open(ICON_PATH))
+        root.iconphoto(True, icon_image)
         root.title("Login")
         root.configure(bg=COLORS["window_background"])
 

@@ -2,6 +2,7 @@ import json
 import mimetypes
 import sys
 from pathlib import Path
+from typing import cast
 import mysql.connector
 
 project_root = Path(__file__).resolve().parents[4]
@@ -205,7 +206,7 @@ CARS = [
 
 USERS = [
     ("salesrep1", "password123", "Rhea Dey"),
-    ("salesrep2", "password456", "Sumit Dey"),
+    ("salesrep2", "password456", "Lasya G"),
 ]
 
 CUSTOMER_INFO = [
@@ -376,7 +377,8 @@ def setup_repository() -> bool:
         cursor = connection.cursor()
         try:
             cursor.execute("SHOW TABLES")
-            existing_tables = {row[0] for row in cursor.fetchall()}
+            table_rows = cast(list[tuple[str]], cursor.fetchall())
+            existing_tables = {row[0] for row in table_rows}
             missing_tables = _create_missing_tables(cursor, existing_tables)
 
             if "cars" in missing_tables:

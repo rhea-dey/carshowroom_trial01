@@ -411,7 +411,7 @@ class CarDetailsPage(tk.Frame):
             image=photo,
             bg=COLORS["image_background"],
         )
-        label.image = photo
+        setattr(label, "image", photo)
         label.pack(fill="both", expand=True)
 
     def _show_status(self, _value: str) -> None:

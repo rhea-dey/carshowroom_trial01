@@ -234,7 +234,7 @@ class ComparisonPage(tk.Frame):
         )
         if photo is not None:
             image = tk.Label(header, image=photo, bg=COLORS["image_background"])
-            image.image = photo
+            setattr(image, "image", photo)
             image.pack(fill="x", pady=(0, 8))
         else:
             tk.Label(

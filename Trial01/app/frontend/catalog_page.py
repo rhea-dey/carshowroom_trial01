@@ -303,7 +303,7 @@ class CatalogPage(tk.Frame):
 
     def _bind_click(
         self,
-        widget: tk.Widget,
+        widget: tk.Misc,
         callback: Callable[[], None],
     ) -> None:
         '''Makes a widget and its children run the callback when clicked.'''
@@ -353,7 +353,7 @@ class CatalogPage(tk.Frame):
             )
             if photo is not None:
                 image_label = tk.Label(icon, image=photo, bg=COLORS["soft"])
-                image_label.image = photo
+                setattr(image_label, "image", photo)
                 image_label.pack()
             else:
                 tk.Label(

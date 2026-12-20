@@ -156,7 +156,7 @@ The database setup script creates two demo sales-representative accounts:
 | Username | Password | Sales representative |
 | --- | --- | --- |
 | `salesrep1` | `password123` | Rhea Dey |
-| `salesrep2` | `password456` | Sumit Dey |
+| `salesrep2` | `password456` | Lasya G |
 
 These credentials are intended for local demonstration and testing. Replace or remove seeded accounts before using the application outside a development environment.
 

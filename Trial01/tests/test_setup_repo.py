@@ -3,14 +3,8 @@ from unittest.mock import Mock
 from app.backend.repositories.setup_repo import setup_repo
 from app.backend.services.auth_service import AuthService
 
-
 class FakeCursor:
-    '''FakeCursor is a pretend database cursor. It records the queries it is
-       given and returns preset answers.'''
-
     def __init__(self, database_exists=False, tables=()):
-        '''Saves whether the database exists and which tables exist, and starts
-           empty logs.'''
         self.database_exists = database_exists
         self.tables = tables
         self.executed = []
@@ -18,52 +12,38 @@ class FakeCursor:
         self.closed = False
 
     def execute(self, query, params=None):
-        '''Records the query and its parameters.'''
         self.executed.append((query, params))
 
     def executemany(self, query, rows):
-        '''Records a bulk query and its rows.'''
         self.executemany_calls.append((query, rows))
 
     def fetchone(self):
-        '''Returns a row if the database exists, otherwise None.'''
         return ("existing",) if self.database_exists else None
 
     def fetchall(self):
-        '''Returns the table names as one-item rows.'''
         return [(table,) for table in self.tables]
 
     def close(self):
-        '''Marks the cursor as closed.'''
         self.closed = True
 
 
 class FakeConnection:
-    '''FakeConnection is a pretend database connection. It hands out a fake
-       cursor and tracks commits and closing.'''
-
     def __init__(self, cursor):
-        '''Saves the fake cursor and starts with no commits and not closed.'''
         self.fake_cursor = cursor
         self.commits = 0
         self.closed = False
 
     def cursor(self):
-        '''Returns the fake cursor.'''
         return self.fake_cursor
 
     def commit(self):
-        '''Counts one more commit.'''
         self.commits += 1
 
     def close(self):
-        '''Marks the connection as closed.'''
         self.closed = True
 
 
 def _mock_connections(monkeypatch, *connections):
-    '''Makes each database connect call return the next fake connection in
-       order.'''
     remaining = iter(connections)
     monkeypatch.setattr(
         setup_repo.mysql.connector,
@@ -73,8 +53,6 @@ def _mock_connections(monkeypatch, *connections):
 
 
 def _assert_image_rows(cursor, call_index, table_name, expected_filenames):
-    '''Checks that the image insert used the right table, file names and PNG
-       data.'''
     query, rows = cursor.executemany_calls[call_index]
     assert f"INSERT INTO {table_name}" in query
     assert {row[1] for row in rows} == set(expected_filenames)
@@ -82,7 +60,6 @@ def _assert_image_rows(cursor, call_index, table_name, expected_filenames):
 
 
 def test_setup_skips_when_database_and_tables_exist(monkeypatch):
-    '''Checks that setup does nothing when the database and all tables exist.'''
     required_tables = set(setup_repo.TABLE_DEFINITIONS)
     server_connection = FakeConnection(FakeCursor(database_exists=True))
     database_cursor = FakeCursor(
@@ -99,8 +76,6 @@ def test_setup_skips_when_database_and_tables_exist(monkeypatch):
 
 
 def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
-    '''Checks that setup adds missing tables and seed data to an existing
-       database.'''
     server_connection = FakeConnection(FakeCursor(database_exists=True))
     database_cursor = FakeCursor(tables={"cars"})
     database_connection = FakeConnection(database_cursor)
@@ -173,8 +148,6 @@ def test_setup_creates_missing_tables_on_existing_database(monkeypatch):
 
 
 def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
-    '''Checks that setup creates the database, tables and seed data when
-       missing.'''
     server_cursor = FakeCursor()
     database_cursor = FakeCursor()
     server_connection = FakeConnection(server_cursor)
@@ -237,7 +210,6 @@ def test_setup_creates_database_tables_and_seed_data_when_missing(monkeypatch):
 
 
 def test_setup_does_not_migrate_existing_tables(monkeypatch):
-    '''Checks that setup leaves existing tables unchanged.'''
     required_tables = set(setup_repo.TABLE_DEFINITIONS)
     server_connection = FakeConnection(FakeCursor(database_exists=True))
     database_cursor = FakeCursor(tables=required_tables)

@@ -103,7 +103,7 @@ class BookingPage(tk.Frame):
                 image=photo,
                 bg=COLORS["image_background"],
             )
-            image_label.image = photo
+            setattr(image_label, "image", photo)
             image_label.pack(fill="both", expand=True)
         else:
             tk.Label(

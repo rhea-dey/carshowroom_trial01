@@ -13,7 +13,7 @@ class CustomerInfoDialog(tk.Toplevel):
 
     def __init__(
         self,
-        parent: tk.Misc,
+        parent: tk.Tk | tk.Toplevel,
         initial_values: dict[str, str | int] | None = None,
         on_save: Callable[
             [tuple[dict[str, str | int], bool]],
