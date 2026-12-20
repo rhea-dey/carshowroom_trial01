@@ -39,3 +39,6 @@ secrets/
 .DS_Store
 Thumbs.db
 .vs/
+
+# Editor settings
+.vscode/
