@@ -35,8 +35,6 @@ carshowroom_trial01/
 |   `-- ProjectDoc.docx
 `-- Trial01/
     |-- main.py
-    |-- requirements.txt
-    |-- .env.example
     |-- app/
     |   |-- backend/
     |   |   |-- backend_service.py
@@ -52,6 +50,9 @@ carshowroom_trial01/
     |       |-- login_window.py
     |       |-- main_window.py
     |       `-- ...
+    |-- requirements.txt
+    |-- .env.example
+    |-- CarShowRoom.PRD.md    
     `-- tests/
         `-- test_*.py
 ```
